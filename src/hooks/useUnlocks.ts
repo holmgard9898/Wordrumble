@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
 const UNLOCKS_KEY = 'wr-unlocks';
@@ -11,7 +11,7 @@ const DEFAULT_UNLOCKS = new Set([
 ]);
 
 export function useUnlocks() {
-  const syncingRef = useRef(false);
+
 
   const [unlocked, setUnlocked] = useState<Set<string>>(() => {
     try {
@@ -41,29 +41,17 @@ export function useUnlocks() {
     load();
   }, []);
 
-  // Save to localStorage + DB
+  // Save to localStorage; server unlocks go through a validated RPC
   useEffect(() => {
     const arr = [...unlocked];
     localStorage.setItem(UNLOCKS_KEY, JSON.stringify(arr));
-
-    if (syncingRef.current) return;
-    syncingRef.current = true;
-    const timeout = setTimeout(async () => {
-      syncingRef.current = false;
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.user) return;
-      await supabase
-        .from('profiles')
-        .update({ unlocked_items: arr } as any)
-        .eq('user_id', session.user.id);
-    }, 1000);
-    return () => { clearTimeout(timeout); syncingRef.current = false; };
   }, [unlocked]);
 
   const isUnlocked = useCallback((id: string) => unlocked.has(id), [unlocked]);
 
   const unlock = useCallback((id: string) => {
     setUnlocked((prev) => new Set([...prev, id]));
+    void supabase.rpc('unlock_item', { p_item: id });
   }, []);
 
   return { isUnlocked, unlock };
