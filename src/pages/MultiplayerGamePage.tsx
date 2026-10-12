@@ -144,7 +144,7 @@ const MultiplayerGamePage = () => {
     const profileIds = [user?.id, opponentId].filter(Boolean) as string[];
     if (profileIds.length) {
       const { data: profiles } = await supabase
-        .from('profiles')
+        .from('public_profiles' as any)
         .select('user_id, display_name, avatar_url')
         .in('user_id', profileIds);
       profiles?.forEach((p: any) => {
