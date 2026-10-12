@@ -69,8 +69,8 @@ export function FriendSearch({ onChallenge }: FriendSearchProps) {
     userIds.delete(user.id);
 
     const { data: profiles } = await supabase
-      .from('profiles')
-      .select('*')
+      .from('public_profiles' as any)
+      .select('user_id, display_name, avatar_url')
       .in('user_id', Array.from(userIds));
 
     const profileMap = new Map(profiles?.map(p => [p.user_id, p]) || []);
@@ -88,8 +88,8 @@ export function FriendSearch({ onChallenge }: FriendSearchProps) {
     if (!searchQuery.trim() || !user) return;
     setSearching(true);
     const { data } = await supabase
-      .from('profiles')
-      .select('*')
+      .from('public_profiles' as any)
+      .select('user_id, display_name, avatar_url')
       .ilike('display_name', `%${searchQuery.trim()}%`)
       .neq('user_id', user.id)
       .limit(10);
