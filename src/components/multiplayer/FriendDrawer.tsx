@@ -32,7 +32,7 @@ export function FriendDrawer({ open, onOpenChange, onChallenge }: FriendDrawerPr
     const userIds = new Set<string>();
     data.forEach(f => { userIds.add(f.requester_id); userIds.add(f.addressee_id); });
     userIds.delete(user.id);
-    const { data: profiles } = await supabase.from('profiles').select('*').in('user_id', Array.from(userIds));
+    const { data: profiles } = (await supabase.from('public_profiles' as any).select('user_id, display_name, avatar_url').in('user_id', Array.from(userIds))) as any;
     const profileMap = new Map(profiles?.map(p => [p.user_id, p]) || []);
     setFriends(data.map(f => ({ ...f, requester_profile: profileMap.get(f.requester_id), addressee_profile: profileMap.get(f.addressee_id) })) as Friendship[]);
   };
@@ -40,7 +40,7 @@ export function FriendDrawer({ open, onOpenChange, onChallenge }: FriendDrawerPr
   const handleSearch = async () => {
     if (!searchQuery.trim() || !user) return;
     setSearching(true); setHasSearched(true);
-    const { data } = await supabase.from('profiles').select('*').ilike('display_name', `%${searchQuery.trim()}%`).neq('user_id', user.id).limit(10);
+    const { data } = (await supabase.from('public_profiles' as any).select('user_id, display_name, avatar_url').ilike('display_name', `%${searchQuery.trim()}%`).neq('user_id', user.id).limit(10)) as any;
     setSearchResults(data || []);
     setSearching(false);
   };
