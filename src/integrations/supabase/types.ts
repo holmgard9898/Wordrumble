@@ -230,7 +230,10 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      add_coins: { Args: { p_amount: number }; Returns: number }
+      record_progress: { Args: { p_patch: Json }; Returns: Json }
+      spend_coins: { Args: { p_amount: number }; Returns: boolean }
+      unlock_item: { Args: { p_item: string }; Returns: boolean }
     }
     Enums: {
       friendship_status: "pending" | "accepted" | "declined"
