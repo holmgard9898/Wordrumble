@@ -11,6 +11,10 @@ import { MenuButton } from '@/components/MenuButton';
 import { SeoHead } from '@/components/SeoHead';
 import logoUrl from '@/assets/word-rumble-logo.png';
 
+// Daglig utmaning-popen är avstängd tills vi har fler dagliga utmaningar i poolen.
+// Sätt till true igen när DAILY_CHALLENGES har växt.
+const DAILY_POPUP_ENABLED = false;
+
 const MainMenu = () => {
   useMenuMusic();
   const navigate = useNavigate();
@@ -21,7 +25,7 @@ const MainMenu = () => {
   const [popupOpen, setPopupOpen] = useState(false);
 
   useEffect(() => {
-    if (shouldShowPopup) {
+    if (DAILY_POPUP_ENABLED && shouldShowPopup) {
       const id = setTimeout(() => { setPopupOpen(true); markPopupShown(); }, 600);
       return () => clearTimeout(id);
     }
