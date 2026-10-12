@@ -57,7 +57,7 @@ export function MatchList() {
       const opponentIds = new Set<string>();
       data.forEach((m: any) => { if (m.player1_id !== user.id) opponentIds.add(m.player1_id); if (m.player2_id && m.player2_id !== user.id) opponentIds.add(m.player2_id); });
       if (opponentIds.size > 0) {
-        const { data: profs } = await supabase.from('public_profiles' as any).select('user_id, display_name').in('user_id', Array.from(opponentIds));
+        const { data: profs } = (await supabase.from('public_profiles' as any).select('user_id, display_name').in('user_id', Array.from(opponentIds))) as any;
         const map = new Map<string, string>();
         profs?.forEach((p: Profile) => map.set(p.user_id, p.display_name));
         setProfiles(map);

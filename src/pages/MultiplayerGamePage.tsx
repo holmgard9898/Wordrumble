@@ -143,10 +143,10 @@ const MultiplayerGamePage = () => {
     const opponentId = data.player1_id === user?.id ? data.player2_id : data.player1_id;
     const profileIds = [user?.id, opponentId].filter(Boolean) as string[];
     if (profileIds.length) {
-      const { data: profiles } = await supabase
+      const { data: profiles } = (await supabase
         .from('public_profiles' as any)
         .select('user_id, display_name, avatar_url')
-        .in('user_id', profileIds);
+        .in('user_id', profileIds)) as any;
       profiles?.forEach((p: any) => {
         if (p.user_id === opponentId) {
           setOpponentName(p.display_name || 'Motståndare');

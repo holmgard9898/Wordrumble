@@ -92,7 +92,7 @@ export function FriendSearch({ onChallenge }: FriendSearchProps) {
       .select('user_id, display_name, avatar_url')
       .ilike('display_name', `%${searchQuery.trim()}%`)
       .neq('user_id', user.id)
-      .limit(10);
+      .limit(10)) as any;
 
     setSearchResults(data || []);
     setSearching(false);
