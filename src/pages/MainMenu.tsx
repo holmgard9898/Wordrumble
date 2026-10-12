@@ -73,7 +73,7 @@ const MainMenu = () => {
         </div>
       </div>
 
-      <DailyChallengePopup open={popupOpen} onOpenChange={setPopupOpen} />
+      {DAILY_POPUP_ENABLED && <DailyChallengePopup open={popupOpen} onOpenChange={setPopupOpen} />}
     </div>
   );
 };
