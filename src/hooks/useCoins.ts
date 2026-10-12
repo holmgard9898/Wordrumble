@@ -32,26 +32,16 @@ export function useCoins() {
     load();
   }, []);
 
-  // Save to localStorage + DB
+  // Save to localStorage; server balance changes go through validated RPCs
   useEffect(() => {
     localStorage.setItem(COINS_KEY, JSON.stringify(coins));
-
-    if (syncingRef.current) return;
-    syncingRef.current = true;
-    const timeout = setTimeout(async () => {
-      syncingRef.current = false;
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.user) return;
-      await supabase
-        .from('profiles')
-        .update({ coins } as any)
-        .eq('user_id', session.user.id);
-    }, 1000);
-    return () => { clearTimeout(timeout); syncingRef.current = false; };
   }, [coins]);
 
   const addCoins = useCallback((amount: number) => {
     setCoins((prev) => prev + amount);
+    void supabase.rpc('add_coins', { p_amount: amount }).then(({ data, error }) => {
+      if (!error && typeof data === 'number') setCoins(data);
+    });
   }, []);
 
   const spendCoins = useCallback((amount: number): boolean => {
@@ -63,6 +53,12 @@ export function useCoins() {
       }
       return prev;
     });
+    if (success) {
+      void supabase.rpc('spend_coins', { p_amount: amount }).then(({ data, error }) => {
+        // Revert locally if the server rejected the spend (insufficient funds)
+        if (error || data !== true) setCoins((prev) => prev + amount);
+      });
+    }
     return success;
   }, []);
 

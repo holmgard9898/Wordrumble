@@ -61,17 +61,15 @@ export function useGameProgress() {
   // Save to localStorage + Supabase whenever progress changes
   useEffect(() => {
     localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
-    
+
     if (syncingRef.current) return;
     syncingRef.current = true;
     const timeout = setTimeout(async () => {
       syncingRef.current = false;
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.user) return;
-      await supabase
-        .from('profiles')
-        .update({ game_progress: progress as any })
-        .eq('user_id', session.user.id);
+      // Server enforces monotonic (best-only) updates — no direct column writes.
+      await supabase.rpc('record_progress', { p_patch: progress as any });
     }, 1000);
     return () => { clearTimeout(timeout); syncingRef.current = false; };
   }, [progress]);

@@ -65,24 +65,10 @@ export function useAdventureProgress() {
     saveTimer.current = setTimeout(async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.user) return;
-      // Read existing game_progress so we don't clobber other keys
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('game_progress')
-        .eq('user_id', session.user.id)
-        .single();
-      const existing = (profile?.game_progress as Record<string, unknown> | null) ?? {};
-      const merged = {
-        ...existing,
-        adventureCompleted: mergeCompleted(
-          (existing as any).adventureCompleted ?? [],
-          state.completed,
-        ),
-      };
-      await supabase
-        .from('profiles')
-        .update({ game_progress: merged as any })
-        .eq('user_id', session.user.id);
+      // Server merges adventureCompleted (union only) — no direct column writes.
+      await supabase.rpc('record_progress', {
+        p_patch: { adventureCompleted: state.completed } as any,
+      });
     }, 800);
 
     return () => { if (saveTimer.current) clearTimeout(saveTimer.current); };
