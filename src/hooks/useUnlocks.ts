@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
 const UNLOCKS_KEY = 'wr-unlocks';
@@ -11,7 +11,7 @@ const DEFAULT_UNLOCKS = new Set([
 ]);
 
 export function useUnlocks() {
-  const syncingRef = useRef(false);
+
 
   const [unlocked, setUnlocked] = useState<Set<string>>(() => {
     try {

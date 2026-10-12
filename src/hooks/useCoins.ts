@@ -1,10 +1,10 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
 const COINS_KEY = 'wr-coins';
 
 export function useCoins() {
-  const syncingRef = useRef(false);
+
 
   const [coins, setCoins] = useState<number>(() => {
     try {
