@@ -213,6 +213,12 @@ const GamePage = () => {
 
   return (
     <div className={`h- flex flex-col items-center ${bg.className}`} style={bg.style}>
+      {/* TILLBAKA: hacket som faktiskt funkade — nu -8px istället för -10px */}
+      <style>{`
+        .gameinfo-tight > div { gap: 4px !important; }
+        .gameinfo-tight > div > div > div { margin-top: -8px !important; margin-bottom: -8px !important; }
+      `}</style>
+
       <div className="w-full flex items-center justify-between px-3 pt-2 pb-0 md:py-3 md:px-4 max-w-4xl shrink-0">
         <div className="flex items-center gap-2">
           <button onClick={() => updateSettings({ musicEnabled: !settings.musicEnabled })} className="p-2 rounded-lg hover:bg-white/10 transition-colors">
@@ -227,7 +233,6 @@ const GamePage = () => {
         </button>
       </div>
 
-      {/* Mitten: flex-none + gap 0 — inget utspritt utrymme */}
       <div className="flex flex-col flex-none w-full items-center justify-start min-h-0 px-1 max-w-md md:max-w-lg lg:max-w-2xl" style={{ gap: '0px' }}>
         <>
           <div className="w-full flex flex-col items-center pt-1 pb-0">
@@ -260,9 +265,8 @@ const GamePage = () => {
             <LightningOverlay event={lightning} getCellRect={getCellRect} containerEl={boardWrapperRef.current} />
           </div>
 
-          {/* ── VERTIKALA GAPET bräde → POÄNG: 6px ── */}
-          {/* Samma som POÄNG → Ord i GameInfo. Ingen negativ marginal längre. */}
-          <div className="w-full pt-0 pb-0" style={{ marginTop: '6px' }}>
+          {/* -16px → -8px: nu några pixlars luft bräde → POÄNG, inte noll */}
+          <div className="gameinfo-tight w-full pt-0 pb-0" style={{ marginTop: '-8px' }}>
             <GameInfo
               movesLeft={game.movesLeft}
               score={game.score}
