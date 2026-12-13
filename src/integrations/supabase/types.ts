@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -23,6 +23,7 @@ export type Database = {
           status: Database["public"]["Enums"]["friendship_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           addressee_id: string
           created_at?: string
@@ -49,6 +50,7 @@ export type Database = {
           message: string
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -86,18 +88,19 @@ export type Database = {
           last_move_at: string
           mode: Database["public"]["Enums"]["match_mode"]
           player1_id: string
-          player1_rounds_data: Json
+          player1_rounds_data: NonNullable<Json>
           player1_score: number
           player2_id: string | null
-          player2_rounds_data: Json
+          player2_rounds_data: NonNullable<Json>
           player2_score: number
-          round_grids: Json
-          shared_used_words: Json
+          round_grids: NonNullable<Json>
+          shared_used_words: NonNullable<Json>
           started_at: string
           status: Database["public"]["Enums"]["match_status"]
           total_rounds: number
           winner_id: string | null
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -110,13 +113,13 @@ export type Database = {
           last_move_at?: string
           mode: Database["public"]["Enums"]["match_mode"]
           player1_id: string
-          player1_rounds_data?: Json
+          player1_rounds_data?: NonNullable<Json>
           player1_score?: number
           player2_id?: string | null
-          player2_rounds_data?: Json
+          player2_rounds_data?: NonNullable<Json>
           player2_score?: number
-          round_grids?: Json
-          shared_used_words?: Json
+          round_grids?: NonNullable<Json>
+          shared_used_words?: NonNullable<Json>
           started_at?: string
           status?: Database["public"]["Enums"]["match_status"]
           total_rounds?: number
@@ -134,13 +137,13 @@ export type Database = {
           last_move_at?: string
           mode?: Database["public"]["Enums"]["match_mode"]
           player1_id?: string
-          player1_rounds_data?: Json
+          player1_rounds_data?: NonNullable<Json>
           player1_score?: number
           player2_id?: string | null
-          player2_rounds_data?: Json
+          player2_rounds_data?: NonNullable<Json>
           player2_score?: number
-          round_grids?: Json
-          shared_used_words?: Json
+          round_grids?: NonNullable<Json>
+          shared_used_words?: NonNullable<Json>
           started_at?: string
           status?: Database["public"]["Enums"]["match_status"]
           total_rounds?: number
@@ -156,6 +159,7 @@ export type Database = {
           mode: Database["public"]["Enums"]["match_mode"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           joined_at?: string
@@ -178,20 +182,21 @@ export type Database = {
           coins: number
           created_at: string
           display_name: string
-          game_progress: Json
+          game_progress: NonNullable<Json>
           id: string
-          unlocked_items: Json
+          unlocked_items: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           coins?: number
           created_at?: string
           display_name?: string
-          game_progress?: Json
+          game_progress?: NonNullable<Json>
           id?: string
-          unlocked_items?: Json
+          unlocked_items?: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
@@ -200,9 +205,9 @@ export type Database = {
           coins?: number
           created_at?: string
           display_name?: string
-          game_progress?: Json
+          game_progress?: NonNullable<Json>
           id?: string
-          unlocked_items?: Json
+          unlocked_items?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -216,6 +221,7 @@ export type Database = {
           display_name: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           display_name?: string | null
