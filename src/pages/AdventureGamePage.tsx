@@ -31,6 +31,21 @@ import { useTutorialSeen } from '@/hooks/useTutorialSeen';
 import { useSeenAdventureConcepts } from '@/hooks/useSeenAdventureConcepts';
 import { getLanguageConfig } from '@/data/languages';
 
+const PANEL_GOAL: React.CSSProperties = {
+  borderStyle: 'solid',
+  borderWidth: '14px',
+  borderColor: 'transparent',
+  borderImageSource: 'url(/nine_slice_knot_square.png)',
+  borderImageSlice: '110 fill',
+  borderImageWidth: '14px',
+  borderImageRepeat: 'stretch',
+  borderImageOutset: '0px',
+  boxSizing: 'border-box',
+  background: 'transparent',
+  padding: '0px',
+  margin: '0px',
+};
+
 const AdventureGamePage = () => {
   const { levelId = '' } = useParams<{ levelId: string }>();
   const navigate = useNavigate();
@@ -256,8 +271,8 @@ const AdventureGamePage = () => {
       const h2 = level.goal.hiddenWord2[settings.language];
       const thematic = level.goal.thematicWords[settings.language].filter(w => !used.has(w.toLowerCase()));
    remaining = [
-  ...(used.has(h1.toLowerCase()) ? [] : [h1]),
-  ...(used.has(h2.toLowerCase()) ? [] : [h2]),
+  ...(used.has(h1.toLowerCase()) ? [] : ),
+  ...(used.has(h2.toLowerCase()) ? [] : ),
   ...thematic,
 ];
     } else if (level.goal.type === 'single-word') {
@@ -472,16 +487,17 @@ const AdventureGamePage = () => {
       </div>
 
       <div className="w-full max-w-md px-3 pb-2">
-        <div className="rounded-xl p-2 text-center" style={{ background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(255,255,255,0.15)' }}>
-          <div className="text-white/70 text-xs uppercase tracking-wider">{t.adventureGoal}</div>
-          <div className="text-white text-sm font-medium">{goalText}</div>
+        <div className="text-center relative z-10" style={PANEL_GOAL}>
+          <div className="px-2 py-1 md:px-4 md:py-1">
+          <div className="text-[#6b4c2a] text- font-bold uppercase tracking-wider">{t.adventureGoal}</div>
+          <div className="text-[#3b2410] text-sm font-bold">{goalText}</div>
           {level.goal.type === 'find-words' && (
             <>
               <div className="flex flex-wrap gap-1.5 justify-center mt-1.5">
                 {targetWords.map(w => {
                   const found = foundTargets.includes(w);
                   return (
-                    <span key={w} className={`px-2 py-0.5 rounded text-xs font-bold ${found ? 'line-through text-emerald-300' : 'text-white'}`} style={{ background: found ? 'rgba(16,185,129,0.2)' : 'rgba(255,255,255,0.1)' }}>
+                    <span key={w} className={`px-2 py-0.5 rounded text-xs font-bold ${found ? 'line-through text-emerald-800 bg-emerald-700/20' : 'text-[#3b2410] bg-[#3b2410]/10 border border-[#3b2410]/20'}`}>
                       {w.toUpperCase()}
                     </span>
                   );
@@ -489,8 +505,10 @@ const AdventureGamePage = () => {
               </div>
               {level.goal.minScore != null && (
                 <div className="mt-2 px-1">
-                  <Progress value={Math.min(100, Math.round((game.score / level.goal.minScore) * 100))} className="h-2 bg-white/10" />
-                  <div className="text- text-white/70 mt-1">{game.score} / {level.goal.minScore}</div>
+                  <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: 'rgba(59,36,16,0.25)' }}>
+                    <div className="h-full rounded-full" style={{ width: `${Math.min(100, Math.round((game.score / level.goal.minScore) * 100))}%`, background: '#5a3a1a' }} />
+                  </div>
+                  <div className="text-[#3b2410]/70 mt-1">{game.score} / {level.goal.minScore}</div>
                 </div>
               )}
             </>
@@ -503,8 +521,7 @@ const AdventureGamePage = () => {
                   return (
                     <span
                       key={w}
-                      className={`px-1.5 py-0.5 rounded text- font-bold ${found ? 'line-through text-emerald-300' : 'text-white/80'}`}
-                      style={{ background: found ? 'rgba(16,185,129,0.2)' : 'rgba(255,255,255,0.08)' }}
+                      className={`px-1.5 py-0.5 rounded font-bold ${found ? 'line-through text-emerald-800 bg-emerald-700/20' : 'text-[#3b2410] bg-[#3b2410]/10 border border-[#3b2410]/20'}`}
                     >
                       {w.toUpperCase()}
                     </span>
@@ -515,16 +532,16 @@ const AdventureGamePage = () => {
                 {hiddenWord.split('').map((ch, i) => (
                   <span
                     key={i}
-                    className={`w-7 h-9 flex items-center justify-center rounded-md text-base font-bold border-b-2 ${i < hiddenFoundCount ? 'border-emerald-400 text-emerald-300 bg-emerald-500/10' : 'border-white/40 text-white/30 bg-white/5'}`}
+                    className={`w-7 h-9 flex items-center justify-center rounded-md text-base font-bold border-b-2 ${i < hiddenFoundCount ? 'border-emerald-600 text-emerald-800 bg-emerald-700/20' : 'border-[#3b2410]/40 text-[#3b2410]/40 bg-[#3b2410]/5'}`}
                   >
                     {i < hiddenFoundCount ? ch : '_'}
                   </span>
                 ))}
               </div>
-              <div className="text- text-white/60 mt-1.5">
+              <div className="text-[#3b2410]/70 mt-1.5">
                 {hiddenFoundCount} / {hiddenWord.length}
                 {hiddenFoundCount >= hiddenWord.length && (
-                  <span className="block mt-1 text-emerald-300 font-bold animate-pulse">
+                  <span className="block mt-1 text-emerald-800 font-bold animate-pulse">
                     {settings.language === 'sv' ? `Skapa nu ordet ${hiddenWord} på brädet!` : `Now form ${hiddenWord} on the board!`}
                   </span>
                 )}
@@ -547,7 +564,7 @@ const AdventureGamePage = () => {
                   {hiddenThematic.map(w => {
                     const found = usedSet.has(w);
                     return (
-                      <span key={w} className={`px-1.5 py-0.5 rounded text- font-bold ${found ? 'line-through text-emerald-300' : 'text-white/80'}`} style={{ background: found ? 'rgba(16,185,129,0.2)' : 'rgba(255,255,255,0.08)' }}>
+                      <span key={w} className={`px-1.5 py-0.5 rounded font-bold ${found ? 'line-through text-emerald-800 bg-emerald-700/20' : 'text-[#3b2410] bg-[#3b2410]/10 border border-[#3b2410]/20'}`}>
                         {w.toUpperCase()}
                       </span>
                     );
@@ -555,27 +572,27 @@ const AdventureGamePage = () => {
                 </div>
                 <div className="flex gap-1.5 justify-center mt-2 font-mono">
                   {twoHidden.w1.split('').map((ch, i) => (
-                    <span key={`w1-${i}`} className={`w-7 h-9 flex items-center justify-center rounded-md text-base font-bold border-b-2 ${w1Done ? 'border-emerald-500 text-emerald-200 bg-emerald-500/20' : i < w1Count ? 'border-emerald-400 text-emerald-300 bg-emerald-500/10' : 'border-white/40 text-white/30 bg-white/5'}`}>
+                    <span key={`w1-${i}`} className={`w-7 h-9 flex items-center justify-center rounded-md text-base font-bold border-b-2 ${w1Done ? 'border-emerald-600 text-emerald-800 bg-emerald-700/20' : i < w1Count ? 'border-emerald-600 text-emerald-800 bg-emerald-700/20' : 'border-[#3b2410]/40 text-[#3b2410]/40 bg-[#3b2410]/5'}`}>
                       {(w1Done || i < w1Count) ? ch : '_'}
                     </span>
                   ))}
                 </div>
                 <div className="flex gap-1.5 justify-center mt-1.5 font-mono">
                   {twoHidden.w2.split('').map((ch, i) => (
-                    <span key={`w2-${i}`} className={`w-7 h-9 flex items-center justify-center rounded-md text-base font-bold border-b-2 ${w2Done ? 'border-emerald-500 text-emerald-200 bg-emerald-500/20' : i < w2Count ? 'border-emerald-400 text-emerald-300 bg-emerald-500/10' : 'border-white/40 text-white/30 bg-white/5'}`}>
+                    <span key={`w2-${i}`} className={`w-7 h-9 flex items-center justify-center rounded-md text-base font-bold border-b-2 ${w2Done ? 'border-emerald-600 text-emerald-800 bg-emerald-700/20' : i < w2Count ? 'border-emerald-600 text-emerald-800 bg-emerald-700/20' : 'border-[#3b2410]/40 text-[#3b2410]/40 bg-[#3b2410]/5'}`}>
                       {(w2Done || i < w2Count) ? ch : '_'}
                     </span>
                   ))}
                 </div>
-                <div className="text- text-white/60 mt-1.5">
+                <div className="text-[#3b2410]/70 mt-1.5">
                   {Math.min(distinctThematicFound, total)} / {total}
                   {(w1Count >= twoHidden.w1.length && !w1Done) && (
-                    <span className="block mt-1 text-emerald-300 font-bold animate-pulse">
+                    <span className="block mt-1 text-emerald-800 font-bold animate-pulse">
                       {settings.language === 'sv' ? `Skapa nu ${twoHidden.w1}!` : `Now form ${twoHidden.w1}!`}
                     </span>
                   )}
                   {(w2Count >= twoHidden.w2.length && !w2Done) && (
-                    <span className="block mt-1 text-emerald-300 font-bold animate-pulse">
+                    <span className="block mt-1 text-emerald-800 font-bold animate-pulse">
                       {settings.language === 'sv' ? `Skapa nu ${twoHidden.w2}!` : `Now form ${twoHidden.w2}!`}
                     </span>
                   )}
@@ -585,8 +602,10 @@ const AdventureGamePage = () => {
           })()}
           {progressPct !== null && (
             <div className="mt-2 px-1">
-              <Progress value={progressPct} className="h-2 bg-white/10" />
-              <div className="text- text-white/70 mt-1">
+              <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: 'rgba(59,36,16,0.25)' }}>
+                <div className="h-full rounded-full" style={{ width: `${progressPct}%`, background: '#5a3a1a' }} />
+              </div>
+              <div className="text-[#3b2410]/70 mt-1">
                 {level.goal.type === 'reach-score' && `${game.score} / ${level.goal.target}`}
                 {level.goal.type === 'survive-moves' && `${game.movesUsed} / ${level.goal.moves}`}
                 {level.goal.type === 'best-word-score' && `${game.bestWordScore ?? 0} / ${level.goal.target}`}
@@ -594,6 +613,7 @@ const AdventureGamePage = () => {
               </div>
             </div>
           )}
+          </div>
         </div>
       </div>
 
