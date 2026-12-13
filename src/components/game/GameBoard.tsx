@@ -209,20 +209,37 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
   return (
     <div
       ref={boardContainerRef}
-      className="relative rounded-lg md:rounded-2xl w-full border-2 border-purple-500/60 shadow-[0_0_20px_rgba(168,85,247,0.2)] transition-all"
+      className="relative w-full transition-all"
       style={{
+        borderStyle: 'solid',
+        borderWidth: '18px',
+        borderColor: 'transparent',
+        borderImageSource: 'url(/board_frame_wood_9slice.png)',
+        borderImageSlice: '110 fill',
+        borderImageWidth: '18px',
+        borderImageRepeat: 'stretch',
+        borderImageOutset: '0px',
+        boxSizing: 'border-box',
         background: 'rgba(0,0,0,0.25)',
         padding: isRubik ? '2px' : 'clamp(2px, 0.5vw, 12px)',
         touchAction: 'none'
       }}
     >
       <style>{`
+        /* SYNCED to the overlay ring: bubble pops the moment the ring
+           reaches it, then falls. Cartoon squash-stretch + wobble,
+           same language as wr-blast / wr-puff in GameOverOverlay.
+           Per-bubble timeline (1100ms total):
+           0-18%  squash in, 18-32% stretch-pop to 1.38x, 32-42% wobble,
+           42-100% fall away. */
         @keyframes wr-bubble-shock {
-          0% { transform: scale(1) translateY(0) rotate(0deg); opacity: 1; }
-          18% { transform: scale(1.28) translateY(0) rotate(0deg); opacity: 1; }
-          36% { transform: scale(1) translateY(0) rotate(0deg); opacity: 1; }
-          44% { transform: scale(1) translateY(0) rotate(-4deg); opacity: 1; }
-          100% { transform: scale(0.92) translateY(420px) rotate(28deg); opacity: 0; }
+          0% { transform: scale(1, 1) translateY(0) rotate(0deg); opacity: 1; }
+          10% { transform: scale(1.18, 0.82) translateY(0) rotate(0deg); opacity: 1; }
+          20% { transform: scale(0.9, 1.38) translateY(-6px) rotate(-3deg); opacity: 1; }
+          30% { transform: scale(1.18, 0.9) translateY(0) rotate(3deg); opacity: 1; }
+          40% { transform: scale(1, 1) translateY(0) rotate(-2deg); opacity: 1; }
+          55% { transform: scale(1, 1) translateY(8px) rotate(2deg); opacity: 1; }
+          100% { transform: scale(0.9) translateY(380px) rotate(28deg); opacity: 0; }
         }
       `}</style>
       <div
@@ -237,13 +254,17 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
             const isSelected = selectedBubble?.row === r && selectedBubble?.col === c;
             const isPopping = poppingCells.has(`${r}-${c}`);
             const isBombCell = isBlastCell(r, c);
-            // Shockwave per REAL bubble: delay grows with ring distance,
-            // so the wave visibly rolls out from the explosion.
-            // Timed to match the slowed overlay (Game Over at ~5200ms):
-            // first ring starts at ~500ms, each ring +320ms, fall takes ~2000ms.
+            // SYNCED shockwave: SAME speed as the overlay ring (950ms
+            // to full radius). 110ms per ring = ring arrival time, so this
+            // bubble pops exactly when the visible ring passes it.
+            // Inside the blast radius the pop IS the explosion hitting it.
+            // Outside the blast radius the same front keeps rolling, thinner.
+            // Much faster than before (was 500 + dist*320, 2000ms fall).
+            // Per bubble: 1100ms total (pop ~450ms + fall ~650ms).
+            // Farthest bubble: 7*110 + 1100 = ~1870ms. Game Over at 2600ms.
             const dist = blastDistance(r, c);
-            const shockDelay = blastActive && !isBombCell ? 500 + dist * 320 : 0;
-            const shockDuration = 2000;
+            const shockDelay = blastActive && !isBombCell ? dist * 110 : 0;
+            const shockDuration = 1100;
             return (
               <div
                 key={bubble.id}
@@ -269,7 +290,7 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
                 ) : (
                   <div style={{
                     // Only transform + opacity = GPU only, no layout thrash, no lag.
-                    animation: blastActive ? `wr-bubble-shock ${shockDuration}ms cubic-bezier(0.55,0,0.9,0.35) ${shockDelay}ms both` : undefined,
+                    animation: blastActive ? `wr-bubble-shock ${shockDuration}ms cubic-bezier(0.3,0.7,0.35,1) ${shockDelay}ms both` : undefined,
                     willChange: blastActive ? 'transform, opacity' : undefined,
                   }}>
                     <Bubble bubble={bubble} isSelected={isSelected} isPopping={isPopping} />
@@ -310,7 +331,7 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
               >
                 <span className="text-[3.5rem] md:text-[4.5rem] lg:text-[5.5rem] leading-none select-none">🛰</span>
                 {laserCharge && (
-                  <span className="absolute bottom-0 right-0 text-[10px] md:text-xs font-extrabold px-1.5 py-0.5 rounded pointer-events-none"
+                  <span className="absolute bottom-0 right-0 text- md:text-xs font-extrabold px-1.5 py-0.5 rounded pointer-events-none"
                     style={{ background: ready ? 'hsl(140,90%,40%)' : 'rgba(0,0,0,0.6)', color: '#fff', border: '1px solid rgba(255,255,255,0.25)', textShadow: '0 1px 1px rgba(0,0,0,0.5)' }}>
                     {ready ? '⚡' : `${laserCharge.current}/${laserCharge.max}`}
                   </span>
