@@ -46,7 +46,22 @@ function BombBadge({ bomb, color }: { bomb: number; color: string }) {
   // and EVERYTHING inside uses em, so fuse, spark, clock and number all scale
   // together on phones, tablets and desktop. Nothing inside uses fixed px.
   // Marginally bigger than before: 20/24px -> 22/26px (+10% / +8%).
-  const urgent = bomb <= 1;
+  //
+  // Danger: number turns red already at 5 moves left, and breathes.
+  // 5 = slow, small breath. Fewer moves = faster + bigger breath.
+  // 1 = number swings from natural size to covering almost the whole bomb,
+  //     pulses very fast and blinks between two shades of red.
+  const danger = bomb <= 5;
+  const critical = bomb === 1;
+  const breathe = (
+    {
+      5: { dur: '2.4s', max: 1.18, color: '#c81e00' },
+      4: { dur: '1.8s', max: 1.35, color: '#cf1f00' },
+      3: { dur: '1.2s', max: 1.65, color: '#e02400' },
+      2: { dur: '0.7s', max: 2.05, color: '#f22d00' },
+      1: { dur: '0.35s', max: 3.2, color: '#c81e00' },
+    } as Record<number, { dur: string; max: number; color: string }>
+  )[bomb];
   return (
     <span className="absolute -top-1 -right-1 w-[22px] h-[22px] md:w-[26px] md:h-[26px] z-20 pointer-events-none text-[22px] md:text-[26px] leading-none">
       {/* Fuse */}
@@ -59,11 +74,11 @@ function BombBadge({ bomb, color }: { bomb: number; color: string }) {
         className="absolute left-1/2 -translate-x-1/2 rounded-full"
         style={{
           top: '-0.3em',
-          width: urgent ? '0.36em' : '0.28em',
-          height: urgent ? '0.36em' : '0.28em',
+          width: critical ? '0.36em' : '0.28em',
+          height: critical ? '0.36em' : '0.28em',
           background: 'radial-gradient(circle, #fff7ad 0%, #ffd93b 45%, #ff7a00 100%)',
           boxShadow: '0 0 0.25em 0.05em rgba(255, 180, 0, 0.9)',
-          animation: urgent ? 'bomb-spark 0.5s ease-in-out infinite alternate' : undefined,
+          animation: critical ? 'bomb-spark 0.5s ease-in-out infinite alternate' : undefined,
         }}
       />
       {/* Bomb body */}
@@ -72,7 +87,7 @@ function BombBadge({ bomb, color }: { bomb: number; color: string }) {
         style={{
           background: 'radial-gradient(circle at 32% 28%, #5a5a5a 0%, #262626 45%, #0a0a0a 100%)',
           border: '1px solid rgba(0,0,0,0.7)',
-          boxShadow: urgent
+          boxShadow: critical
             ? '0 0 8px rgba(255, 60, 0, 0.8)'
             : '0 1px 3px rgba(0,0,0,0.5)',
         }}
@@ -94,16 +109,16 @@ function BombBadge({ bomb, color }: { bomb: number; color: string }) {
         >
           <span
             className="rounded-full flex items-center justify-center font-black leading-none overflow-visible"
-            style={{ width: '78%', height: '78%', background: urgent ? '#ffd9d2' : '#ffffff' }}
+            style={{ width: '78%', height: '78%', background: danger ? '#ffd9d2' : '#ffffff' }}
           >
             {/* Bubbly number: rounded font stack (same family as the bubble
                letters), deliberately oversized so it fills the dial and spills
                a little onto the gold. Thin outline in the bubble colour only,
                no heavy shadow stack, so it stays crisp at this tiny size. */}
             <span
-              className="relative z-10"
+              className="relative z-10 inline-block"
               style={{
-                color: urgent ? '#c81e00' : '#171717',
+                color: danger ? breathe.color : '#171717',
                 fontSize: bomb >= 10 ? '0.58em' : '0.72em',
                 lineHeight: 1,
                 letterSpacing: '-0.03em',
@@ -112,6 +127,13 @@ function BombBadge({ bomb, color }: { bomb: number; color: string }) {
                 WebkitTextStroke: `0.045em ${color}`,
                 paintOrder: 'stroke fill',
                 textShadow: '0 0.04em 0 rgba(255,255,255,0.6), 0 0.05em 0.05em rgba(0,0,0,0.3)',
+                // @ts-ignore custom property for the breathe keyframe
+                '--breathe-max': danger ? breathe.max : 1,
+                animation: danger
+                  ? critical
+                    ? `bomb-breathe ${breathe.dur} ease-in-out infinite, bomb-blink ${breathe.dur} steps(1) infinite`
+                    : `bomb-breathe ${breathe.dur} ease-in-out infinite`
+                  : undefined,
               }}
             >
               {bomb}
@@ -128,7 +150,9 @@ function BombBadge({ bomb, color }: { bomb: number; color: string }) {
           transform: 'rotate(-20deg)',
         }}
       />
-      <style>{`@keyframes bomb-spark { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.35); } }`}</style>
+      <style>{`@keyframes bomb-spark { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.35); } }
+@keyframes bomb-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(var(--breathe-max)); } }
+@keyframes bomb-blink { 0%, 49% { color: #c81e00; } 50%, 100% { color: #ff3b00; } }`}</style>
     </span>
   );
 }
