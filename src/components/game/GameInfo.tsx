@@ -18,17 +18,17 @@ interface GameInfoProps {
   freeMovesRemaining?: number;
 }
 
-const PANEL_9SLICE: React.CSSProperties = {
-  borderStyle: 'solid',
-  borderWidth: '18px',
-  borderColor: 'transparent',
-  borderImageSource: 'url(/nine_slice_knot_square.png)',
-  borderImageSlice: '120 fill',
-  borderImageWidth: '18px',
-  borderImageRepeat: 'stretch',
-  borderImageOutset: '0px',
+// KORREKT: bilden som background, inte border-image.
+// Då är boxens kant = pergamentets kant, och gap blir exakt det vi sätter.
+// Ingen transparent padding som luras, inga negativa marginaler.
+const PANEL_BG: React.CSSProperties = {
+  backgroundImage: 'url(/nine_slice_knot_square.png)',
+  backgroundSize: '100% 100%',
+  backgroundRepeat: 'no-repeat',
+  backgroundPosition: 'center',
+  backgroundColor: 'transparent',
+  border: 'none',
   boxSizing: 'border-box',
-  background: 'transparent',
   padding: '0px',
   margin: '0px',
 };
@@ -37,7 +37,7 @@ const PARCHMENT_TEXT = '#3b2410';
 
 function PanelBox({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={className} style={{ ...PANEL_9SLICE, margin: '-8px 0', position: 'relative', zIndex: 1 }}>
+    <div className={className} style={{ ...PANEL_BG, position: 'relative', zIndex: 1 }}>
       {children}
     </div>
   );
@@ -65,7 +65,8 @@ export function GameInfo({
   const statsInnerClass = "py-4 px-2 md:p-4 text-center";
 
   return (
-    <div className="flex flex-col w-full px-0 md:px-0" style={{ gap: '4px' }}>
+    // Det här gapet är nu det RIKTIGA synliga gapet. 8px = 8px, på alla skärmar.
+    <div className="flex flex-col w-full px-0 md:px-0" style={{ gap: '8px' }}>
       {!hideBadge && badge && (
         <div className="flex items-center justify-center gap-1.5 rounded-lg py-0.5 px-2.5 self-center border-2" style={{ background: 'transparent', borderColor: 'rgba(168, 85, 247, 0.6)' }}>
           {badge.icon}
@@ -127,11 +128,8 @@ export function GameInfo({
         </div>
       )}
 
-      {/* ── FIXEN: hela Ord-raden dras upp 85px ── */}
-      {/* Det här är enda stället som styr POÄNG → Ord. */}
-      {/* Blir gapet för litet: ändra -85 till -70. Blir det för stort: ändra till -95. */}
-      {/* Rör inget annat. */}
-      <div className="flex gap-1.5 md:gap-2" style={{ marginTop: '-85px', position: 'relative', zIndex: 2 }}>
+      {/* Ingen marginTop här längre. Gapet ovan styr. Kan inte överlappa. */}
+      <div className="flex gap-1.5 md:gap-2">
         <PanelBox className="flex-1">
           <Button
             onClick={onShowWords}
