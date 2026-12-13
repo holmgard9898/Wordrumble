@@ -4,6 +4,9 @@ import { supabase } from '@/integrations/supabase/client';
 
 const STORAGE_KEY = 'wr-adventure-progress';
 
+// Temporary testing switch: set to false to restore normal adventure progression.
+export const UNLOCK_ALL_ADVENTURE_LEVELS_FOR_TESTING = true;
+
 interface ProgressState {
   completed: string[];
 }
@@ -18,6 +21,20 @@ function loadLocal(): ProgressState {
 
 function mergeCompleted(a: string[], b: string[]): string[] {
   return Array.from(new Set([...(a ?? []), ...(b ?? [])]));
+}
+
+export function isAdventureLevelUnlocked(
+  id: string,
+  completed: string[],
+  unlockAll = UNLOCK_ALL_ADVENTURE_LEVELS_FOR_TESTING,
+): boolean {
+  if (unlockAll) return true;
+
+  // Original progression rule: each level requires the previous level.
+  const idx = adventureLevels.findIndex(l => l.id === id);
+  if (idx <= 0) return true;
+  const prev = adventureLevels[idx - 1];
+  return completed.includes(prev.id);
 }
 
 export function useAdventureProgress() {
@@ -76,12 +93,10 @@ export function useAdventureProgress() {
 
   const isCompleted = useCallback((id: string) => state.completed.includes(id), [state.completed]);
 
-  const isUnlocked = useCallback((id: string): boolean => {
-    const idx = adventureLevels.findIndex(l => l.id === id);
-    if (idx <= 0) return true;
-    const prev = adventureLevels[idx - 1];
-    return state.completed.includes(prev.id);
-  }, [state.completed]);
+  const isUnlocked = useCallback(
+    (id: string): boolean => isAdventureLevelUnlocked(id, state.completed),
+    [state.completed],
+  );
 
   const markCompleted = useCallback((id: string) => {
     setState(prev => prev.completed.includes(id) ? prev : { completed: [...prev.completed, id] });
