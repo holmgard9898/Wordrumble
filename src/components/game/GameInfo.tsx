@@ -18,12 +18,11 @@ interface GameInfoProps {
   freeMovesRemaining?: number;
 }
 
-// ── 1 BILD, 1 RAM ──
-// Bilden heter 9-slice-wodenframe.jpg och ligger i public/
-// Den innehåller BÅDE träramen och pergamentet.
-// Därför använder vi bara EN div med border-image, inget inre pergament-div längre.
-// fill = pergamentet i mitten av bilden fyller hela rutan.
-// Om ramen blir för tjock / tunn: ändra bara borderWidth + borderImageSlice tillsammans.
+// ── FIX: FALLBACK ──
+// Förut: bara border-image + background: transparent.
+// Om bilden inte hittas = hela rutan osynlig, bara texten kvar.
+// Nu: samma bild ligger OCKSÅ som vanlig backgroundImage.
+// Hittas bilden inte som border-image, så syns den ändå som bakgrund.
 const PANEL_9SLICE: React.CSSProperties = {
   borderStyle: 'solid',
   borderWidth: '18px',
@@ -34,7 +33,12 @@ const PANEL_9SLICE: React.CSSProperties = {
   borderImageRepeat: 'stretch',
   borderImageOutset: '0px',
   boxSizing: 'border-box',
-  background: 'transparent',
+  // FALLBACK - det här är det som räddar rutan om border-image misslyckas:
+  backgroundImage: 'url(/9-slice-wodenframe.jpg)',
+  backgroundSize: '100% 100%',
+  backgroundPosition: 'center',
+  backgroundRepeat: 'no-repeat',
+  backgroundColor: '#e8d5a8',
   padding: '0px',
   margin: '0px',
 };
