@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
+import { useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useDictionary } from '@/hooks/useDictionary';
 import { useGameState } from '@/hooks/useGameState';
@@ -68,6 +68,10 @@ const GamePage = () => {
   const [explosionPx, setExplosionPx] = useState<{ x: number; y: number } | null>(null);
   const boardRef = useRef<GameBoardHandle | null>(null);
   const boardWrapperRef = useRef<HTMLDivElement | null>(null);
+  // Last good bomb position. If the bomb cell is already gone when we measure
+  // (grid changed in the same commit as gameOver), we keep this instead of
+  // falling back to the centre of the screen.
+  const lastExplosionPxRef = useRef<{ x: number; y: number } | null>(null);
   const getCellRect = useCallback((row: number, col: number) => boardRef.current?.getCellRect(row, col) ?? null, []);
   const { lightning } = useGameEffects({
     lastWordEvent: game.lastWordEvent,
@@ -82,13 +86,30 @@ const GamePage = () => {
 
   useBackgroundMusic(!game.gameOver && !showMenu);
 
-  // Capture pixel coords of the bomb cell when it explodes (before grid changes).
-  useEffect(() => {
+  // Capture pixel coords of the bomb cell when it explodes.
+  // FIX: useLayoutEffect, not useEffect. useEffect runs AFTER the overlay has
+  // already painted once with explosionPx = null, so the overlay fell back to
+  // 50%/50% (screen centre) and then jumped when the real coords arrived.
+  // useLayoutEffect runs BEFORE paint, and a setState inside it re-renders
+  // before the browser paints, so the user never sees the centre flash.
+  // FIX 2: never throw away a good position. If getCellRect() returns null
+  // because the bomb cell is already removed, keep the last good position
+  // instead of leaving explosionPx as null (which meant "centre").
+  useLayoutEffect(() => {
     if (game.gameOver && game.explodedAt && boardRef.current) {
       const rect = boardRef.current.getCellRect(game.explodedAt.row, game.explodedAt.col);
-      if (rect) setExplosionPx({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+      if (rect) {
+        const px = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+        lastExplosionPxRef.current = px;
+        setExplosionPx(px);
+      } else if (lastExplosionPxRef.current) {
+        setExplosionPx(lastExplosionPxRef.current);
+      }
     }
-    if (!game.gameOver) setExplosionPx(null);
+    if (!game.gameOver) {
+      lastExplosionPxRef.current = null;
+      setExplosionPx(null);
+    }
   }, [game.gameOver, game.explodedAt]);
 
   const savedGame = useSavedGame(`mode-${gameMode}`);
