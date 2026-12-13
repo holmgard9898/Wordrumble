@@ -18,13 +18,44 @@ interface GameInfoProps {
   freeMovesRemaining?: number;
 }
 
-// ── SAMMA SOM SPELBRÄDET ──
-// Genomskinlig, INGEN blur. Man ska se bakgrunden igenom, precis som på brädet.
-const BOARD_BOX: React.CSSProperties = {
+// ── FIX: EN ram per element, aldrig två ──
+// YTTRE = bara träram, ingen border-radius, ingen Tailwind-border
+// INRE = bara pergament, ingen border alls
+const FRAME_OUTER: React.CSSProperties = {
+  borderStyle: 'solid',
+  borderWidth: '18px',
+  borderColor: 'transparent',
+  borderImageSource: 'url(/wood-frame-9slice.png)',
+  borderImageSlice: '240 fill',
+  borderImageWidth: '18px',
+  borderImageRepeat: 'stretch',
+  borderImageOutset: '0px',
+  boxShadow: '0 6px 14px rgba(0,0,0,0.35)',
+  padding: '0px',
   background: 'transparent',
-  border: '2px solid rgba(168,85,247,0.6)',
-  boxShadow: 'none',
 };
+
+const PARCHMENT_INNER: React.CSSProperties = {
+  backgroundImage: 'url(/texture_parchment.png)',
+  backgroundSize: 'cover',
+  backgroundPosition: 'center',
+  backgroundRepeat: 'no-repeat',
+  backgroundColor: '#e8d5a8',
+  color: '#3b2410',
+  width: '100%',
+  height: '100%',
+};
+
+const PARCHMENT_TEXT = '#3b2410';
+
+// En liten hjälpare så vi slipper upprepa outer+inner överallt
+function FramedBox({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div className={className} style={FRAME_OUTER}>
+      <div style={PARCHMENT_INNER}>{children}</div>
+    </div>
+  );
+}
 
 export function GameInfo({
   movesLeft, score, lastFoundWord,
@@ -44,7 +75,9 @@ export function GameInfo({
   };
 
   const badge = MODE_BADGE[mode];
-  const statsBoxClass = "flex-1 rounded-lg md:rounded-xl py-4 px-2 md:p-4 text-center";
+  // OBS: ingen rounded-lg / border här längre — ramen sköts av FRAME_OUTER
+  const statsBoxClass = "flex-1 text-center";
+  const statsInnerClass = "py-4 px-2 md:p-4 text-center";
 
   return (
     <div className="flex flex-col gap-1.5 md:gap-3 w-full px-0 md:px-0">
@@ -58,27 +91,35 @@ export function GameInfo({
       <div className="flex gap-1.5 md:gap-3">
         {isOneWord ? (
           <>
-            <div className={statsBoxClass} style={BOARD_BOX}>
-              <div className="text- md:text-xs uppercase tracking-wider opacity-70 text-white">{t.bestWord}</div>
-              <div className="text-3xl md:text-3xl font-bold text-white">{bestWordScore}</div>
-              {bestWord && <div className="text-xs md:text-xs text-white/70">{bestWord}</div>}
-            </div>
-            <div className={statsBoxClass} style={BOARD_BOX}>
-              <div className="text- md:text-xs uppercase tracking-wider opacity-70 text-white">{t.movesLeft}</div>
-              <div className="text-3xl md:text-3xl font-bold text-white">{movesLeft}</div>
-            </div>
+            <FramedBox className={statsBoxClass}>
+              <div className={statsInnerClass}>
+                <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.bestWord}</div>
+                <div className="text-3xl md:text-3xl font-bold" style={{ color: '#1a6b3a' }}>{bestWordScore}</div>
+                {bestWord && <div className="text-xs md:text-xs" style={{ color: 'rgba(59,36,16,0.6)' }}>{bestWord}</div>}
+              </div>
+            </FramedBox>
+            <FramedBox className={statsBoxClass}>
+              <div className={statsInnerClass}>
+                <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.movesLeft}</div>
+                <div className="text-3xl md:text-3xl font-bold" style={{ color: movesLeft <= 10 ? '#8a1a1a' : PARCHMENT_TEXT }}>{movesLeft}</div>
+              </div>
+            </FramedBox>
           </>
         ) : (
           <>
-            <div className={statsBoxClass} style={BOARD_BOX}>
-              <div className="text- md:text-xs uppercase tracking-wider opacity-70 text-white">{t.score}</div>
-              <div className="text-3xl md:text-3xl font-bold text-white">{score}</div>
-            </div>
-            {!isBomb && (
-              <div className={statsBoxClass} style={BOARD_BOX}>
-                <div className="text- md:text-xs uppercase tracking-wider opacity-70 text-white">{t.movesLeft}</div>
-                <div className="text-3xl md:text-3xl font-bold text-white">{movesLeft}</div>
+            <FramedBox className={statsBoxClass}>
+              <div className={statsInnerClass}>
+                <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.score}</div>
+                <div className="text-3xl md:text-3xl font-bold" style={{ color: PARCHMENT_TEXT }}>{score}</div>
               </div>
+            </FramedBox>
+            {!isBomb && (
+              <FramedBox className={statsBoxClass}>
+                <div className={statsInnerClass}>
+                  <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.movesLeft}</div>
+                  <div className="text-3xl md:text-3xl font-bold" style={{ color: movesLeft <= 10 ? '#8a1a1a' : PARCHMENT_TEXT }}>{movesLeft}</div>
+                </div>
+              </FramedBox>
             )}
           </>
         )}
@@ -102,24 +143,28 @@ export function GameInfo({
       )}
 
       <div className="flex gap-1.5 md:gap-2">
-        <Button
-          onClick={onShowWords}
-          variant="outline"
-          size="sm"
-          className="flex-1 gap-1.5 h-12 md:h-10 text-sm text-white bg-transparent hover:bg-white/10"
-          style={BOARD_BOX}
-        >
-          <List className="w-4 h-4" /> {t.words} ({usedWordsCount}{blockedWordsCount > 0 ? `+${blockedWordsCount}` : ''})
-        </Button>
-        <Button
-          onClick={onResetGame}
-          variant="outline"
-          size="sm"
-          className="gap-1.5 h-12 w-12 md:h-10 p-0 text-white bg-transparent hover:bg-white/10"
-          style={BOARD_BOX}
-        >
-          <RotateCcw className="w-4 h-4" />
-        </Button>
+        <FramedBox className="flex-1">
+          <Button
+            onClick={onShowWords}
+            variant="ghost"
+            size="sm"
+            className="w-full gap-1.5 h-12 md:h-10 text-sm bg-transparent hover:bg-black/5"
+            style={{ color: PARCHMENT_TEXT, border: 'none', boxShadow: 'none' }}
+          >
+            <List className="w-4 h-4" /> {t.words} ({usedWordsCount}{blockedWordsCount > 0 ? `+${blockedWordsCount}` : ''})
+          </Button>
+        </FramedBox>
+        <FramedBox className="shrink-0">
+          <Button
+            onClick={onResetGame}
+            variant="ghost"
+            size="sm"
+            className="gap-1.5 h-12 w-12 md:h-10 p-0 bg-transparent hover:bg-black/5"
+            style={{ color: PARCHMENT_TEXT, border: 'none', boxShadow: 'none' }}
+          >
+            <RotateCcw className="w-4 h-4" />
+          </Button>
+        </FramedBox>
       </div>
     </div>
   );
