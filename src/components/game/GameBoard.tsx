@@ -47,15 +47,39 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
 ) {
   const pointerStartRef = useRef<{ x: number; y: number; row: number; col: number } | null>(null);
   const cellRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  // FIX: remember every cell's last known rect, even after the cell is removed.
+  // When a bomb explodes, its cell is removed from the grid in the same commit
+  // as gameOver. The old ref callback did cellRefs.delete(k) on unmount, so
+  // getCellRect() returned null and the explosion had nowhere to start from.
+  // Now getCellRect() falls back to the last cached rect for that cell.
+  // Cached rects are refreshed after every render (see useLayoutEffect below),
+  // so they are at most one frame old. Scroll/resize between explosion and
+  // measurement is not expected, and a 1-frame-old rect is always better
+  // than null (= explosion in the middle of the screen).
+  const lastRectsRef = useRef<Map<string, DOMRect>>(new Map());
   const { settings } = useSettings();
   const isRubik = settings.tileStyle === 'rubik';
 
   useImperativeHandle(ref, () => ({
     getCellRect: (row, col) => {
-      const el = cellRefs.current.get(`${row}-${col}`);
-      return el ? el.getBoundingClientRect() : null;
+      const key = `${row}-${col}`;
+      const el = cellRefs.current.get(key);
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        lastRectsRef.current.set(key, rect);
+        return rect;
+      }
+      // Cell is gone (e.g. bomb just exploded) -> use its last known position.
+      return lastRectsRef.current.get(key) ?? null;
     },
   }));
+
+  // Refresh the cached rects after every render, while the cells still exist.
+  useLayoutEffect(() => {
+    cellRefs.current.forEach((el, key) => {
+      lastRectsRef.current.set(key, el.getBoundingClientRect());
+    });
+  });
 
   const handlePointerDown = useCallback((row: number, col: number, e: React.PointerEvent) => {
     pointerStartRef.current = { x: e.clientX, y: e.clientY, row, col };
@@ -279,7 +303,7 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
                       : 'drop-shadow(0 2px 4px rgba(0,0,0,0.7))',
                 }}
               >
-                <span className="text-[3.5rem] md:text-[4.5rem] lg:text-[5.5rem] leading-none select-none">🛰️</span>
+                <span className="text-[3.5rem] md:text-[4.5rem] lg:text-[5.5rem] leading-none select-none">🛰</span>
                 {laserCharge && (
                   <span
                     className="absolute bottom-0 right-0 text-[10px] md:text-xs font-extrabold px-1.5 py-0.5 rounded pointer-events-none"
