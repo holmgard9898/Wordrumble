@@ -37,18 +37,82 @@ const BUBBLE_IMAGES: Record<BubbleColor, string> = {
   pink: '/bubble_pink.png',
 };
 
-function BombBadge({ bomb }: { bomb: number }) {
+function BombBadge({ bomb, color }: { bomb: number; color: string }) {
+  // Classic cartoon bomb + billiard-ball band, built in code (no image asset).
+  // - Band colour comes from the bubble the bomb sits on, so it follows the
+  //   bubble if the bomb moves to another colour.
+  // - The number is live text on the clock dial, so it counts down each move.
+  // Same size + position as before: w-5 / md:w-6, top-right corner.
+  const urgent = bomb <= 1;
   return (
-    <span
-      className="absolute -top-1 -right-1 w-5 h-5 md:w-6 md:h-6 rounded-full flex items-center justify-center text-[9px] md:text-[10px] font-bold animate-pulse z-20"
-      style={{
-        background: 'linear-gradient(135deg, hsl(40, 100%, 50%), hsl(20, 100%, 45%))',
-        color: '#fff',
-        border: '1.5px solid hsl(0, 0%, 20%)',
-        textShadow: '0 1px 1px rgba(0,0,0,0.5)',
-      }}
-    >
-      💣{bomb}
+    <span className="absolute -top-1 -right-1 w-5 h-5 md:w-6 md:h-6 z-20 pointer-events-none">
+      {/* Fuse */}
+      <span
+        className="absolute left-1/2 -translate-x-1/2 bg-[#3a3a3a] rounded-full"
+        style={{ top: -2, width: 2, height: 4 }}
+      />
+      {/* Spark */}
+      <span
+        className="absolute left-1/2 -translate-x-1/2 rounded-full"
+        style={{
+          top: -5,
+          width: urgent ? 7 : 5,
+          height: urgent ? 7 : 5,
+          background: 'radial-gradient(circle, #fff7ad 0%, #ffd93b 45%, #ff7a00 100%)',
+          boxShadow: '0 0 5px 1px rgba(255, 180, 0, 0.9)',
+          animation: urgent ? 'bomb-spark 0.5s ease-in-out infinite alternate' : undefined,
+        }}
+      />
+      {/* Bomb body */}
+      <span
+        className="absolute inset-0 rounded-full overflow-hidden flex items-center justify-center"
+        style={{
+          background: 'radial-gradient(circle at 32% 28%, #5a5a5a 0%, #262626 45%, #0a0a0a 100%)',
+          border: '1px solid rgba(0,0,0,0.7)',
+          boxShadow: urgent
+            ? '0 0 8px rgba(255, 60, 0, 0.8)'
+            : '0 1px 3px rgba(0,0,0,0.5)',
+        }}
+      >
+        {/* Billiard-ball band in the bubble's colour */}
+        <span
+          className="absolute left-0 right-0"
+          style={{ top: '32%', height: '36%', background: color, opacity: 0.95 }}
+        />
+        {/* Clock: gold bezel + white dial + live number */}
+        <span
+          className="relative rounded-full flex items-center justify-center"
+          style={{
+            width: '68%',
+            height: '68%',
+            background: 'radial-gradient(circle at 32% 28%, #ffe9a8 0%, #f5b301 45%, #b97d00 100%)',
+            boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.7), 0 1px 2px rgba(0,0,0,0.5)',
+          }}
+        >
+          <span
+            className="rounded-full flex items-center justify-center font-black leading-none"
+            style={{
+              width: '78%',
+              height: '78%',
+              background: urgent ? '#ffd9d2' : '#ffffff',
+              color: urgent ? '#c81e00' : '#111',
+              fontSize: bomb >= 10 ? 7 : 9,
+            }}
+          >
+            {bomb}
+          </span>
+        </span>
+      </span>
+      {/* Gloss */}
+      <span
+        className="absolute rounded-full pointer-events-none"
+        style={{
+          top: 2, left: 2, width: 6, height: 4,
+          background: 'radial-gradient(ellipse, rgba(255,255,255,0.55), transparent)',
+          transform: 'rotate(-20deg)',
+        }}
+      />
+      <style>{`@keyframes bomb-spark { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.35); } }`}</style>
     </span>
   );
 }
@@ -142,7 +206,7 @@ function SoapBubbleInner({ bubble, isSelected, isPopping, onClick, onTouchStart,
         {bubble.letter}
       </span>
       {hasBomb ? (
-        <BombBadge bomb={bubble.bomb!} />
+        <BombBadge bomb={bubble.bomb!} color={BUBBLE_COLOR_STYLES[bubble.color].bg} />
       ) : powerup ? (
         <PowerupBadge type={powerup} />
       ) : (
@@ -196,7 +260,7 @@ function SportsBallInner({ bubble, isSelected, isPopping, onClick, onTouchStart,
         {bubble.letter}
       </span>
       {hasBomb ? (
-        <BombBadge bomb={bubble.bomb!} />
+        <BombBadge bomb={bubble.bomb!} color={BUBBLE_COLOR_STYLES[bubble.color].bg} />
       ) : powerup ? (
         <PowerupBadge type={powerup} />
       ) : (
@@ -366,7 +430,7 @@ function BubbleVisual(props: BubbleProps) {
         <span className="text-base md:text-lg lg:text-xl font-bold leading-none" style={{ textShadow: '0 1px 2px rgba(0,0,0,0.4)' }}>
           {bubble.letter}
         </span>
-        {hasBomb ? <BombBadge bomb={bubble.bomb!} /> : powerup ? <PowerupBadge type={powerup} /> : <ValueBadge value={bubble.value} color="#fff" />}
+        {hasBomb ? <BombBadge bomb={bubble.bomb!} color={BUBBLE_COLOR_STYLES[bubble.color].bg} /> : powerup ? <PowerupBadge type={powerup} /> : <ValueBadge value={bubble.value} color="#fff" />}
       </button>
     );
   }
@@ -411,7 +475,7 @@ function BubbleVisual(props: BubbleProps) {
         >
           {bubble.letter}
         </span>
-        {hasBomb ? <BombBadge bomb={bubble.bomb!} /> : powerup ? <PowerupBadge type={powerup} /> : <ValueBadge value={bubble.value} color="#fff" />}
+        {hasBomb ? <BombBadge bomb={bubble.bomb!} color={BUBBLE_COLOR_STYLES[bubble.color].bg} /> : powerup ? <PowerupBadge type={powerup} /> : <ValueBadge value={bubble.value} color="#fff" />}
       </button>
     );
   }
@@ -483,7 +547,7 @@ function BubbleVisual(props: BubbleProps) {
       >
         {bubble.letter}
       </span>
-      {hasBomb ? <BombBadge bomb={bubble.bomb!} /> : powerup ? <PowerupBadge type={powerup} /> : <ValueBadge value={bubble.value} color={colors.text} />}
+      {hasBomb ? <BombBadge bomb={bubble.bomb!} color={BUBBLE_COLOR_STYLES[bubble.color].bg} /> : powerup ? <PowerupBadge type={powerup} /> : <ValueBadge value={bubble.value} color={colors.text} />}
     </button>
     </>
   );
