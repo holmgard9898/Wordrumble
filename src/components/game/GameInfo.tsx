@@ -18,27 +18,24 @@ interface GameInfoProps {
   freeMovesRemaining?: number;
 }
 
-// ── RIKTIG RAM, INGEN FÖRBESTÄMD STORLEK ──
-// border-image = 9-slice: hörnen förblir hörn, sidorna sträcks.
-// background-clip: padding-box = pergamentet går aldrig in under ramen.
-// border-width i cqw = ramen följer rutans storlek, inte fasta pixlar.
-// containerType: inline-size = gör att cqw räknas mot rutan själv.
-const TEXTURE_BOX: React.CSSProperties = {
+// ── FÄRDIG RAM ──
+// Det här är själva ramen. Du använder den på alla rutorna nedan.
+// borderImageSource = bilden frame_ready.png
+// borderImageSlice = klipper bort mitten, behåller bara ramen
+// border: 14px = hur tjock ramen blir. Vill du ha tunnare, ändra till 10px.
+const READY_FRAME: React.CSSProperties = {
   backgroundImage: 'url(/texture_parchment.png)',
   backgroundSize: 'cover',
   backgroundPosition: 'center',
   backgroundRepeat: 'no-repeat',
   backgroundClip: 'padding-box',
   color: '#3b2410',
-  containerType: 'inline-size' as any,
-  border: '2.2cqw solid transparent',
-  borderImageSource: 'url(/texture_wood.png)',
-  borderImageSlice: 28,
+  border: '14px solid transparent',
+  borderImageSource: 'url(/frame_ready.png)',
+  borderImageSlice: 90,
   borderImageWidth: 1,
   borderImageRepeat: 'stretch',
-  borderImageOutset: 0,
-  boxShadow:
-    '0 0 0 1px #2a1a0a, inset 0 0 0 1px rgba(255,248,220,0.7), inset 0 -6px 14px rgba(120,85,35,0.18), 0 4px 0 rgba(60,35,10,0.5), 0 8px 16px rgba(0,0,0,0.35)',
+  boxShadow: '0 3px 0 rgba(60,35,10,0.4), 0 6px 14px rgba(0,0,0,0.3)',
 };
 
 const TEXTURE_TEXT = '#3b2410';
@@ -75,24 +72,24 @@ export function GameInfo({
       <div className="flex gap-1.5 md:gap-3">
         {isOneWord ? (
           <>
-            <div className={statsBoxClass} style={TEXTURE_BOX}>
+            <div className={statsBoxClass} style={READY_FRAME}>
               <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: TEXTURE_TEXT }}>{t.bestWord}</div>
               <div className="text-3xl md:text-3xl font-bold" style={{ color: '#1a6b3a' }}>{bestWordScore}</div>
               {bestWord && <div className="text-xs md:text-xs" style={{ color: 'rgba(59,36,16,0.6)' }}>{bestWord}</div>}
             </div>
-            <div className={statsBoxClass} style={TEXTURE_BOX}>
+            <div className={statsBoxClass} style={READY_FRAME}>
               <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: TEXTURE_TEXT }}>{t.movesLeft}</div>
               <div className="text-3xl md:text-3xl font-bold" style={{ color: movesLeft <= 10 ? '#8a1a1a' : TEXTURE_TEXT }}>{movesLeft}</div>
             </div>
           </>
         ) : (
           <>
-            <div className={statsBoxClass} style={TEXTURE_BOX}>
+            <div className={statsBoxClass} style={READY_FRAME}>
               <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: TEXTURE_TEXT }}>{t.score}</div>
               <div className="text-3xl md:text-3xl font-bold" style={{ color: TEXTURE_TEXT }}>{score}</div>
             </div>
             {!isBomb && (
-              <div className={statsBoxClass} style={TEXTURE_BOX}>
+              <div className={statsBoxClass} style={READY_FRAME}>
                 <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: TEXTURE_TEXT }}>{t.movesLeft}</div>
                 <div className="text-3xl md:text-3xl font-bold" style={{ color: movesLeft <= 10 ? '#8a1a1a' : TEXTURE_TEXT }}>{movesLeft}</div>
               </div>
@@ -124,7 +121,7 @@ export function GameInfo({
           variant="outline"
           size="sm"
           className="flex-1 gap-1.5 h-12 md:h-10 text-sm"
-          style={TEXTURE_BOX}
+          style={READY_FRAME}
         >
           <List className="w-4 h-4" /> {t.words} ({usedWordsCount}{blockedWordsCount > 0 ? `+${blockedWordsCount}` : ''})
         </Button>
@@ -133,7 +130,7 @@ export function GameInfo({
           variant="outline"
           size="sm"
           className="gap-1.5 h-12 w-12 md:h-10 p-0"
-          style={TEXTURE_BOX}
+          style={READY_FRAME}
         >
           <RotateCcw className="w-4 h-4" />
         </Button>
