@@ -28,7 +28,7 @@ const PANEL_9SLICE: React.CSSProperties = {
   borderStyle: 'solid',
   borderWidth: '18px',
   borderColor: 'transparent',
-  borderImageSource: 'url(/9-slice-wodenframe.jpg)',
+  borderImageSource: 'url(/nine_slice_knot_square.png)',
   borderImageSlice: '120 fill',
   borderImageWidth: '18px',
   borderImageRepeat: 'stretch',
