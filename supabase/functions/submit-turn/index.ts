@@ -122,7 +122,6 @@ Deno.serve(async (req) => {
     // Store phase grid for next phase to use
     const roundGrids = (match.round_grids as any[]) || [];
     const phaseGridKey = `r${match.current_round}_p${currentPhase}`;
-    const newRoundGrids = { ...Object.fromEntries(roundGrids.map ? [] : Object.entries(roundGrids || {})) };
     // Store as object keyed by round_phase
     let gridStore: Record<string, any> = {};
     if (typeof roundGrids === "object" && !Array.isArray(roundGrids)) {

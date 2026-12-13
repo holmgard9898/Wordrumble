@@ -52,7 +52,7 @@ function BombBadge({ bomb, color }: { bomb: number; color: string }) {
   // 1 = number swings from natural size to covering almost the whole bomb,
   //     pulses very fast and blinks between two shades of red.
   const danger = bomb <= 5;
-  const critical = bomb === 1;
+  const critical = bomb <= 1;
   const breathe = (
     {
       5: { dur: '2.4s', max: 1.18, color: '#c81e00' },
@@ -61,7 +61,9 @@ function BombBadge({ bomb, color }: { bomb: number; color: string }) {
       2: { dur: '0.7s', max: 2.05, color: '#f22d00' },
       1: { dur: '0.35s', max: 3.2, color: '#c81e00' },
     } as Record<number, { dur: string; max: number; color: string }>
-  )[bomb];
+  // Zero remains on the board while the game-over/explosion screen renders.
+  // Reuse the most urgent effect instead of looking up a missing timer entry.
+  )[Math.max(1, Math.min(5, bomb))];
   return (
     <span className="absolute -top-1 -right-1 w-[22px] h-[22px] md:w-[26px] md:h-[26px] z-20 pointer-events-none text-[22px] md:text-[26px] leading-none">
       {/* Fuse */}
