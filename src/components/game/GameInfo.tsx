@@ -18,40 +18,30 @@ interface GameInfoProps {
   freeMovesRemaining?: number;
 }
 
-// ── TRÄ = BARA RAMEN, PERGAMENT = HELA INSIDAN ──
-// Ytterdiv: trä-textur, 5px padding = ramen. Inget annat.
-// Innerdiv: pergament-textur, fyller allt innanför ramen.
-// Som den lila utlinjen runt spelplanen, fast i trä.
-const WOOD_FRAME: React.CSSProperties = {
-  backgroundImage: 'url(/texture_wood.png)',
-  backgroundSize: 'cover',
-  backgroundPosition: 'center',
-  backgroundRepeat: 'no-repeat',
-  borderColor: '#4a2c12',
-  boxShadow: '0 3px 0 rgba(60,35,10,0.55), 0 6px 14px rgba(0,0,0,0.35)',
-  padding: 5,
-};
-
-const PARCHMENT_INNER: React.CSSProperties = {
+// ── RIKTIG RAM, INGEN FÖRBESTÄMD STORLEK ──
+// border-image = 9-slice: hörnen förblir hörn, sidorna sträcks.
+// background-clip: padding-box = pergamentet går aldrig in under ramen.
+// border-width i cqw = ramen följer rutans storlek, inte fasta pixlar.
+// containerType: inline-size = gör att cqw räknas mot rutan själv.
+const TEXTURE_BOX: React.CSSProperties = {
   backgroundImage: 'url(/texture_parchment.png)',
   backgroundSize: 'cover',
   backgroundPosition: 'center',
   backgroundRepeat: 'no-repeat',
+  backgroundClip: 'padding-box',
   color: '#3b2410',
+  containerType: 'inline-size' as any,
+  border: '2.2cqw solid transparent',
+  borderImageSource: 'url(/texture_wood.png)',
+  borderImageSlice: 28,
+  borderImageWidth: 1,
+  borderImageRepeat: 'stretch',
+  borderImageOutset: 0,
+  boxShadow:
+    '0 0 0 1px #2a1a0a, inset 0 0 0 1px rgba(255,248,220,0.7), inset 0 -6px 14px rgba(120,85,35,0.18), 0 4px 0 rgba(60,35,10,0.5), 0 8px 16px rgba(0,0,0,0.35)',
 };
 
 const TEXTURE_TEXT = '#3b2410';
-
-// Liten hjälpare: träram utanpå + pergament inuti
-function Frame({ children, outerClass = '' }: { children: React.ReactNode; outerClass?: string }) {
-  return (
-    <div className={`rounded-lg md:rounded-xl border-2 ${outerClass}`} style={WOOD_FRAME}>
-      <div className="rounded- md:rounded- w-full h-full flex flex-col items-center justify-center text-center py-4 px-2 md:p-4" style={PARCHMENT_INNER}>
-        {children}
-      </div>
-    </div>
-  );
-}
 
 export function GameInfo({
   movesLeft, score, lastFoundWord,
@@ -71,6 +61,7 @@ export function GameInfo({
   };
 
   const badge = MODE_BADGE[mode];
+  const statsBoxClass = "flex-1 rounded-lg md:rounded-xl py-4 px-2 md:p-4 text-center";
 
   return (
     <div className="flex flex-col gap-1.5 md:gap-3 w-full px-0 md:px-0">
@@ -84,27 +75,27 @@ export function GameInfo({
       <div className="flex gap-1.5 md:gap-3">
         {isOneWord ? (
           <>
-            <Frame outerClass="flex-1">
+            <div className={statsBoxClass} style={TEXTURE_BOX}>
               <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: TEXTURE_TEXT }}>{t.bestWord}</div>
               <div className="text-3xl md:text-3xl font-bold" style={{ color: '#1a6b3a' }}>{bestWordScore}</div>
               {bestWord && <div className="text-xs md:text-xs" style={{ color: 'rgba(59,36,16,0.6)' }}>{bestWord}</div>}
-            </Frame>
-            <Frame outerClass="flex-1">
+            </div>
+            <div className={statsBoxClass} style={TEXTURE_BOX}>
               <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: TEXTURE_TEXT }}>{t.movesLeft}</div>
               <div className="text-3xl md:text-3xl font-bold" style={{ color: movesLeft <= 10 ? '#8a1a1a' : TEXTURE_TEXT }}>{movesLeft}</div>
-            </Frame>
+            </div>
           </>
         ) : (
           <>
-            <Frame outerClass="flex-1">
+            <div className={statsBoxClass} style={TEXTURE_BOX}>
               <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: TEXTURE_TEXT }}>{t.score}</div>
               <div className="text-3xl md:text-3xl font-bold" style={{ color: TEXTURE_TEXT }}>{score}</div>
-            </Frame>
+            </div>
             {!isBomb && (
-              <Frame outerClass="flex-1">
+              <div className={statsBoxClass} style={TEXTURE_BOX}>
                 <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: TEXTURE_TEXT }}>{t.movesLeft}</div>
                 <div className="text-3xl md:text-3xl font-bold" style={{ color: movesLeft <= 10 ? '#8a1a1a' : TEXTURE_TEXT }}>{movesLeft}</div>
-              </Frame>
+              </div>
             )}
           </>
         )}
@@ -128,28 +119,24 @@ export function GameInfo({
       )}
 
       <div className="flex gap-1.5 md:gap-2">
-        <div className="flex-1 rounded-lg md:rounded-xl border-2" style={WOOD_FRAME}>
-          <Button
-            onClick={onShowWords}
-            variant="outline"
-            size="sm"
-            className="w-full gap-1.5 border-0 h-12 md:h-10 text-sm rounded- md:rounded-"
-            style={PARCHMENT_INNER}
-          >
-            <List className="w-4 h-4" /> {t.words} ({usedWordsCount}{blockedWordsCount > 0 ? `+${blockedWordsCount}` : ''})
-          </Button>
-        </div>
-        <div className="rounded-lg md:rounded-xl border-2" style={WOOD_FRAME}>
-          <Button
-            onClick={onResetGame}
-            variant="outline"
-            size="sm"
-            className="gap-1.5 border-0 h-12 w-12 md:h-10 p-0 rounded- md:rounded-"
-            style={PARCHMENT_INNER}
-          >
-            <RotateCcw className="w-4 h-4" />
-          </Button>
-        </div>
+        <Button
+          onClick={onShowWords}
+          variant="outline"
+          size="sm"
+          className="flex-1 gap-1.5 h-12 md:h-10 text-sm"
+          style={TEXTURE_BOX}
+        >
+          <List className="w-4 h-4" /> {t.words} ({usedWordsCount}{blockedWordsCount > 0 ? `+${blockedWordsCount}` : ''})
+        </Button>
+        <Button
+          onClick={onResetGame}
+          variant="outline"
+          size="sm"
+          className="gap-1.5 h-12 w-12 md:h-10 p-0"
+          style={TEXTURE_BOX}
+        >
+          <RotateCcw className="w-4 h-4" />
+        </Button>
       </div>
     </div>
   );
