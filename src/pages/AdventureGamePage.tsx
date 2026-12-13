@@ -106,7 +106,6 @@ const AdventureGamePage = () => {
   });
   const [rocketsLeft, setRocketsLeft] = useState(level?.freeRockets ?? 0);
   const [rocketArming, setRocketArming] = useState(false);
-  // Adventure 3-3 free powerups (toolbar buttons, like rockets)
   const initialSwapLetters = useMemo(
     () => (level?.startPowerups ?? []).filter(p => p === 'swapletter').length,
     [level?.id, level?.startPowerups]
@@ -122,18 +121,16 @@ const AdventureGamePage = () => {
   const [swapNewLetter, setSwapNewLetter] = useState<string>('');
   const [swapNewColor, setSwapNewColor] = useState<import('@/data/gameConstants').BubbleColor | null>(null);
 
-  // Laser (satellite levels)
   const LASER_INTERVAL = 5;
-  const [laserCharge, setLaserCharge] = useState(0); // 0..LASER_INTERVAL
+  const [laserCharge, setLaserCharge] = useState(0);
   const [laserArming, setLaserArming] = useState(false);
-  const [laserDud, setLaserDud] = useState(false); // armed but satellite not charged → red laser, no popup
+  const [laserDud, setLaserDud] = useState(false);
   const [laserTarget, setLaserTarget] = useState<{ row: number; col: number; letter: string } | null>(null);
   const [laserNewLetter, setLaserNewLetter] = useState<string>('');
   const [laserShot, setLaserShot] = useState<{ row: number; col: number; color: 'green' | 'red'; id: string } | null>(null);
   const prevMovesUsedRef = useRef(0);
   const laserReady = laserCharge >= LASER_INTERVAL;
 
-  // Track moves to charge the laser
   useEffect(() => {
     if (!level?.satellite) return;
     const delta = game.movesUsed - prevMovesUsedRef.current;
@@ -143,7 +140,6 @@ const AdventureGamePage = () => {
     }
   }, [game.movesUsed, level?.satellite, laserReady]);
 
-  // Reset laser on level change
   useEffect(() => {
     setLaserCharge(0); setLaserArming(false); setLaserDud(false); setLaserTarget(null); setLaserNewLetter(''); setLaserShot(null);
     prevMovesUsedRef.current = 0;
@@ -151,7 +147,6 @@ const AdventureGamePage = () => {
 
   useEffect(() => { setSwapLettersLeft(initialSwapLetters); setSwapColorsLeft(initialSwapColors); setSwapArming(null); setSwapTarget(null); }, [level?.id, initialSwapLetters, initialSwapColors]);
 
-  // Restart helper: resets game AND refills starting powerups to their initial counts.
   const restartLevel = () => {
     game.resetGame();
     setSwapLettersLeft(initialSwapLetters);
@@ -164,7 +159,6 @@ const AdventureGamePage = () => {
 
   useEffect(() => { setRocketsLeft(level?.freeRockets ?? 0); setRocketArming(false); }, [level?.id, level?.freeRockets]);
 
-  // Unlock shop item simply by reaching this level (e.g. Moon background on Moon Landing).
   useEffect(() => {
     if (level?.unlocksShopItem) unlock(level.unlocksShopItem);
   }, [level?.id, level?.unlocksShopItem, unlock]);
@@ -173,8 +167,6 @@ const AdventureGamePage = () => {
 
   const savedGame = useSavedGame(`adv-${levelId}`);
 
-  // Reset game when level/language changes; restore saved progress if any.
-  // Tutorial/intro is always shown when entering a level (every time).
   useEffect(() => {
     if (loading) return;
     setReady(false);
@@ -198,7 +190,6 @@ const AdventureGamePage = () => {
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [loading, levelId, settings.language]);
 
-  // Persist in-progress state
   useEffect(() => {
     if (loading || game.gameOver || showSuccess) return;
     if (game.movesUsed === 0 && game.usedWords.length === 0) return;
@@ -212,12 +203,10 @@ const AdventureGamePage = () => {
     });
   }, [loading, game.gameOver, showSuccess, game.grid, game.movesLeft, game.score, game.usedWords, game.movesUsed, game.freeMovesRemaining, savedGame]);
 
-  // Clear saved on success or game over
   useEffect(() => {
     if (showSuccess || game.gameOver) savedGame.clear();
   }, [showSuccess, game.gameOver, savedGame]);
 
-  // Per-level target words (lowercase)
   const targetWords = useMemo<string[]>(() => {
     if (!level || level.goal.type !== 'find-words') return [];
     return level.goal.words[settings.language].map(w => w.toLowerCase());
@@ -228,7 +217,6 @@ const AdventureGamePage = () => {
     return targetWords.filter(w => set.has(w));
   }, [game.usedWords, targetWords]);
 
-  // Hidden-word data
   const hiddenWord = useMemo<string>(() => {
     if (!level || level.goal.type !== 'hidden-word') return '';
     return level.goal.hiddenWord[settings.language].toUpperCase();
@@ -242,7 +230,6 @@ const AdventureGamePage = () => {
     return [];
   }, [level, settings.language]);
 
-  // Two-hidden-words data
   const twoHidden = useMemo<{ w1: string; w2: string } | null>(() => {
     if (!level || level.goal.type !== 'two-hidden-words') return null;
     return {
@@ -251,8 +238,9 @@ const AdventureGamePage = () => {
     };
   }, [level, settings.language]);
 
-  // Keep useGameState's "must remain formable" list in sync with what the
-  // player still needs to find. Words already used are dropped.
+  // ── FIXEN: rad ~271-272 ──
+  // Här saknades  och  efter kolonet i Lovables kopia.
+  // Nu är de tillbaka, annars kraschar hela bygget med Unexpected ")"
   useEffect(() => {
     if (!level) return;
     const used = new Set(game.usedWords.map(w => w.word.toLowerCase()));
@@ -279,7 +267,6 @@ const AdventureGamePage = () => {
     game.setKeepFormableWords(remaining);
   }, [level, settings.language, game.usedWords, game.setKeepFormableWords]);
 
-  // Number of hidden-word letters revealed = number of distinct thematic words found (capped at hidden word length)
   const hiddenFoundCount = useMemo(() => {
     if (!hiddenWord) return 0;
     const found = new Set<string>();
@@ -290,7 +277,6 @@ const AdventureGamePage = () => {
     return Math.min(found.size, hiddenWord.length);
   }, [game.usedWords, hiddenThematic, hiddenWord]);
 
-  // Goal completion
   useEffect(() => {
     if (!level || showSuccess || !ready) return;
     let done = false;
@@ -380,13 +366,11 @@ const AdventureGamePage = () => {
       setLaserArming(true);
       setLaserDud(false);
     } else {
-      // Not charged: arm a "dud" — next bubble click fires red laser only.
       setLaserDud(true);
       setLaserArming(false);
     }
   }, [laserReady, rocketArming]);
 
-  // Build alphabet for the language (sorted, unique)
   const alphabet = useMemo(() => {
     const cfg = getLanguageConfig(settings.language);
     const set = new Set(cfg.letterPool.split('').map(c => c.toUpperCase()));
@@ -397,7 +381,6 @@ const AdventureGamePage = () => {
     if (!laserTarget || !laserNewLetter) return;
     const target = laserTarget;
     const newLetter = laserNewLetter;
-    // Show green laser beam first; the bubble's letter changes mid-beam so player sees the swap.
     setLaserShot({ row: target.row, col: target.col, color: 'green', id: `green-${Date.now()}` });
     setLaserTarget(null);
     setLaserNewLetter('');
@@ -412,7 +395,6 @@ const AdventureGamePage = () => {
   const cancelLaserDialog = useCallback(() => {
     setLaserTarget(null);
     setLaserNewLetter('');
-    // Stay armed: player can pick another bubble. They can also click the cancel button on the toolbar to fully cancel.
   }, []);
 
   if (!level) {
@@ -489,7 +471,6 @@ const AdventureGamePage = () => {
         </button>
       </div>
 
-      {/* Goal banner */}
       <div className="w-full max-w-md px-3 pb-2">
         <div className="rounded-xl p-2 text-center" style={{ background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(255,255,255,0.15)' }}>
           <div className="text-white/70 text-xs uppercase tracking-wider">{t.adventureGoal}</div>
@@ -516,7 +497,6 @@ const AdventureGamePage = () => {
           )}
           {level.goal.type === 'hidden-word' && (
             <>
-              {/* Ledtrådsord ovan */}
               <div className="flex flex-wrap gap-1 justify-center mt-2">
                 {hiddenThematic.map(w => {
                   const found = game.usedWords.some(u => u.word.toLowerCase() === w);
@@ -531,7 +511,6 @@ const AdventureGamePage = () => {
                   );
                 })}
               </div>
-              {/* Det dolda ordet */}
               <div className="flex gap-1.5 justify-center mt-2 font-mono">
                 {hiddenWord.split('').map((ch, i) => (
                   <span
@@ -618,7 +597,6 @@ const AdventureGamePage = () => {
         </div>
       </div>
 
-      {/* Rocket powerup bar */}
       {((level.freeRockets ?? 0) > 0 || powerupInv.rocket > 0) && (() => {
         const total = rocketsLeft + powerupInv.rocket;
         return (
@@ -642,7 +620,6 @@ const AdventureGamePage = () => {
         );
       })()}
 
-      {/* Laser powerup bar (satellite levels) */}
       {level.satellite && (
         <div className="w-full max-w-md px-3 pb-2 flex items-center justify-center gap-2">
           <Button
@@ -665,7 +642,6 @@ const AdventureGamePage = () => {
         </div>
       )}
 
-      {/* Swap-letter / swap-color powerups (level + bought) */}
       {(() => {
         const lettersTotal = swapLettersLeft + powerupInv.swapletter;
         const colorsTotal = swapColorsLeft + powerupInv.swapcolor;
@@ -705,7 +681,6 @@ const AdventureGamePage = () => {
         );
       })()}
 
-      
         <div ref={boardWrapperRef} className={`relative flex items-center justify-center w-full max-w-md ${rocketArming ? 'ring-4 ring-orange-400/60 ring-offset-0 rounded-xl' : laserArming ? 'ring-4 ring-emerald-400/60 ring-offset-0 rounded-xl' : swapArming ? 'ring-4 ring-purple-400/60 ring-offset-0 rounded-xl' : ''}`}>
           <GameBoard
             ref={boardRef}
@@ -741,8 +716,6 @@ const AdventureGamePage = () => {
 
       <InGameMenu open={showMenu} onClose={() => setShowMenu(false)} onBackToMap={() => { setShowMenu(false); navigate('/adventure'); }} />
 
-      {/* Tutorial / intro modal — narrative storyIntro + level-specific goal,
-           plus concept tutorials only the FIRST time each concept appears. */}
       {(() => {
         const conceptIds = level.hideModeTutorial ? [] : getLevelConcepts(level);
         const unseenConcepts = conceptIds.filter(id => !isSeen(id));
@@ -773,7 +746,6 @@ const AdventureGamePage = () => {
         );
       })()}
 
-      {/* Success modal */}
       <Dialog open={showSuccess} onOpenChange={() => {}}>
         <DialogContent className="max-w-xs rounded-2xl border-emerald-500/30" style={{ background: 'linear-gradient(135deg, rgba(20,80,40,0.95), rgba(10,40,20,0.95))' }}>
           <DialogHeader>
@@ -807,7 +779,6 @@ const AdventureGamePage = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Game over modal */}
       <Dialog open={game.gameOver && !showSuccess && !watchingAd} onOpenChange={() => {}}>
         <DialogContent className="max-w-xs rounded-2xl border-red-500/30" style={{ background: 'linear-gradient(135deg, rgba(80,20,20,0.95), rgba(40,10,10,0.95))' }}>
           <DialogHeader>
@@ -839,7 +810,6 @@ const AdventureGamePage = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Laser letter-swap dialog */}
       <Dialog open={!!laserTarget} onOpenChange={(open) => { if (!open) cancelLaserDialog(); }}>
         <DialogContent className="max-w-sm rounded-2xl border-emerald-500/30" style={{ background: 'linear-gradient(135deg, rgba(15,30,55,0.97), rgba(8,18,35,0.97))' }}>
           <DialogHeader>
@@ -892,7 +862,7 @@ const AdventureGamePage = () => {
           </div>
         </DialogContent>
       </Dialog>
-      {/* Free swap-letter / swap-color dialog (Adventure 3+) */}
+
       <Dialog open={!!swapTarget} onOpenChange={(open) => { if (!open) { setSwapTarget(null); } }}>
         <DialogContent className="max-w-sm rounded-2xl border-purple-500/30" style={{ background: 'linear-gradient(135deg, rgba(40,15,55,0.97), rgba(20,8,35,0.97))' }}>
           <DialogHeader>
