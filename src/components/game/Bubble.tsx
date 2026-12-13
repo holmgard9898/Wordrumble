@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { BubbleData, BUBBLE_COLOR_STYLES, BubbleColor, SPORTS_BALLS } from '@/data/gameConstants';
 import { useSettings, type TileStyle } from '@/contexts/SettingsContext';
 
@@ -417,6 +418,30 @@ function BubbleVisual(props: BubbleProps) {
 
   // Default bubble style - cover-art image instead of CSS gradients.
   // The PNG already has its own shine and glow, so no extra CSS shine layers here.
+  //
+  // Move animation (kept very short on purpose):
+  // Wordrumble swaps in several drags in a row, so nothing here blocks input.
+  // - Picking a bubble up: quick squash-and-stretch while it is selected.
+  // - After a swap: the bubble that just landed plays a 140ms settle bounce.
+  // The settle triggers when this grid cell gets a new letter/color, i.e. a swap.
+  const identity = `${bubble.letter}-${bubble.color}-${bubble.value}`;
+  const prevIdentity = useRef(identity);
+  const [justLanded, setJustLanded] = useState(false);
+  useEffect(() => {
+    if (prevIdentity.current !== identity) {
+      prevIdentity.current = identity;
+      setJustLanded(true);
+      const t = setTimeout(() => setJustLanded(false), 140);
+      return () => clearTimeout(t);
+    }
+  }, [identity]);
+  // Selected = being dragged: stretch a little. Landed = quick settle bounce.
+  // transition is 100ms for the drag feel, 140ms settle uses an overshoot curve.
+  const moveTransform = isSelected
+    ? 'scale(1.12, 1.04)'
+    : justLanded
+      ? 'scale(1.12)'
+      : 'scale(1)';
   return (
     <button
       onClick={onClick}
@@ -424,13 +449,17 @@ function BubbleVisual(props: BubbleProps) {
       onTouchEnd={onTouchEnd}
       className={`
         relative w-full aspect-square rounded-full flex items-center justify-center
-        cursor-pointer select-none transition-all duration-200 touch-none
+        cursor-pointer select-none touch-none will-change-transform
         ${isPopping ? 'animate-pop' : ''}
-        ${isSelected ? 'ring-4 ring-white scale-110 z-10' : ''}
+        ${isSelected ? 'ring-4 ring-white z-10' : ''}
       `}
       style={{
         background: 'transparent',
         border: 'none',
+        transform: moveTransform,
+        transition: isSelected
+          ? 'transform 100ms ease-out, box-shadow 100ms ease-out'
+          : 'transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 140ms ease-out',
         boxShadow: isSelected
           ? `0 0 22px ${colors.bg}`
           : hasBomb
@@ -444,7 +473,7 @@ function BubbleVisual(props: BubbleProps) {
         src={BUBBLE_IMAGES[bubble.color]}
         alt=""
         draggable={false}
-        className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
+        className="absolute -inset-[7%] w-[114%] h-[114%] object-contain pointer-events-none select-none"
       />
       <span
         className="relative text-xl md:text-2xl lg:text-3xl font-black leading-none z-10"
