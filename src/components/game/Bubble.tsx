@@ -48,22 +48,28 @@ function BombBadge({ bomb, color }: { bomb: number; color: string }) {
   // Marginally bigger than before: 20/24px -> 22/26px (+10% / +8%).
   //
   // Danger: number turns red already at 5 moves left, and breathes.
-  // 5 = slow, small breath. Fewer moves = faster + bigger breath.
-  // 1 = number swings from natural size to covering almost the whole bomb,
-  //     pulses very fast and blinks between two shades of red.
-  const danger = bomb <= 5;
-  const critical = bomb <= 1;
-  const breathe = (
-    {
-      5: { dur: '2.4s', max: 1.18, color: '#c81e00' },
-      4: { dur: '1.8s', max: 1.35, color: '#cf1f00' },
-      3: { dur: '1.2s', max: 1.65, color: '#e02400' },
-      2: { dur: '0.7s', max: 2.05, color: '#f22d00' },
-      1: { dur: '0.35s', max: 3.2, color: '#c81e00' },
-    } as Record<number, { dur: string; max: number; color: string }>
-  // Zero remains on the board while the game-over/explosion screen renders.
-  // Reuse the most urgent effect instead of looking up a missing timer entry.
-  )[Math.max(1, Math.min(5, bomb))];
+  // 5 = slow, small breath. Fewer moves = faster breath.
+  // Size growth is CAPPED at 3's size (1.65x) for 2 and 1 too: a narrow "1"
+  // scaled to 3.2x became a thin red bar covering the whole bomb.
+  // 1 keeps the fastest pulse + red blink, just without growing any bigger.
+  //
+  // Crash fix: bomb hits 0 the moment it explodes. The old code did
+  // breatheTable[0], which is undefined, then read .dur off it -> crash.
+  // 0 (and any negative value) now renders as a static "0", no animation,
+  // no table lookup. The badge never crashes, whatever value it gets.
+  const safeBomb = Number.isFinite(bomb) ? Math.max(0, Math.floor(bomb)) : 0;
+  const exploded = safeBomb <= 0;
+  const danger = !exploded && safeBomb <= 5;
+  const critical = safeBomb === 1;
+  const breatheTable = {
+    5: { dur: '2.4s', max: 1.18, color: '#c81e00' },
+    4: { dur: '1.8s', max: 1.35, color: '#cf1f00' },
+    3: { dur: '1.2s', max: 1.65, color: '#e02400' },
+    2: { dur: '0.7s', max: 1.65, color: '#f22d00' },
+    1: { dur: '0.35s', max: 1.65, color: '#c81e00' },
+  } as Record<number, { dur: string; max: number; color: string }>;
+  // Fallback so an unexpected value can never crash the render.
+  const breathe = breatheTable[safeBomb] ?? { dur: '0.35s', max: 1.65, color: '#c81e00' };
   return (
     <span className="absolute -top-1 -right-1 w-[22px] h-[22px] md:w-[26px] md:h-[26px] z-20 pointer-events-none text-[22px] md:text-[26px] leading-none">
       {/* Fuse */}
@@ -111,7 +117,7 @@ function BombBadge({ bomb, color }: { bomb: number; color: string }) {
         >
           <span
             className="rounded-full flex items-center justify-center font-black leading-none overflow-visible"
-            style={{ width: '78%', height: '78%', background: danger ? '#ffd9d2' : '#ffffff' }}
+            style={{ width: '78%', height: '78%', background: danger || exploded ? '#ffd9d2' : '#ffffff' }}
           >
             {/* Bubbly number: rounded font stack (same family as the bubble
                letters), deliberately oversized so it fills the dial and spills
@@ -120,8 +126,8 @@ function BombBadge({ bomb, color }: { bomb: number; color: string }) {
             <span
               className="relative z-10 inline-block"
               style={{
-                color: danger ? breathe.color : '#171717',
-                fontSize: bomb >= 10 ? '0.58em' : '0.72em',
+                color: exploded ? '#c81e00' : danger ? breathe.color : '#171717',
+                fontSize: safeBomb >= 10 ? '0.58em' : '0.72em',
                 lineHeight: 1,
                 letterSpacing: '-0.03em',
                 fontFamily: '"Arial Rounded MT Bold", "Baloo 2", "Fredoka", "Nunito", sans-serif',
@@ -131,14 +137,16 @@ function BombBadge({ bomb, color }: { bomb: number; color: string }) {
                 textShadow: '0 0.04em 0 rgba(255,255,255,0.6), 0 0.05em 0.05em rgba(0,0,0,0.3)',
                 // @ts-ignore custom property for the breathe keyframe
                 '--breathe-max': danger ? breathe.max : 1,
-                animation: danger
-                  ? critical
-                    ? `bomb-breathe ${breathe.dur} ease-in-out infinite, bomb-blink ${breathe.dur} steps(1) infinite`
-                    : `bomb-breathe ${breathe.dur} ease-in-out infinite`
-                  : undefined,
+                animation: exploded
+                  ? undefined
+                  : danger
+                    ? critical
+                      ? `bomb-breathe ${breathe.dur} ease-in-out infinite, bomb-blink ${breathe.dur} steps(1) infinite`
+                      : `bomb-breathe ${breathe.dur} ease-in-out infinite`
+                    : undefined,
               }}
             >
-              {bomb}
+              {safeBomb}
             </span>
           </span>
         </span>
