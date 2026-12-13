@@ -39,27 +39,30 @@ const BUBBLE_IMAGES: Record<BubbleColor, string> = {
 
 function BombBadge({ bomb, color }: { bomb: number; color: string }) {
   // Classic cartoon bomb + billiard-ball band, built in code (no image asset).
-  // - Band colour comes from the bubble the bomb sits on, so it follows the
-  //   bubble if the bomb moves to another colour.
+  // - Band colour comes from the bubble the bomb sits on.
   // - The number is live text on the clock dial, so it counts down each move.
-  // Same size + position as before: w-5 / md:w-6, top-right corner.
+  //
+  // Sizing / scaling: the badge sets its own font-size (22px mobile, 26px desktop)
+  // and EVERYTHING inside uses em, so fuse, spark, clock and number all scale
+  // together on phones, tablets and desktop. Nothing inside uses fixed px.
+  // Marginally bigger than before: 20/24px -> 22/26px (+10% / +8%).
   const urgent = bomb <= 1;
   return (
-    <span className="absolute -top-1 -right-1 w-5 h-5 md:w-6 md:h-6 z-20 pointer-events-none">
+    <span className="absolute -top-1 -right-1 w-[22px] h-[22px] md:w-[26px] md:h-[26px] z-20 pointer-events-none text-[22px] md:text-[26px] leading-none">
       {/* Fuse */}
       <span
         className="absolute left-1/2 -translate-x-1/2 bg-[#3a3a3a] rounded-full"
-        style={{ top: -2, width: 2, height: 4 }}
+        style={{ top: '-0.1em', width: '0.1em', height: '0.22em' }}
       />
       {/* Spark */}
       <span
         className="absolute left-1/2 -translate-x-1/2 rounded-full"
         style={{
-          top: -5,
-          width: urgent ? 7 : 5,
-          height: urgent ? 7 : 5,
+          top: '-0.3em',
+          width: urgent ? '0.36em' : '0.28em',
+          height: urgent ? '0.36em' : '0.28em',
           background: 'radial-gradient(circle, #fff7ad 0%, #ffd93b 45%, #ff7a00 100%)',
-          boxShadow: '0 0 5px 1px rgba(255, 180, 0, 0.9)',
+          boxShadow: '0 0 0.25em 0.05em rgba(255, 180, 0, 0.9)',
           animation: urgent ? 'bomb-spark 0.5s ease-in-out infinite alternate' : undefined,
         }}
       />
@@ -83,33 +86,32 @@ function BombBadge({ bomb, color }: { bomb: number; color: string }) {
         <span
           className="relative rounded-full flex items-center justify-center"
           style={{
-            width: '68%',
-            height: '68%',
+            width: '72%',
+            height: '72%',
             background: 'radial-gradient(circle at 32% 28%, #ffe9a8 0%, #f5b301 45%, #b97d00 100%)',
             boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.7), 0 1px 2px rgba(0,0,0,0.5)',
           }}
         >
           <span
             className="rounded-full flex items-center justify-center font-black leading-none overflow-visible"
-            style={{
-              width: '78%',
-              height: '78%',
-              background: urgent ? '#ffd9d2' : '#ffffff',
-            }}
+            style={{ width: '78%', height: '78%', background: urgent ? '#ffd9d2' : '#ffffff' }}
           >
-            {/* Oversized cartoony number: deliberately too big for the clock,
-               fills the white dial and is allowed to spill onto the gold bezel.
-               Outline in the bubble's colour so it stays readable on the gold. */}
+            {/* Bubbly number: rounded font stack (same family as the bubble
+               letters), deliberately oversized so it fills the dial and spills
+               a little onto the gold. Thin outline in the bubble colour only,
+               no heavy shadow stack, so it stays crisp at this tiny size. */}
             <span
               className="relative z-10"
               style={{
-                color: urgent ? '#c81e00' : '#111',
-                fontSize: bomb >= 10 ? 13 : 16,
+                color: urgent ? '#c81e00' : '#171717',
+                fontSize: bomb >= 10 ? '0.58em' : '0.72em',
                 lineHeight: 1,
-                letterSpacing: '-0.5px',
-                WebkitTextStroke: `1.2px ${color}`,
+                letterSpacing: '-0.03em',
+                fontFamily: '"Arial Rounded MT Bold", "Baloo 2", "Fredoka", "Nunito", sans-serif',
+                fontWeight: 900,
+                WebkitTextStroke: `0.045em ${color}`,
                 paintOrder: 'stroke fill',
-                textShadow: `0 1px 0 ${color}, 0 -1px 0 ${color}, 1px 0 0 ${color}, -1px 0 0 ${color}`,
+                textShadow: '0 0.04em 0 rgba(255,255,255,0.6), 0 0.05em 0.05em rgba(0,0,0,0.3)',
               }}
             >
               {bomb}
@@ -121,7 +123,7 @@ function BombBadge({ bomb, color }: { bomb: number; color: string }) {
       <span
         className="absolute rounded-full pointer-events-none"
         style={{
-          top: 2, left: 2, width: 6, height: 4,
+          top: '8%', left: '8%', width: '28%', height: '18%',
           background: 'radial-gradient(ellipse, rgba(255,255,255,0.55), transparent)',
           transform: 'rotate(-20deg)',
         }}
