@@ -71,7 +71,7 @@ export function GameInfo({
   const statsInnerClass = "py-4 px-2 md:p-4 text-center";
 
   return (
-    <div className="flex flex-col gap-1.5 md:gap-3 w-full px-0 md:px-0">
+    <div className="flex flex-col gap-1 md:gap-3 w-full px-0 md:px-0">
       {!hideBadge && badge && (
         <div className="flex items-center justify-center gap-1.5 rounded-lg py-0.5 px-2.5 self-center border-2" style={{ background: 'transparent', borderColor: 'rgba(168, 85, 247, 0.6)' }}>
           {badge.icon}
