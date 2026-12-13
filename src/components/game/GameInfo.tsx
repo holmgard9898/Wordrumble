@@ -18,11 +18,10 @@ interface GameInfoProps {
   freeMovesRemaining?: number;
 }
 
-// ── FÄRDIG RAM ──
-// Det här är själva ramen. Du använder den på alla rutorna nedan.
-// borderImageSource = bilden frame_ready.png
-// borderImageSlice = klipper bort mitten, behåller bara ramen
-// border: 14px = hur tjock ramen blir. Vill du ha tunnare, ändra till 10px.
+// ── HELA RAMEN ──
+// Det här är den färdiga ramen för alla rutorna.
+// Den använder texture_wood_light.png som du redan har.
+// border: 7px = hur tjock ramen är. Vill du ha den tunnare, ändra till 5px.
 const READY_FRAME: React.CSSProperties = {
   backgroundImage: 'url(/texture_parchment.png)',
   backgroundSize: 'cover',
@@ -30,9 +29,9 @@ const READY_FRAME: React.CSSProperties = {
   backgroundRepeat: 'no-repeat',
   backgroundClip: 'padding-box',
   color: '#3b2410',
-  border: '14px solid transparent',
-  borderImageSource: 'url(/frame_ready.png)',
-  borderImageSlice: 90,
+  border: '7px solid transparent',
+  borderImageSource: 'url(/texture_wood_light.png)',
+  borderImageSlice: 30,
   borderImageWidth: 1,
   borderImageRepeat: 'stretch',
   boxShadow: '0 3px 0 rgba(60,35,10,0.4), 0 6px 14px rgba(0,0,0,0.3)',
