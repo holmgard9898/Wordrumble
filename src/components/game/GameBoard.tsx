@@ -215,7 +215,7 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
         borderWidth: '18px',
         borderColor: 'transparent',
         borderImageSource: 'url(/board_frame_wood_9slice.png)',
-        borderImageSlice: '110 fill',
+        borderImageSlice: '93 fill',
         borderImageWidth: '18px',
         borderImageRepeat: 'stretch',
         borderImageOutset: '0px',
