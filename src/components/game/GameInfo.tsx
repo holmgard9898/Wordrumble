@@ -18,21 +18,6 @@ interface GameInfoProps {
   freeMovesRemaining?: number;
 }
 
-// ── BARA YTA ──
-// Inga proportioner ändrade: ingen bredd, höjd, padding, gap,
-// border-radius eller fontstorlek är ändrad någonstans.
-// Endast background / border-färg / shadow / textfärg på de 4 rutorna.
-const PARCHMENT: React.CSSProperties = {
-  background:
-    'linear-gradient(180deg, rgba(255,252,240,0.97), rgba(238,224,186,0.97) 55%, rgba(226,208,165,0.97)), repeating-linear-gradient(0deg, rgba(120,90,40,0.06) 0 1px, transparent 1px 28px)',
-  borderColor: '#6b4423',
-  boxShadow:
-    'inset 0 0 0 1px rgba(255,248,220,0.9), inset 0 -6px 14px rgba(120,85,35,0.18), 0 3px 0 rgba(60,35,10,0.55), 0 6px 14px rgba(0,0,0,0.35)',
-  color: '#3b2410',
-};
-
-const PARCHMENT_TEXT = '#3b2410';
-
 export function GameInfo({
   movesLeft, score, lastFoundWord,
   onResetGame, onShowWords, usedWordsCount, blockedWordsCount = 0, mode,
@@ -52,13 +37,12 @@ export function GameInfo({
 
   const badge = MODE_BADGE[mode];
 
-  // Samma layout-klasser som förut (rounded-lg / md:rounded-xl, py-4 px-2 md:p-4).
-  // Bara lila border + lila skugga borttagen — ytan sätts via style={PARCHMENT}.
-  const statsBoxClass = "flex-1 rounded-lg md:rounded-xl py-4 px-2 md:p-4 text-center border-2";
+  // Originalet innan pergament: mörkt glas, lila kant, vit text. Inga gradients, inga texturer.
+  const statsBoxClass = "flex-1 rounded-lg md:rounded-xl py-4 px-2 md:p-4 text-center border-2 border-purple-500/60 bg-white/10 shadow-lg";
 
   return (
     <div className="flex flex-col gap-1.5 md:gap-3 w-full px-0 md:px-0">
-      {/* Mode badge — ORÖRD */}
+      {/* Mode badge */}
       {!hideBadge && badge && (
         <div className="flex items-center justify-center gap-1.5 rounded-lg py-0.5 px-2.5 self-center border-2" style={{ background: badge.color, borderColor: 'rgba(168, 85, 247, 0.6)' }}>
           {badge.icon}
@@ -66,37 +50,37 @@ export function GameInfo({
         </div>
       )}
 
-      {/* Stats row — POÄNG + DRAG KVAR, bara yta ändrad */}
+      {/* Stats row — POÄNG + DRAG KVAR */}
       <div className="flex gap-1.5 md:gap-3">
         {isOneWord ? (
           <>
-            <div className={statsBoxClass} style={PARCHMENT}>
-              <div className="text-[10px] md:text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.bestWord}</div>
-              <div className="text-3xl md:text-3xl font-bold" style={{ color: '#1a6b3a' }}>{bestWordScore}</div>
-              {bestWord && <div className="text-xs md:text-xs" style={{ color: 'rgba(59,36,16,0.6)' }}>{bestWord}</div>}
+            <div className={statsBoxClass}>
+              <div className="text-[10px] md:text-xs uppercase tracking-wider opacity-70 text-white">{t.bestWord}</div>
+              <div className="text-3xl md:text-3xl font-bold text-green-400">{bestWordScore}</div>
+              {bestWord && <div className="text-xs md:text-xs text-white/70">{bestWord}</div>}
             </div>
-            <div className={statsBoxClass} style={PARCHMENT}>
-              <div className="text-[10px] md:text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.movesLeft}</div>
-              <div className="text-3xl md:text-3xl font-bold" style={{ color: movesLeft <= 10 ? '#8a1a1a' : PARCHMENT_TEXT }}>{movesLeft}</div>
+            <div className={statsBoxClass}>
+              <div className="text-[10px] md:text-xs uppercase tracking-wider opacity-70 text-white">{t.movesLeft}</div>
+              <div className={`text-3xl md:text-3xl font-bold ${movesLeft <= 10 ? 'text-red-400' : 'text-white'}`}>{movesLeft}</div>
             </div>
           </>
         ) : (
           <>
-            <div className={statsBoxClass} style={PARCHMENT}>
-              <div className="text-[10px] md:text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.score}</div>
-              <div className="text-3xl md:text-3xl font-bold" style={{ color: PARCHMENT_TEXT }}>{score}</div>
+            <div className={statsBoxClass}>
+              <div className="text-[10px] md:text-xs uppercase tracking-wider opacity-70 text-white">{t.score}</div>
+              <div className="text-3xl md:text-3xl font-bold text-white">{score}</div>
             </div>
             {!isBomb && (
-              <div className={statsBoxClass} style={PARCHMENT}>
-                <div className="text-[10px] md:text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.movesLeft}</div>
-                <div className="text-3xl md:text-3xl font-bold" style={{ color: movesLeft <= 10 ? '#8a1a1a' : PARCHMENT_TEXT }}>{movesLeft}</div>
+              <div className={statsBoxClass}>
+                <div className="text-[10px] md:text-xs uppercase tracking-wider opacity-70 text-white">{t.movesLeft}</div>
+                <div className={`text-3xl md:text-3xl font-bold ${movesLeft <= 10 ? 'text-red-400' : 'text-white'}`}>{movesLeft}</div>
               </div>
             )}
           </>
         )}
       </div>
 
-      {/* Bomb mode indicator — ORÖRD */}
+      {/* Bomb mode indicator */}
       {isBomb && freeMovesRemaining > 0 && (
         <div className="rounded-lg md:rounded-xl py-1.5 px-3 text-center self-center flex items-center gap-2 border-2"
           style={{ background: 'rgba(34,197,94,0.2)', borderColor: 'rgba(34,197,94,0.45)' }}>
@@ -107,7 +91,7 @@ export function GameInfo({
         </div>
       )}
 
-      {/* Word found toast — ORÖRD */}
+      {/* Word found toast */}
       {lastFoundWord && (
         <div className="rounded-lg md:rounded-xl p-2 md:p-3 text-center animate-pulse border-2" style={{ background: 'rgba(34,197,94,0.2)', borderColor: 'rgba(168, 85, 247, 0.6)' }}>
           <div className="text-[9px] md:text-xs uppercase tracking-wider opacity-70 text-green-300">{t.wordFound}</div>
@@ -115,14 +99,13 @@ export function GameInfo({
         </div>
       )}
 
-      {/* Action buttons — Ord + Restart, bara yta ändrad */}
+      {/* Action buttons — Ord + Restart */}
       <div className="flex gap-1.5 md:gap-2">
         <Button
           onClick={onShowWords}
           variant="outline"
           size="sm"
-          className="flex-1 gap-1.5 border-2 h-12 md:h-10 text-sm"
-          style={PARCHMENT}
+          className="flex-1 gap-1.5 border-2 border-purple-500/60 bg-white/10 text-white hover:bg-white/20 h-12 md:h-10 text-sm"
         >
           <List className="w-4 h-4" /> {t.words} ({usedWordsCount}{blockedWordsCount > 0 ? `+${blockedWordsCount}` : ''})
         </Button>
@@ -130,8 +113,7 @@ export function GameInfo({
           onClick={onResetGame}
           variant="outline"
           size="sm"
-          className="gap-1.5 border-2 h-12 w-12 md:h-10 p-0"
-          style={PARCHMENT}
+          className="gap-1.5 border-2 border-purple-500/60 bg-white/10 text-white hover:bg-white/20 h-12 w-12 md:h-10 p-0"
         >
           <RotateCcw className="w-4 h-4" />
         </Button>
