@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { Home, RotateCcw, Coins } from 'lucide-react';
@@ -15,13 +15,36 @@ interface GameOverOverlayProps {
   bestWord?: string | null;
   bestWordScore?: number;
   coinReward?: CoinBreakdown | null;
-  /** Pixel center of the bomb cell that exploded, in viewport coords. */
   explosionPx?: { x: number; y: number } | null;
-  /** FIXED multi-bomb: one pixel center per exploded bomb, in viewport coords.
-   *  When set, one explosion circle is drawn per entry. Falls back to
-   *  explosionPx when only a single bomb exploded (or an older caller
-   *  only passes the singular prop). */
   explosionPxList?: { x: number; y: number }[] | null;
+}
+
+type Fragment = {
+  id: string;
+  dx: number;
+  dy: number;
+  size: number;
+  rot: number;
+  delay: number;
+  duration: number;
+  shape: string;
+  color: string;
+};
+
+type Smoke = {
+  id: string;
+  dx: number;
+  dy: number;
+  size: number;
+  delay: number;
+  duration: number;
+};
+
+// Deterministic pseudo-random so every render gives the same fragments
+// for the same bomb index - no flicker, no hydration jump.
+function seeded(n: number) {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
 }
 
 export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, bestWordScore, coinReward, explosionPx, explosionPxList }: GameOverOverlayProps) {
@@ -35,8 +58,6 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
   const [showCoins, setShowCoins] = useState(false);
   const ctxRef = useRef<AudioContext | null>(null);
 
-  // Resolve the full list of explosion origins: prefer the list, fall back
-  // to the single position for backwards compat.
   const explosionPositions: { x: number; y: number }[] =
     explosionPxList && explosionPxList.length > 0
       ? explosionPxList
@@ -45,9 +66,53 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
         : [];
   const hasExplosionPos = explosionPositions.length > 0;
 
-  // Safety: if no explosion position ever arrives (e.g. a page that forgot
-  // to pass it), don't hang the game forever. After 500ms we let the result
-  // show anyway, but WITHOUT drawing an explosion circle at a guessed position.
+  // --- STEP 1: explosion pieces, built per bomb ---
+  // 12 fragments per bomb, flying out from that bomb's own center.
+  const fragmentsByBomb = useMemo<Fragment[][]>(() => {
+    return explosionPositions.map((_, bombIdx) => {
+      const out: Fragment[] = [];
+      const COUNT = 12;
+      for (let i = 0; i < COUNT; i++) {
+        const seedBase = bombIdx * 100 + i * 17 + 3;
+        const angle = (i / COUNT) * Math.PI * 2 + seeded(seedBase) * 0.7;
+        const dist = 70 + seeded(seedBase + 1) * 130; // px out from center
+        const colors = ['#ff5a00', '#ff8c00', '#ffb800', '#ff2d00', '#ffd23e'];
+        out.push({
+          id: `frag-${bombIdx}-${i}`,
+          dx: Math.cos(angle) * dist,
+          dy: Math.sin(angle) * dist - 12,
+          size: 8 + seeded(seedBase + 2) * 14,
+          rot: (seeded(seedBase + 3) - 0.5) * 320,
+          delay: seeded(seedBase + 4) * 60,
+          duration: 320 + seeded(seedBase + 5) * 160,
+          shape: i % 3 === 0 ? 'polygon(50% 0%, 100% 100%, 0% 100%)' : i % 3 === 1 ? 'polygon(20% 0%, 100% 20%, 80% 100%, 0% 80%)' : 'polygon(50% 0%, 100% 60%, 60% 100%, 0% 70%)',
+          color: colors[i % colors.length],
+        });
+      }
+      return out;
+    });
+  }, [explosionPositions]);
+
+  const smokeByBomb = useMemo<Smoke[][]>(() => {
+    return explosionPositions.map((_, bombIdx) => {
+      const out: Smoke[] = [];
+      for (let i = 0; i < 6; i++) {
+        const seedBase = bombIdx * 50 + i * 29 + 7;
+        const angle = (i / 6) * Math.PI * 2 + seeded(seedBase) * 0.9;
+        const dist = 55 + seeded(seedBase + 1) * 75;
+        out.push({
+          id: `smoke-${bombIdx}-${i}`,
+          dx: Math.cos(angle) * dist,
+          dy: Math.sin(angle) * dist - 18,
+          size: 34 + seeded(seedBase + 2) * 38,
+          delay: 140 + i * 45 + seeded(seedBase + 3) * 50,
+          duration: 500 + seeded(seedBase + 4) * 220,
+        });
+      }
+      return out;
+    });
+  }, [explosionPositions]);
+
   const [waitExpired, setWaitExpired] = useState(false);
   useEffect(() => {
     if (!isBomb) return;
@@ -58,18 +123,12 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
 
   useEffect(() => {
     if (isBomb) {
-      // FIX: never start the explosion until we actually know where the bomb(s) were.
-      // Old code started phase 1 immediately on mount, while explosionPx was
-      // still null, so the circle rendered at the 50%/50% fallback (screen
-      // centre) and then jumped when the real coords arrived. That is the
-      // "random position" bug.
-      // With the GamePage fix, positions are already set before first paint,
-      // so this normally starts immediately with the correct coords.
       if (!hasExplosionPos && !waitExpired) return;
       setExplosionPhase(1);
       const t1 = setTimeout(() => setExplosionPhase(2), 400);
       const t2 = setTimeout(() => setExplosionPhase(3), 800);
-      const t3 = setTimeout(() => setShowContent(true), 1200);
+      // Game Over only after the animation is done - board is empty first.
+      const t3 = setTimeout(() => setShowContent(true), 1300);
       return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
     } else {
       const t0 = setTimeout(() => setShowContent(true), 300);
@@ -91,7 +150,6 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
     const masterGain = ctx.createGain();
     masterGain.gain.setValueAtTime(settings.sfxVolume * 0.12, ctx.currentTime);
     masterGain.connect(ctx.destination);
-
     if (isBomb) {
       const notes = [392, 349, 330, 294, 262];
       notes.forEach((freq, i) => {
@@ -116,32 +174,80 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
     return () => { ctx.close(); };
   }, [showContent, isBomb, settings.sfxEnabled, settings.sfxVolume]);
 
-  // FIX: no 50%/50% fallback any more. The overlay is `fixed inset-0`, so
-  // explosion positions (viewport/client coords from getBoundingClientRect)
-  // are the correct coordinate system. If we have no coords, we render NO
-  // circle instead of a circle in the middle of the screen.
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
+      <style>{`
+        @keyframes wr-frag-fly {
+          0% { transform: translate(-50%,-50%) scale(1) rotate(0deg); opacity: 1; filter: brightness(1.6); }
+          100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.25) rotate(var(--rot)); opacity: 0; filter: brightness(0.6); }
+        }
+        @keyframes wr-smoke {
+          0% { transform: translate(-50%,-50%) scale(0.4); opacity: 0; }
+          25% { opacity: 0.55; }
+          100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.35); opacity: 0; }
+        }
+        @keyframes wr-blast {
+          0% { transform: translate(-50%,-50%) scale(0.15); opacity: 1; }
+          100% { transform: translate(-50%,-50%) scale(1); opacity: 0; }
+        }
+        @keyframes wr-ring {
+          0% { transform: translate(-50%,-50%) scale(0.1); opacity: 0.95; }
+          100% { transform: translate(-50%,-50%) scale(1); opacity: 0; }
+        }
+      `}</style>
+
       <div className={`absolute inset-0 transition-opacity duration-500 ${showContent ? 'opacity-100' : 'opacity-0'}`} style={{ background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(4px)' }} />
 
       {isBomb && hasExplosionPos && explosionPhase >= 1 && (
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          {/* FIXED multi-bomb: one explosion circle per exploded bomb,
-              each starting from its own bomb's position. A tiny stagger
-              (60ms per bomb) keeps simultaneous explosions readable
-              instead of one perfectly synced flash. */}
-          {explosionPositions.map((pos, i) => (
-            <div key={`${pos.x}-${pos.y}-${i}`} className="absolute rounded-full" style={{
-              left: `${pos.x}px`,
-              top: `${pos.y}px`,
-              transform: 'translate(-50%, -50%)',
-              width: explosionPhase >= 3 ? '300vmax' : explosionPhase >= 2 ? '80vw' : '20vw',
-              height: explosionPhase >= 3 ? '300vmax' : explosionPhase >= 2 ? '80vw' : '20vw',
-              background: `radial-gradient(circle, rgba(255,200,50,${explosionPhase >= 3 ? 0 : 0.9}) 0%, rgba(255,100,0,${explosionPhase >= 3 ? 0 : 0.7}) 30%, rgba(200,30,0,${explosionPhase >= 3 ? 0 : 0.5}) 60%, transparent 100%)`,
-              transition: 'all 0.4s ease-out',
-              transitionDelay: `${i * 60}ms`,
-            }} />
+          {explosionPositions.map((pos, bombIdx) => (
+            <div key={`${pos.x}-${pos.y}-${bombIdx}`} className="absolute" style={{ left: `${pos.x}px`, top: `${pos.y}px`, width: 0, height: 0 }}>
+              {/* BLAST - gradient, strongest in center, uneven edge, grows then fades */}
+              <div className="absolute rounded-full" style={{
+                left: 0, top: 0, width: 340, height: 340, transform: 'translate(-50%,-50%)',
+                background: 'radial-gradient(circle, rgba(255,255,220,1) 0%, rgba(255,210,60,0.95) 18%, rgba(255,120,0,0.85) 42%, rgba(200,40,0,0.45) 68%, transparent 82%)',
+                animation: `wr-blast 520ms cubic-bezier(0.2,0.7,0.3,1) ${bombIdx * 60}ms both`,
+                willChange: 'transform, opacity',
+              }} />
+              {/* RING - thin glowing ring growing from the blast point.
+                  This is the visual that in Step 2 will push the bubbles. */}
+              <div className="absolute rounded-full" style={{
+                left: 0, top: 0, width: 520, height: 520, transform: 'translate(-50%,-50%)',
+                border: '3px solid rgba(255,200,80,0.9)',
+                boxShadow: '0 0 22px rgba(255,160,0,0.8), inset 0 0 18px rgba(255,180,40,0.5)',
+                animation: `wr-ring 650ms ease-out ${bombIdx * 60}ms both`,
+                willChange: 'transform, opacity',
+              }} />
+              {/* SMOKE - small puffs at the edge, appear fast, disappear fast */}
+              {smokeByBomb[bombIdx]?.map((s) => (
+                <div key={s.id} className="absolute rounded-full" style={{
+                  left: 0, top: 0, width: s.size, height: s.size,
+                  background: 'radial-gradient(circle, rgba(120,120,120,0.55) 0%, rgba(90,90,90,0.28) 55%, transparent 75%)',
+                  filter: 'blur(3px)',
+                  ['--dx' as any]: `${s.dx}px`,
+                  ['--dy' as any]: `${s.dy}px`,
+                  animation: `wr-smoke ${s.duration}ms ease-out ${s.delay + bombIdx * 60}ms both`,
+                  willChange: 'transform, opacity',
+                }} />
+              ))}
+              {/* FRAGMENTS - the exploded bubble itself, flying out from center.
+                  Thin glowing outline + glow inward until gone. */}
+              {fragmentsByBomb[bombIdx]?.map((f) => (
+                <div key={f.id} className="absolute" style={{
+                  left: 0, top: 0, width: f.size, height: f.size,
+                  background: f.color,
+                  clipPath: f.shape,
+                  // Thin glowing outline around each fragment
+                  filter: 'drop-shadow(0 0 3px rgba(255,170,0,0.95)) drop-shadow(0 0 6px rgba(255,110,0,0.6))',
+                  boxShadow: '0 0 8px rgba(255,170,0,0.8)',
+                  ['--dx' as any]: `${f.dx}px`,
+                  ['--dy' as any]: `${f.dy}px`,
+                  ['--rot' as any]: `${f.rot}deg`,
+                  animation: `wr-frag-fly ${f.duration}ms cubic-bezier(0.15,0.6,0.35,1) ${f.delay + bombIdx * 60}ms both`,
+                  willChange: 'transform, opacity',
+                }} />
+              ))}
+            </div>
           ))}
         </div>
       )}
@@ -156,21 +262,17 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
           <h2 className="text-2xl md:text-3xl font-bold text-white text-center">
             {isBomb ? t.gameOver : isOneWord ? t.bestWordTitle : t.finalResult}
           </h2>
-
           <div className="flex flex-col items-center gap-1">
             <div className="text-5xl md:text-6xl font-bold text-white">{score}</div>
             <div className="text-white/60 text-sm">{t.points}</div>
           </div>
-
           {isOneWord && bestWord && (
             <div className="rounded-xl px-4 py-2 text-center" style={{ background: 'rgba(16,185,129,0.2)', border: '1px solid rgba(16,185,129,0.4)' }}>
               <div className="text-xs text-emerald-300/70 uppercase tracking-wider">{t.theBestWord}</div>
               <div className="text-xl font-bold text-emerald-300 tracking-widest">{bestWord}</div>
             </div>
           )}
-
           <div className="text-white/70 text-sm">{wordsFound} {t.wordsFound}</div>
-
           {coinReward && coinReward.total > 0 && (
             <div className={`w-full rounded-xl px-4 py-3 transition-all duration-500 ${showCoins ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`} style={{
               background: 'linear-gradient(135deg, rgba(234,179,8,0.2), rgba(234,179,8,0.05))',
@@ -181,22 +283,13 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
                 <span className="text-xl font-bold text-yellow-400">+{coinReward.total.toFixed(2)} coins</span>
               </div>
               <div className="space-y-0.5">
-                {coinReward.base > 0 && (
-                  <div className="flex justify-between text-xs text-white/50"><span>{t.scoreBonus}</span><span>+{coinReward.base.toFixed(2)}</span></div>
-                )}
-                {coinReward.lengthBonus > 0 && (
-                  <div className="flex justify-between text-xs text-white/50"><span>{t.longWords}</span><span>+{coinReward.lengthBonus}</span></div>
-                )}
-                {coinReward.superWordBonus > 0 && (
-                  <div className="flex justify-between text-xs text-white/50"><span>{t.superWord}</span><span>+{coinReward.superWordBonus.toFixed(2)}</span></div>
-                )}
-                {coinReward.enduranceBonus > 0 && (
-                  <div className="flex justify-between text-xs text-white/50"><span>{t.endurance}</span><span>+{coinReward.enduranceBonus.toFixed(2)}</span></div>
-                )}
+                {coinReward.base > 0 && (<div className="flex justify-between text-xs text-white/50"><span>{t.scoreBonus}</span><span>+{coinReward.base.toFixed(2)}</span></div>)}
+                {coinReward.lengthBonus > 0 && (<div className="flex justify-between text-xs text-white/50"><span>{t.longWords}</span><span>+{coinReward.lengthBonus}</span></div>)}
+                {coinReward.superWordBonus > 0 && (<div className="flex justify-between text-xs text-white/50"><span>{t.superWord}</span><span>+{coinReward.superWordBonus.toFixed(2)}</span></div>)}
+                {coinReward.enduranceBonus > 0 && (<div className="flex justify-between text-xs text-white/50"><span>{t.endurance}</span><span>+{coinReward.enduranceBonus.toFixed(2)}</span></div>)}
               </div>
             </div>
           )}
-
           <div className="flex gap-3 mt-4 w-full">
             <Button onClick={onRestart} className="flex-1 gap-2" variant="outline" style={{ borderColor: 'rgba(255,255,255,0.2)', color: '#fff', background: 'rgba(255,255,255,0.1)' }}>
               <RotateCcw className="w-4 h-4" /> {t.newGame}
