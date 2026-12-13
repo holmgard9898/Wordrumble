@@ -18,41 +18,33 @@ interface GameInfoProps {
   freeMovesRemaining?: number;
 }
 
-// ── FIX: EN ram per element, aldrig två ──
-// YTTRE = bara träram, ingen border-radius, ingen Tailwind-border
-// INRE = bara pergament, ingen border alls
-const FRAME_OUTER: React.CSSProperties = {
+// ── 1 BILD, 1 RAM ──
+// Bilden heter 9-slice-wodenframe.jpg och ligger i public/
+// Den innehåller BÅDE träramen och pergamentet.
+// Därför använder vi bara EN div med border-image, inget inre pergament-div längre.
+// fill = pergamentet i mitten av bilden fyller hela rutan.
+// Om ramen blir för tjock / tunn: ändra bara borderWidth + borderImageSlice tillsammans.
+const PANEL_9SLICE: React.CSSProperties = {
   borderStyle: 'solid',
   borderWidth: '18px',
   borderColor: 'transparent',
-  borderImageSource: 'url(/wood-frame-9slice.png)',
-  borderImageSlice: '240 fill',
+  borderImageSource: 'url(/9-slice-wodenframe.jpg)',
+  borderImageSlice: '120 fill',
   borderImageWidth: '18px',
   borderImageRepeat: 'stretch',
   borderImageOutset: '0px',
-  boxShadow: '0 6px 14px rgba(0,0,0,0.35)',
-  padding: '0px',
+  boxSizing: 'border-box',
   background: 'transparent',
-};
-
-const PARCHMENT_INNER: React.CSSProperties = {
-  backgroundImage: 'url(/texture_parchment.png)',
-  backgroundSize: 'cover',
-  backgroundPosition: 'center',
-  backgroundRepeat: 'no-repeat',
-  backgroundColor: '#e8d5a8',
-  color: '#3b2410',
-  width: '100%',
-  height: '100%',
+  padding: '0px',
+  margin: '0px',
 };
 
 const PARCHMENT_TEXT = '#3b2410';
 
-// En liten hjälpare så vi slipper upprepa outer+inner överallt
-function FramedBox({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+function PanelBox({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={className} style={FRAME_OUTER}>
-      <div style={PARCHMENT_INNER}>{children}</div>
+    <div className={className} style={PANEL_9SLICE}>
+      {children}
     </div>
   );
 }
@@ -66,16 +58,15 @@ export function GameInfo({
   const isBomb = mode === 'bomb';
   const isOneWord = mode === 'oneword';
 
-  const MODE_BADGE: Record<GameMode, { icon: React.ReactNode; label: string; color: string; border: string } | null> = {
+  const MODE_BADGE: Record<GameMode, { icon: React.ReactNode; label: string } | null> = {
     classic: null,
-    surge: { icon: <Zap className="w-3.5 h-3.5 md:w-4 md:h-4 text-yellow-400" />, label: t.modeSurge, color: 'transparent', border: 'rgba(168, 85, 247, 0.6)' },
-    fiveplus: { icon: <Hash className="w-3.5 h-3.5 md:w-4 md:h-4 text-cyan-400" />, label: t.modeFiveplus, color: 'transparent', border: 'rgba(168, 85, 247, 0.6)' },
-    bomb: { icon: <Bomb className="w-3.5 h-3.5 md:w-4 md:h-4 text-red-400" />, label: t.modeBomb, color: 'transparent', border: 'rgba(168, 85, 247, 0.6)' },
-    oneword: { icon: <Target className="w-3.5 h-3.5 md:w-4 md:h-4 text-emerald-400" />, label: t.modeOneword, color: 'transparent', border: 'rgba(168, 85, 247, 0.6)' },
+    surge: { icon: <Zap className="w-3.5 h-3.5 md:w-4 md:h-4 text-yellow-400" />, label: t.modeSurge },
+    fiveplus: { icon: <Hash className="w-3.5 h-3.5 md:w-4 md:h-4 text-cyan-400" />, label: t.modeFiveplus },
+    bomb: { icon: <Bomb className="w-3.5 h-3.5 md:w-4 md:h-4 text-red-400" />, label: t.modeBomb },
+    oneword: { icon: <Target className="w-3.5 h-3.5 md:w-4 md:h-4 text-emerald-400" />, label: t.modeOneword },
   };
 
   const badge = MODE_BADGE[mode];
-  // OBS: ingen rounded-lg / border här längre — ramen sköts av FRAME_OUTER
   const statsBoxClass = "flex-1 text-center";
   const statsInnerClass = "py-4 px-2 md:p-4 text-center";
 
@@ -84,42 +75,42 @@ export function GameInfo({
       {!hideBadge && badge && (
         <div className="flex items-center justify-center gap-1.5 rounded-lg py-0.5 px-2.5 self-center border-2" style={{ background: 'transparent', borderColor: 'rgba(168, 85, 247, 0.6)' }}>
           {badge.icon}
-          <span className="text- md:text-xs font-semibold uppercase tracking-wider text-white">{badge.label}</span>
+          <span className="text-xs font-semibold uppercase tracking-wider text-white">{badge.label}</span>
         </div>
       )}
 
       <div className="flex gap-1.5 md:gap-3">
         {isOneWord ? (
           <>
-            <FramedBox className={statsBoxClass}>
+            <PanelBox className={statsBoxClass}>
               <div className={statsInnerClass}>
-                <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.bestWord}</div>
+                <div className="text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.bestWord}</div>
                 <div className="text-3xl md:text-3xl font-bold" style={{ color: '#1a6b3a' }}>{bestWordScore}</div>
-                {bestWord && <div className="text-xs md:text-xs" style={{ color: 'rgba(59,36,16,0.6)' }}>{bestWord}</div>}
+                {bestWord && <div className="text-xs" style={{ color: 'rgba(59,36,16,0.6)' }}>{bestWord}</div>}
               </div>
-            </FramedBox>
-            <FramedBox className={statsBoxClass}>
+            </PanelBox>
+            <PanelBox className={statsBoxClass}>
               <div className={statsInnerClass}>
-                <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.movesLeft}</div>
+                <div className="text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.movesLeft}</div>
                 <div className="text-3xl md:text-3xl font-bold" style={{ color: movesLeft <= 10 ? '#8a1a1a' : PARCHMENT_TEXT }}>{movesLeft}</div>
               </div>
-            </FramedBox>
+            </PanelBox>
           </>
         ) : (
           <>
-            <FramedBox className={statsBoxClass}>
+            <PanelBox className={statsBoxClass}>
               <div className={statsInnerClass}>
-                <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.score}</div>
+                <div className="text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.score}</div>
                 <div className="text-3xl md:text-3xl font-bold" style={{ color: PARCHMENT_TEXT }}>{score}</div>
               </div>
-            </FramedBox>
+            </PanelBox>
             {!isBomb && (
-              <FramedBox className={statsBoxClass}>
+              <PanelBox className={statsBoxClass}>
                 <div className={statsInnerClass}>
-                  <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.movesLeft}</div>
+                  <div className="text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.movesLeft}</div>
                   <div className="text-3xl md:text-3xl font-bold" style={{ color: movesLeft <= 10 ? '#8a1a1a' : PARCHMENT_TEXT }}>{movesLeft}</div>
                 </div>
-              </FramedBox>
+              </PanelBox>
             )}
           </>
         )}
@@ -137,13 +128,13 @@ export function GameInfo({
 
       {lastFoundWord && (
         <div className="rounded-lg md:rounded-xl p-2 md:p-3 text-center border-2" style={{ background: 'transparent', borderColor: 'rgba(168, 85, 247, 0.6)' }}>
-          <div className="text- md:text-xs uppercase tracking-wider opacity-70 text-green-300">{t.wordFound}</div>
+          <div className="text-xs uppercase tracking-wider opacity-70 text-green-300">{t.wordFound}</div>
           <div className="text-lg md:text-2xl font-bold tracking-widest text-green-300">{lastFoundWord}</div>
         </div>
       )}
 
       <div className="flex gap-1.5 md:gap-2">
-        <FramedBox className="flex-1">
+        <PanelBox className="flex-1">
           <Button
             onClick={onShowWords}
             variant="ghost"
@@ -153,8 +144,8 @@ export function GameInfo({
           >
             <List className="w-4 h-4" /> {t.words} ({usedWordsCount}{blockedWordsCount > 0 ? `+${blockedWordsCount}` : ''})
           </Button>
-        </FramedBox>
-        <FramedBox className="shrink-0">
+        </PanelBox>
+        <PanelBox className="shrink-0">
           <Button
             onClick={onResetGame}
             variant="ghost"
@@ -164,7 +155,7 @@ export function GameInfo({
           >
             <RotateCcw className="w-4 h-4" />
           </Button>
-        </FramedBox>
+        </PanelBox>
       </div>
     </div>
   );
