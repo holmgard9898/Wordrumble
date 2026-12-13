@@ -30,8 +30,27 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
   const [showCoins, setShowCoins] = useState(false);
   const ctxRef = useRef<AudioContext | null>(null);
 
+  // Safety: if explosionPx never arrives (e.g. a page that forgot to pass it),
+  // don't hang the game forever. After 500ms we let the result show anyway,
+  // but WITHOUT drawing an explosion circle at a guessed position.
+  const [waitExpired, setWaitExpired] = useState(false);
+  useEffect(() => {
+    if (!isBomb) return;
+    if (explosionPx) return;
+    const t = setTimeout(() => setWaitExpired(true), 500);
+    return () => clearTimeout(t);
+  }, [isBomb, explosionPx]);
+
   useEffect(() => {
     if (isBomb) {
+      // FIX: never start the explosion until we actually know where the bomb was.
+      // Old code started phase 1 immediately on mount, while explosionPx was
+      // still null, so the circle rendered at the 50%/50% fallback (screen
+      // centre) and then jumped when the real coords arrived. That is the
+      // "random position" bug.
+      // With the GamePage fix, explosionPx is already set before first paint,
+      // so this normally starts immediately with the correct coords.
+      if (!explosionPx && !waitExpired) return;
       setExplosionPhase(1);
       const t1 = setTimeout(() => setExplosionPhase(2), 400);
       const t2 = setTimeout(() => setExplosionPhase(3), 800);
@@ -41,7 +60,7 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
       const t0 = setTimeout(() => setShowContent(true), 300);
       return () => clearTimeout(t0);
     }
-  }, [isBomb]);
+  }, [isBomb, explosionPx, waitExpired]);
 
   useEffect(() => {
     if (showContent && coinReward && coinReward.total > 0) {
@@ -82,15 +101,19 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
     return () => { ctx.close(); };
   }, [showContent, isBomb, settings.sfxEnabled, settings.sfxVolume]);
 
-  // Use exact pixel coordinates (clientX/Y) of the bomb cell when provided.
-  const explosionLeft = explosionPx ? `${explosionPx.x}px` : '50%';
-  const explosionTop = explosionPx ? `${explosionPx.y}px` : '50%';
+  // FIX: no 50%/50% fallback any more. The overlay is `fixed inset-0`, so
+  // explosionPx (viewport/client coords from getBoundingClientRect) is the
+  // correct coordinate system. If we have no coords, we render NO circle
+  // instead of a circle in the middle of the screen.
+  const hasExplosionPos = !!explosionPx;
+  const explosionLeft = hasExplosionPos ? `${explosionPx!.x}px` : '0px';
+  const explosionTop = hasExplosionPos ? `${explosionPx!.y}px` : '0px';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div className={`absolute inset-0 transition-opacity duration-500 ${showContent ? 'opacity-100' : 'opacity-0'}`} style={{ background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(4px)' }} />
 
-      {isBomb && explosionPhase >= 1 && (
+      {isBomb && hasExplosionPos && explosionPhase >= 1 && (
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <div className="absolute rounded-full" style={{
             left: explosionLeft,
@@ -143,7 +166,7 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
                   <div className="flex justify-between text-xs text-white/50"><span>{t.scoreBonus}</span><span>+{coinReward.base.toFixed(2)}</span></div>
                 )}
                 {coinReward.lengthBonus > 0 && (
-                  <div className="flex justify-between text-xs text-white/50"><span>{t.longWords}</span><span>+{coinReward.lengthBonus.toFixed(2)}</span></div>
+                  <div className="flex justify-between text-xs text-white/50"><span>{t.longWords}</span><span>+{coinReward.lengthBonus}</span></div>
                 )}
                 {coinReward.superWordBonus > 0 && (
                   <div className="flex justify-between text-xs text-white/50"><span>{t.superWord}</span><span>+{coinReward.superWordBonus.toFixed(2)}</span></div>
