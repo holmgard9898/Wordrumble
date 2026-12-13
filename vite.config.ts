@@ -21,6 +21,8 @@ export default defineConfig(({ mode }) => ({
       workbox: {
         navigateFallbackDenylist: [/^\/~oauth/],
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        // Large optional textures are fetched on demand instead of blocking the PWA build.
+        globIgnores: ['**/texture_wood.png', '**/texture_parchment.png'],
       },
       manifest: {
         name: 'Word Rumble',
