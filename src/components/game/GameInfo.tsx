@@ -18,11 +18,10 @@ interface GameInfoProps {
   freeMovesRemaining?: number;
 }
 
-// ── FIX: FALLBACK ──
-// Förut: bara border-image + background: transparent.
-// Om bilden inte hittas = hela rutan osynlig, bara texten kvar.
-// Nu: samma bild ligger OCKSÅ som vanlig backgroundImage.
-// Hittas bilden inte som border-image, så syns den ändå som bakgrund.
+// ── FIX: INGEN DUBBELBILD LÄNGRE ──
+// Förut: border-image + backgroundImage med samma bild = bilden målas 2 gånger.
+// Den inre träramen du ser på skärmdumpen är backgroundImage, intryckt innanför ramen.
+// Nu: BARA border-image. backgroundColor är bara en platt färg om bilden skulle misslyckas, ingen bild.
 const PANEL_9SLICE: React.CSSProperties = {
   borderStyle: 'solid',
   borderWidth: '18px',
@@ -33,11 +32,6 @@ const PANEL_9SLICE: React.CSSProperties = {
   borderImageRepeat: 'stretch',
   borderImageOutset: '0px',
   boxSizing: 'border-box',
-  // FALLBACK - det här är det som räddar rutan om border-image misslyckas:
-  backgroundImage: 'url(/9-slice-wodenframe.jpg)',
-  backgroundSize: '100% 100%',
-  backgroundPosition: 'center',
-  backgroundRepeat: 'no-repeat',
   backgroundColor: '#e8d5a8',
   padding: '0px',
   margin: '0px',
