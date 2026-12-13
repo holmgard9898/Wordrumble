@@ -17,9 +17,14 @@ interface GameOverOverlayProps {
   coinReward?: CoinBreakdown | null;
   /** Pixel center of the bomb cell that exploded, in viewport coords. */
   explosionPx?: { x: number; y: number } | null;
+  /** FIXED multi-bomb: one pixel center per exploded bomb, in viewport coords.
+   *  When set, one explosion circle is drawn per entry. Falls back to
+   *  explosionPx when only a single bomb exploded (or an older caller
+   *  only passes the singular prop). */
+  explosionPxList?: { x: number; y: number }[] | null;
 }
 
-export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, bestWordScore, coinReward, explosionPx }: GameOverOverlayProps) {
+export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, bestWordScore, coinReward, explosionPx, explosionPxList }: GameOverOverlayProps) {
   const navigate = useNavigate();
   const { settings } = useSettings();
   const { t } = useTranslation();
@@ -30,27 +35,37 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
   const [showCoins, setShowCoins] = useState(false);
   const ctxRef = useRef<AudioContext | null>(null);
 
-  // Safety: if explosionPx never arrives (e.g. a page that forgot to pass it),
-  // don't hang the game forever. After 500ms we let the result show anyway,
-  // but WITHOUT drawing an explosion circle at a guessed position.
+  // Resolve the full list of explosion origins: prefer the list, fall back
+  // to the single position for backwards compat.
+  const explosionPositions: { x: number; y: number }[] =
+    explosionPxList && explosionPxList.length > 0
+      ? explosionPxList
+      : explosionPx
+        ? [explosionPx]
+        : [];
+  const hasExplosionPos = explosionPositions.length > 0;
+
+  // Safety: if no explosion position ever arrives (e.g. a page that forgot
+  // to pass it), don't hang the game forever. After 500ms we let the result
+  // show anyway, but WITHOUT drawing an explosion circle at a guessed position.
   const [waitExpired, setWaitExpired] = useState(false);
   useEffect(() => {
     if (!isBomb) return;
-    if (explosionPx) return;
+    if (hasExplosionPos) return;
     const t = setTimeout(() => setWaitExpired(true), 500);
     return () => clearTimeout(t);
-  }, [isBomb, explosionPx]);
+  }, [isBomb, hasExplosionPos]);
 
   useEffect(() => {
     if (isBomb) {
-      // FIX: never start the explosion until we actually know where the bomb was.
+      // FIX: never start the explosion until we actually know where the bomb(s) were.
       // Old code started phase 1 immediately on mount, while explosionPx was
       // still null, so the circle rendered at the 50%/50% fallback (screen
       // centre) and then jumped when the real coords arrived. That is the
       // "random position" bug.
-      // With the GamePage fix, explosionPx is already set before first paint,
+      // With the GamePage fix, positions are already set before first paint,
       // so this normally starts immediately with the correct coords.
-      if (!explosionPx && !waitExpired) return;
+      if (!hasExplosionPos && !waitExpired) return;
       setExplosionPhase(1);
       const t1 = setTimeout(() => setExplosionPhase(2), 400);
       const t2 = setTimeout(() => setExplosionPhase(3), 800);
@@ -60,7 +75,7 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
       const t0 = setTimeout(() => setShowContent(true), 300);
       return () => clearTimeout(t0);
     }
-  }, [isBomb, explosionPx, waitExpired]);
+  }, [isBomb, hasExplosionPos, waitExpired]);
 
   useEffect(() => {
     if (showContent && coinReward && coinReward.total > 0) {
@@ -102,12 +117,9 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
   }, [showContent, isBomb, settings.sfxEnabled, settings.sfxVolume]);
 
   // FIX: no 50%/50% fallback any more. The overlay is `fixed inset-0`, so
-  // explosionPx (viewport/client coords from getBoundingClientRect) is the
-  // correct coordinate system. If we have no coords, we render NO circle
-  // instead of a circle in the middle of the screen.
-  const hasExplosionPos = !!explosionPx;
-  const explosionLeft = hasExplosionPos ? `${explosionPx!.x}px` : '0px';
-  const explosionTop = hasExplosionPos ? `${explosionPx!.y}px` : '0px';
+  // explosion positions (viewport/client coords from getBoundingClientRect)
+  // are the correct coordinate system. If we have no coords, we render NO
+  // circle instead of a circle in the middle of the screen.
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -115,15 +127,22 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
 
       {isBomb && hasExplosionPos && explosionPhase >= 1 && (
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <div className="absolute rounded-full" style={{
-            left: explosionLeft,
-            top: explosionTop,
-            transform: 'translate(-50%, -50%)',
-            width: explosionPhase >= 3 ? '300vmax' : explosionPhase >= 2 ? '80vw' : '20vw',
-            height: explosionPhase >= 3 ? '300vmax' : explosionPhase >= 2 ? '80vw' : '20vw',
-            background: `radial-gradient(circle, rgba(255,200,50,${explosionPhase >= 3 ? 0 : 0.9}) 0%, rgba(255,100,0,${explosionPhase >= 3 ? 0 : 0.7}) 30%, rgba(200,30,0,${explosionPhase >= 3 ? 0 : 0.5}) 60%, transparent 100%)`,
-            transition: 'all 0.4s ease-out',
-          }} />
+          {/* FIXED multi-bomb: one explosion circle per exploded bomb,
+              each starting from its own bomb's position. A tiny stagger
+              (60ms per bomb) keeps simultaneous explosions readable
+              instead of one perfectly synced flash. */}
+          {explosionPositions.map((pos, i) => (
+            <div key={`${pos.x}-${pos.y}-${i}`} className="absolute rounded-full" style={{
+              left: `${pos.x}px`,
+              top: `${pos.y}px`,
+              transform: 'translate(-50%, -50%)',
+              width: explosionPhase >= 3 ? '300vmax' : explosionPhase >= 2 ? '80vw' : '20vw',
+              height: explosionPhase >= 3 ? '300vmax' : explosionPhase >= 2 ? '80vw' : '20vw',
+              background: `radial-gradient(circle, rgba(255,200,50,${explosionPhase >= 3 ? 0 : 0.9}) 0%, rgba(255,100,0,${explosionPhase >= 3 ? 0 : 0.7}) 30%, rgba(200,30,0,${explosionPhase >= 3 ? 0 : 0.5}) 60%, transparent 100%)`,
+              transition: 'all 0.4s ease-out',
+              transitionDelay: `${i * 60}ms`,
+            }} />
+          ))}
         </div>
       )}
 
