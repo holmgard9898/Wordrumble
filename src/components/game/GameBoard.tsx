@@ -221,6 +221,7 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
         borderImageOutset: '0px',
         boxSizing: 'border-box',
         background: 'rgba(0,0,0,0.25)',
+        backgroundClip: 'padding-box',
         padding: isRubik ? '2px' : 'clamp(2px, 0.5vw, 12px)',
         touchAction: 'none'
       }}
