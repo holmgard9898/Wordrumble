@@ -18,13 +18,30 @@ interface GameInfoProps {
   freeMovesRemaining?: number;
 }
 
-const PANEL_9SLICE: React.CSSProperties = {
+// Samma bild, men tunnare ram så att ytterstorleken blir som innan.
+// Ramen i sig lägger till höjd — därför måste padding/knapphöjd krympa lika mycket.
+const PANEL_STATS: React.CSSProperties = {
   borderStyle: 'solid',
-  borderWidth: '18px',
+  borderWidth: '14px',
   borderColor: 'transparent',
   borderImageSource: 'url(/nine_slice_knot_square.png)',
   borderImageSlice: '110 fill',
-  borderImageWidth: '18px',
+  borderImageWidth: '14px',
+  borderImageRepeat: 'stretch',
+  borderImageOutset: '0px',
+  boxSizing: 'border-box',
+  background: 'transparent',
+  padding: '0px',
+  margin: '0px',
+};
+
+const PANEL_BUTTON: React.CSSProperties = {
+  borderStyle: 'solid',
+  borderWidth: '10px',
+  borderColor: 'transparent',
+  borderImageSource: 'url(/nine_slice_knot_square.png)',
+  borderImageSlice: '110 fill',
+  borderImageWidth: '10px',
   borderImageRepeat: 'stretch',
   borderImageOutset: '0px',
   boxSizing: 'border-box',
@@ -35,11 +52,9 @@ const PANEL_9SLICE: React.CSSProperties = {
 
 const PARCHMENT_TEXT = '#3b2410';
 
-// INGEN tjock variant längre. Alla rutor använder exakt samma PanelBox,
-// samma 18px ram. Det är det som håller storleken som innan.
-function PanelBox({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+function PanelBox({ children, className = '', variant = 'stats' }: { children: React.ReactNode; className?: string; variant?: 'stats' | 'button' }) {
   return (
-    <div className={className} style={{ ...PANEL_9SLICE, position: 'relative', zIndex: 1 }}>
+    <div className={className} style={{ ...(variant === 'button' ? PANEL_BUTTON : PANEL_STATS), position: 'relative', zIndex: 1 }}>
       {children}
     </div>
   );
@@ -64,10 +79,10 @@ export function GameInfo({
 
   const badge = MODE_BADGE[mode];
   const statsBoxClass = "flex-1 text-center";
-  const statsInnerClass = "py-4 px-2 md:p-4 text-center";
+  // py-4 -> py-1: det här är de 24px vi tar tillbaka för att ramen lägger till höjd
+  const statsInnerClass = "py-1 px-2 md:py-1 md:px-4 text-center";
 
   return (
-    // NOLL GAP: POÄNG → Ord. Inget annat ändrat.
     <div className="flex flex-col w-full px-0 md:px-0" style={{ gap: '0px' }}>
       {!hideBadge && badge && (
         <div className="flex items-center justify-center gap-1.5 rounded-lg py-0.5 px-2.5 self-center border-2" style={{ background: 'transparent', borderColor: 'rgba(168, 85, 247, 0.6)', margin: '0 0 8px 0' }}>
@@ -131,24 +146,24 @@ export function GameInfo({
       )}
 
       <div className="flex gap-1.5 md:gap-2">
-        <PanelBox className="flex-1">
+        <PanelBox className="flex-1" variant="button">
           <Button
             onClick={onShowWords}
             variant="ghost"
             size="sm"
-            className="w-full gap-1.5 h-12 md:h-10 text-sm bg-transparent hover:bg-black/5"
+            // h-12 -> h-8: de 16px vi tar tillbaka för att ramen lägger till höjd
+            className="w-full gap-1.5 h-8 md:h-8 text-sm bg-transparent hover:bg-black/5"
             style={{ color: PARCHMENT_TEXT, border: 'none', boxShadow: 'none' }}
           >
             <List className="w-4 h-4" /> {t.words} ({usedWordsCount}{blockedWordsCount > 0 ? `+${blockedWordsCount}` : ''})
           </Button>
         </PanelBox>
-        {/* Samma 18px ram som alla andra nu — ingen tjock variant */}
-        <PanelBox className="shrink-0">
+        <PanelBox className="shrink-0" variant="button">
           <Button
             onClick={onResetGame}
             variant="ghost"
             size="sm"
-            className="gap-1.5 h-12 w-12 md:h-10 p-0 bg-transparent hover:bg-black/5"
+            className="gap-1.5 h-8 w-12 md:h-8 md:w-12 p-0 bg-transparent hover:bg-black/5"
             style={{ color: PARCHMENT_TEXT, border: 'none', boxShadow: 'none' }}
           >
             <RotateCcw className="w-4 h-4" />
