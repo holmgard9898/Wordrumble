@@ -43,13 +43,8 @@ const PARCHMENT_TEXT = '#3b2410';
 
 function PanelBox({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    // ── FIXEN ──
-    // margin: '-10px 0' drar ihop rutorna 20px per ruta.
-    // Det synliga (pergament + ram) ändrar INTE storlek —
-    // vi överlappar bara den osynliga ram-zonen.
-    // position + zIndex så att den undre rutan målar över den övres ramkant,
-    // annars kan det bli dubbel ram i överlappet.
-    <div className={className} style={{ ...PANEL_9SLICE, margin: '-10px 0', position: 'relative', zIndex: 1 }}>
+    // Inga negativa marginaler längre — rutan är exakt som förut.
+    <div className={className} style={PANEL_9SLICE}>
       {children}
     </div>
   );
@@ -77,7 +72,9 @@ export function GameInfo({
   const statsInnerClass = "py-4 px-2 md:p-4 text-center";
 
   return (
-    <div className="flex flex-col w-full px-0 md:px-0" style={{ gap: '2px' }}>
+    // ── VERTIKALA GAPET POÄNG → Ord: 6px ──
+    // Samma som bräde → POÄNG i GamePage.
+    <div className="flex flex-col w-full px-0 md:px-0" style={{ gap: '6px' }}>
       {!hideBadge && badge && (
         <div className="flex items-center justify-center gap-1.5 rounded-lg py-0.5 px-2.5 self-center border-2" style={{ background: 'transparent', borderColor: 'rgba(168, 85, 247, 0.6)' }}>
           {badge.icon}
