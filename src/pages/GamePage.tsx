@@ -85,12 +85,6 @@ const GamePage = () => {
 
   useBackgroundMusic(!game.gameOver && !showMenu);
 
-  // ─── STEP 2: blast wiring ───
-  // Same source of truth as the pixel positions above: explodedAtList (multi)
-  // or explodedAt (single, fallback). These are GRID coordinates (row/col),
-  // which is what GameBoard needs to know WHICH real bubble is the bomb
-  // (hide it) and how far every other real bubble is from it (shockwave ring).
-  // Derived with useMemo, no extra state to get out of sync, no grid clearing.
   const explodedBombCells: Position[] = useMemo(() => {
     const list: { row: number; col: number }[] =
       (game as any).explodedAtList?.length > 0
@@ -100,9 +94,6 @@ const GamePage = () => {
           : [];
     return list.map((p) => ({ row: p.row, col: p.col }));
   }, [game.gameOver, game.explodedAt, (game as any).explodedAtList]);
-  // Only in bomb mode, only while game over is showing, only if we actually
-  // have a bomb position. In every other mode this is false, so GameBoard
-  // behaves exactly as before.
   const blastActive = game.gameOver && gameMode === 'bomb' && explodedBombCells.length > 0;
 
   useLayoutEffect(() => {
@@ -221,7 +212,7 @@ const GamePage = () => {
   }
 
   return (
-    <div className={`h-[100dvh] flex flex-col items-center ${bg.className}`} style={bg.style}>
+    <div className={`h- flex flex-col items-center ${bg.className}`} style={bg.style}>
       <div className="w-full flex items-center justify-between px-3 pt-2 pb-0 md:py-3 md:px-4 max-w-4xl shrink-0">
         <div className="flex items-center gap-2">
           <button onClick={() => updateSettings({ musicEnabled: !settings.musicEnabled })} className="p-2 rounded-lg hover:bg-white/10 transition-colors">
@@ -236,9 +227,10 @@ const GamePage = () => {
         </button>
       </div>
 
-      <div className="flex flex-col flex-1 w-full items-center min-h-0 px-1 max-w-md md:max-w-lg lg:max-w-2xl">
+      {/* ÄNDRAT: justify-start + gap 4px — inget utspritt utrymme mellan bräde och HUD längre */}
+      <div className="flex flex-col flex-1 w-full items-center justify-start min-h-0 px-1 max-w-md md:max-w-lg lg:max-w-2xl" style={{ gap: '4px' }}>
         <>
-          <div className="w-full flex flex-col items-center pt-1 pb-2">
+          <div className="w-full flex flex-col items-center pt-1 pb-1">
             <h1 className="text-3xl tracking-wide" style={{ fontFamily: '"Fredoka One", cursive' }}>
               <span className="text-yellow-400">Word</span>
               <span className="text-white/90"> </span>
@@ -247,12 +239,12 @@ const GamePage = () => {
             {badgeConfig && (
               <div className="flex items-center justify-center gap-1.5 rounded-lg py-0.5 px-3 mt-1" style={{ background: badgeConfig.color, border: `1px solid ${badgeConfig.border}` }}>
                 {BADGE_ICONS[badgeConfig.icon]}
-                <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: badgeConfig.border.replace('0.3', '1') }}>{MODE_LABELS[gameMode]}</span>
+                <span className="text- font-semibold uppercase tracking-wider" style={{ color: badgeConfig.border.replace('0.3', '1') }}>{MODE_LABELS[gameMode]}</span>
               </div>
             )}
           </div>
 
-          <div ref={boardWrapperRef} className="relative flex items-start justify-center w-full">
+          <div ref={boardWrapperRef} className="relative flex-none flex items-start justify-center w-full">
             <GameBoard
               ref={boardRef}
               grid={game.grid}
@@ -268,7 +260,8 @@ const GamePage = () => {
             <LightningOverlay event={lightning} getCellRect={getCellRect} containerEl={boardWrapperRef.current} />
           </div>
 
-          <div className="w-full pt-1.5 pb-4">
+          {/* ÄNDRAT: pt-1.5 pb-4 → pt-1 pb-1 — det här var det stora glappet bräde → POÄNG */}
+          <div className="w-full pt-1 pb-1">
             <GameInfo
               movesLeft={game.movesLeft}
               score={game.score}
