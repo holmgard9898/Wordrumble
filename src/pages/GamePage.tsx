@@ -213,13 +213,6 @@ const GamePage = () => {
 
   return (
     <div className={`h- flex flex-col items-center ${bg.className}`} style={bg.style}>
-      {/* ── TIGHT-FIX: tvingar GameInfo tajt även om GameInfo-filen i Lovable är gammal ── */}
-      {/* GamePage kan styra GameInfo:s inre gap härifrån, så vi är inte beroende av att båda filerna synkat. */}
-      <style>{`
-        .gameinfo-tight > div { gap: 2px !important; }
-        .gameinfo-tight > div > div > div { margin-top: -10px !important; margin-bottom: -10px !important; }
-      `}</style>
-
       <div className="w-full flex items-center justify-between px-3 pt-2 pb-0 md:py-3 md:px-4 max-w-4xl shrink-0">
         <div className="flex items-center gap-2">
           <button onClick={() => updateSettings({ musicEnabled: !settings.musicEnabled })} className="p-2 rounded-lg hover:bg-white/10 transition-colors">
@@ -234,7 +227,7 @@ const GamePage = () => {
         </button>
       </div>
 
-      {/* ÄNDRAT: flex-1 → flex-none + gap 0 — packar allt uppåt, inget utspritt utrymme */}
+      {/* Mitten: flex-none + gap 0 — inget utspritt utrymme */}
       <div className="flex flex-col flex-none w-full items-center justify-start min-h-0 px-1 max-w-md md:max-w-lg lg:max-w-2xl" style={{ gap: '0px' }}>
         <>
           <div className="w-full flex flex-col items-center pt-1 pb-0">
@@ -267,8 +260,9 @@ const GamePage = () => {
             <LightningOverlay event={lightning} getCellRect={getCellRect} containerEl={boardWrapperRef.current} />
           </div>
 
-          {/* ÄNDRAT: pt-1.5 pb-4 → pt-0 pb-0 + marginTop -16px — drar POÄNG upp mot brädet */}
-          <div className="gameinfo-tight w-full pt-0 pb-0" style={{ marginTop: '-16px' }}>
+          {/* ── VERTIKALA GAPET bräde → POÄNG: 6px ── */}
+          {/* Samma som POÄNG → Ord i GameInfo. Ingen negativ marginal längre. */}
+          <div className="w-full pt-0 pb-0" style={{ marginTop: '6px' }}>
             <GameInfo
               movesLeft={game.movesLeft}
               score={game.score}
