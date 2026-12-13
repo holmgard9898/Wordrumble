@@ -37,8 +37,8 @@ export function GameInfo({
 
   const badge = MODE_BADGE[mode];
 
-  // Originalet innan pergament: mörkt glas, lila kant, vit text. Inga gradients, inga texturer.
-  const statsBoxClass = "flex-1 rounded-lg md:rounded-xl py-4 px-2 md:p-4 text-center border-2 border-purple-500/60 bg-white/10 shadow-lg";
+  // Återställd till gamla rundningen (rounded-lg / md:rounded-xl) och transparensen (rgba 0.3)
+  const statsBoxClass = "flex-1 rounded-lg md:rounded-xl py-4 px-2 md:p-4 text-center border-2 border-purple-500/60 shadow-[0_0_15px_rgba(168,85,247,0.2)]";
 
   return (
     <div className="flex flex-col gap-1.5 md:gap-3 w-full px-0 md:px-0">
@@ -50,28 +50,28 @@ export function GameInfo({
         </div>
       )}
 
-      {/* Stats row — POÄNG + DRAG KVAR */}
+      {/* Stats row */}
       <div className="flex gap-1.5 md:gap-3">
         {isOneWord ? (
           <>
-            <div className={statsBoxClass}>
+            <div className={statsBoxClass} style={{ background: 'rgba(0,0,0,0.3)' }}>
               <div className="text-[10px] md:text-xs uppercase tracking-wider opacity-70 text-white">{t.bestWord}</div>
-              <div className="text-3xl md:text-3xl font-bold text-green-400">{bestWordScore}</div>
-              {bestWord && <div className="text-xs md:text-xs text-white/70">{bestWord}</div>}
+              <div className="text-3xl md:text-3xl font-bold text-emerald-400">{bestWordScore}</div>
+              {bestWord && <div className="text-xs md:text-xs text-white/50">{bestWord}</div>}
             </div>
-            <div className={statsBoxClass}>
+            <div className={statsBoxClass} style={{ background: 'rgba(0,0,0,0.3)' }}>
               <div className="text-[10px] md:text-xs uppercase tracking-wider opacity-70 text-white">{t.movesLeft}</div>
               <div className={`text-3xl md:text-3xl font-bold ${movesLeft <= 10 ? 'text-red-400' : 'text-white'}`}>{movesLeft}</div>
             </div>
           </>
         ) : (
           <>
-            <div className={statsBoxClass}>
+            <div className={statsBoxClass} style={{ background: 'rgba(0,0,0,0.3)' }}>
               <div className="text-[10px] md:text-xs uppercase tracking-wider opacity-70 text-white">{t.score}</div>
               <div className="text-3xl md:text-3xl font-bold text-white">{score}</div>
             </div>
             {!isBomb && (
-              <div className={statsBoxClass}>
+              <div className={statsBoxClass} style={{ background: 'rgba(0,0,0,0.3)' }}>
                 <div className="text-[10px] md:text-xs uppercase tracking-wider opacity-70 text-white">{t.movesLeft}</div>
                 <div className={`text-3xl md:text-3xl font-bold ${movesLeft <= 10 ? 'text-red-400' : 'text-white'}`}>{movesLeft}</div>
               </div>
@@ -99,21 +99,21 @@ export function GameInfo({
         </div>
       )}
 
-      {/* Action buttons — Ord + Restart */}
+      {/* Action buttons */}
       <div className="flex gap-1.5 md:gap-2">
-        <Button
-          onClick={onShowWords}
-          variant="outline"
-          size="sm"
-          className="flex-1 gap-1.5 border-2 border-purple-500/60 bg-white/10 text-white hover:bg-white/20 h-12 md:h-10 text-sm"
+        <Button 
+          onClick={onShowWords} 
+          variant="outline" 
+          size="sm" 
+          className="flex-1 gap-1.5 border-2 border-purple-500/60 bg-white/10 text-white hover:bg-white/20 h-12 md:h-10 text-sm shadow-[0_0_10px_rgba(168,85,247,0.15)]"
         >
           <List className="w-4 h-4" /> {t.words} ({usedWordsCount}{blockedWordsCount > 0 ? `+${blockedWordsCount}` : ''})
         </Button>
-        <Button
-          onClick={onResetGame}
-          variant="outline"
-          size="sm"
-          className="gap-1.5 border-2 border-purple-500/60 bg-white/10 text-white hover:bg-white/20 h-12 w-12 md:h-10 p-0"
+        <Button 
+          onClick={onResetGame} 
+          variant="outline" 
+          size="sm" 
+          className="gap-1.5 border-2 border-purple-500/60 bg-white/10 text-white hover:bg-white/20 h-12 w-12 md:h-10 p-0 shadow-[0_0_10px_rgba(168,85,247,0.15)]"
         >
           <RotateCcw className="w-4 h-4" />
         </Button>
