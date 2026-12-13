@@ -706,7 +706,7 @@ const AdventureGamePage = () => {
       })()}
 
       
-        <div ref={boardWrapperRef} className={`relative flex items-center justify-center w-full ${rocketArming ? 'ring-4 ring-orange-400/60 ring-offset-0 rounded-xl' : laserArming ? 'ring-4 ring-emerald-400/60 ring-offset-0 rounded-xl' : swapArming ? 'ring-4 ring-purple-400/60 ring-offset-0 rounded-xl' : ''}`}>
+        <div ref={boardWrapperRef} className={`relative flex items-center justify-center w-full max-w-md ${rocketArming ? 'ring-4 ring-orange-400/60 ring-offset-0 rounded-xl' : laserArming ? 'ring-4 ring-emerald-400/60 ring-offset-0 rounded-xl' : swapArming ? 'ring-4 ring-purple-400/60 ring-offset-0 rounded-xl' : ''}`}>
           <GameBoard
             ref={boardRef}
             grid={game.grid}
@@ -723,7 +723,7 @@ const AdventureGamePage = () => {
           <LightningOverlay event={lightning} getCellRect={getCellRect} containerEl={boardWrapperRef.current} />
         </div>
 
-      <div className="w-full pt-1.5 pb-4">
+      <div className="w-full max-w-md pt-1.5 pb-4">
         <GameInfo
           movesLeft={game.movesLeft}
           score={game.score}
