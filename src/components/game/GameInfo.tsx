@@ -37,8 +37,6 @@ const PARCHMENT_TEXT = '#3b2410';
 
 function PanelBox({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    // TILLBAKA: negativa marginalen som faktiskt funkade.
-    // Nu -8px istället för -10px, så det blir några pixlars luft kvar.
     <div className={className} style={{ ...PANEL_9SLICE, margin: '-8px 0', position: 'relative', zIndex: 1 }}>
       {children}
     </div>
@@ -129,7 +127,11 @@ export function GameInfo({
         </div>
       )}
 
-      <div className="flex gap-1.5 md:gap-2">
+      {/* ── FIXEN: hela Ord-raden dras upp 85px ── */}
+      {/* Det här är enda stället som styr POÄNG → Ord. */}
+      {/* Blir gapet för litet: ändra -85 till -70. Blir det för stort: ändra till -95. */}
+      {/* Rör inget annat. */}
+      <div className="flex gap-1.5 md:gap-2" style={{ marginTop: '-85px', position: 'relative', zIndex: 2 }}>
         <PanelBox className="flex-1">
           <Button
             onClick={onShowWords}
