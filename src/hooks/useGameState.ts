@@ -9,31 +9,19 @@ import type { GameMode } from '@/pages/GamePage';
 import { createWordlessGrid, ensureGridHasNoWords, repairFormability, wordIsFormable } from '@/utils/gridGeneration';
 
 export interface AdventureSeed {
-  /** Target words (any case) that should be plantable on the start grid in matching color. */
   targetWords: string[];
-  /** Override max moves for this run (adventure mode). */
   maxMoves?: number;
-  /** Words that must remain formable in some color throughout the game. */
   keepFormableWords?: string[];
-  /** Reverse gravity: existing bubbles move up; new bubbles spawn at the bottom. */
   antigravity?: boolean;
-  /** Place immovable asteroids on rows 4 & 6 (alternating cols). Destroyed at bottom row. */
   asteroids?: boolean;
-  /** Place an immovable 2x2 satellite in the center; new bubbles below it spawn from below the satellite. */
   satellite?: boolean;
-  /** Place immovable UFOs (rows 4 & 6 alternating) that swap the bubble below them every move. */
   ufos?: boolean;
-  /** Collapsing cave: starting at move 5, top-row tiles get replaced by immovable rocks each move. */
   collapsingCave?: boolean;
-  /** Fully pre-determined start grid (overrides random/seeded generation). */
   presetGrid?: Array<Array<{ l: string; c: BubbleColor }>>;
-  /** Adventure 3+: smitta-mekanik. Minst en infekterad bricka på brädet. */
   infection?: boolean;
-  /** Adventure 3-3: powerups som ska placeras vid start. */
   startPowerups?: Array<import('@/data/gameConstants').PowerupType>;
 }
 
-/** 0-indexed asteroid seed positions: row 3 (4th) cols 0,2,4,6; row 5 (6th) cols 1,3,5,7. */
 function asteroidSeedPositions(): Position[] {
   const out: Position[] = [];
   for (let c = 0; c < COLS; c += 2) out.push({ row: 3, col: c });
@@ -47,10 +35,9 @@ function placeAsteroids(grid: BubbleData[][]): void {
   }
 }
 
-/** 2x2 satellite at the geometric center of the grid. */
 function satelliteSeedPositions(): Position[] {
-  const r0 = Math.floor(ROWS / 2) - 1; // 4 for ROWS=10
-  const c0 = Math.floor(COLS / 2) - 1; // 3 for COLS=8
+  const r0 = Math.floor(ROWS / 2) - 1;
+  const c0 = Math.floor(COLS / 2) - 1;
   return [
     { row: r0, col: c0 }, { row: r0, col: c0 + 1 },
     { row: r0 + 1, col: c0 }, { row: r0 + 1, col: c0 + 1 },
@@ -69,8 +56,6 @@ function placeUfos(grid: BubbleData[][]): void {
   }
 }
 
-/** Ordered queue of rock placement batches for the collapsing-cave mechanic.
- *  Per row: right-corner, left-corner, middle-pair, then outer→inner pairs. */
 function buildRockSchedule(): Position[][] {
   const out: Position[][] = [];
   for (let r = 0; r < ROWS; r++) {
@@ -103,7 +88,6 @@ function applyRockBatch(grid: BubbleData[][], batch: Position[]): void {
     };
   }
 }
-
 
 function getColumnBlockers(grid: BubbleData[][]): Map<number, number[]> {
   const map = new Map<number, number[]>();
@@ -152,7 +136,6 @@ function buildSeededGrid(
   values: Record<string, number>,
   keepFormableWords: string[] = [],
 ): BubbleData[][] {
-  // Build target letter pool (weighted) for refill bias
   const targetLetters = targetWords.join('').toUpperCase().replace(/[^A-ZÅÄÖÉÈÊËÀÂÎÏÔÛÙÜÇÑ]/g, '');
   const weightedRefill = () => {
     if (targetLetters.length > 0 && Math.random() < 0.6) {
@@ -165,12 +148,10 @@ function buildSeededGrid(
 
   const tryBuild = (): BubbleData[][] | null => {
     const grid: (BubbleData | null)[][] = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
-    // Plant each word in a chosen color, scattered randomly on free cells
     const shuffledColors = [...colors].sort(() => Math.random() - 0.5);
     for (let wi = 0; wi < targetWords.length; wi++) {
       const word = targetWords[wi].toUpperCase();
       const color = shuffledColors[wi % shuffledColors.length];
-      // Collect free cells, shuffle, take word.length
       const free: Position[] = [];
       for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (!grid[r][c]) free.push({ row: r, col: c });
       if (free.length < word.length) return null;
@@ -180,7 +161,6 @@ function buildSeededGrid(
         grid[p.row][p.col] = makeSeedBubble(word[i], color, values);
       }
     }
-    // Fill remaining
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
         if (!grid[r][c]) grid[r][c] = weightedRefill();
@@ -198,11 +178,8 @@ function buildSeededGrid(
       createBubble: weightedRefill,
       maxPasses: 50,
     });
-    // Make sure every keep-formable word is plantable in some color from the start.
-    // Plant any missing ones into the cleaned grid; then re-clean.
     const missing = keepFormableWords.filter(w => !wordIsFormable(cleaned, w));
     if (missing.length > 0) {
-      // Collect random "fresh" cell positions to overwrite (every cell is fair game here).
       const allCells: Position[] = [];
       for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) allCells.push({ row: r, col: c });
       repairFormability(cleaned, missing, allCells, { values, allowedColors: colors });
@@ -212,7 +189,6 @@ function buildSeededGrid(
         createBubble: weightedRefill,
         maxPasses: 50,
       });
-      // Final guard: if cleanup broke formability, re-repair once more.
       const stillMissing = keepFormableWords.filter(w => !wordIsFormable(cleaned, w));
       if (stillMissing.length > 0) {
         repairFormability(cleaned, stillMissing, allCells, { values, allowedColors: colors });
@@ -220,7 +196,6 @@ function buildSeededGrid(
     }
     return cleaned;
   }
-  // Fallback
   return createWordlessGrid({ isValidWord, minWordLength: minWordLen, colors, pool, values });
 }
 
@@ -343,7 +318,6 @@ function isCorner(r: number, c: number) {
 }
 
 function minTimerForOrdinal(ordinal: number, rareVowel: boolean): number {
-  // ordinal = how many bombs will be on board including this one (1-based)
   if (ordinal <= 1) return rareVowel ? 12 : 10;
   if (ordinal === 2) return rareVowel ? 17 : 15;
   return rareVowel ? 21 : 20;
@@ -416,21 +390,27 @@ function addPowerupToGrid(grid: BubbleData[][], type: 'x2' | 'x3' | 'free5'): vo
   grid[p.row][p.col] = { ...grid[p.row][p.col], powerup: type };
 }
 
-function decrementBombs(grid: BubbleData[][]): { newGrid: BubbleData[][]; exploded: boolean; explodedAt: Position | null } {
+// FIXED: multi-bomb — collect ALL bombs that reach 0 in the same tick,
+// instead of returning at the first one found.
+function decrementBombs(grid: BubbleData[][]): { newGrid: BubbleData[][]; exploded: boolean; explodedAt: Position | null; explodedAtList: Position[] } {
   const newGrid = grid.map(row => row.map(b => {
     if (b.bomb !== undefined) {
       return { ...b, bomb: b.bomb - 1 };
     }
     return b;
   }));
+  const explodedAtList: Position[] = [];
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
       if (newGrid[r][c].bomb !== undefined && newGrid[r][c].bomb! <= 0) {
-        return { newGrid, exploded: true, explodedAt: { row: r, col: c } };
+        explodedAtList.push({ row: r, col: c });
       }
     }
   }
-  return { newGrid, exploded: false, explodedAt: null };
+  if (explodedAtList.length > 0) {
+    return { newGrid, exploded: true, explodedAt: explodedAtList[0], explodedAtList };
+  }
+  return { newGrid, exploded: false, explodedAt: null, explodedAtList: [] };
 }
 
 const INFECT_SPREAD_TURNS = 10;
@@ -449,7 +429,6 @@ function infectCell(grid: BubbleData[][], r: number, c: number): void {
 }
 
 function ensureInfection(grid: BubbleData[][]): void {
-  // If at least one infected/dead exists, no need to seed
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
       if (grid[r][c].infected !== undefined || grid[r][c].dead) return;
@@ -464,10 +443,8 @@ function ensureInfection(grid: BubbleData[][]): void {
   infectCell(grid, p.row, p.col);
 }
 
-/** Tick infection clocks after each player swap. Returns score penalty (negative). */
 function tickInfection(grid: BubbleData[][]): number {
   let penalty = 0;
-  // Snapshot positions of currently infected (so spread doesn't cascade in same tick)
   const infectedNow: Position[] = [];
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     if (grid[r][c].infected !== undefined && !grid[r][c].dead) infectedNow.push({ row: r, col: c });
@@ -477,12 +454,10 @@ function tickInfection(grid: BubbleData[][]): number {
     const nextSpread = (b.infected ?? INFECT_SPREAD_TURNS) - 1;
     const nextDie = (b.infectedDie ?? INFECT_DIE_TURNS) - 1;
     if (nextDie <= 0) {
-      // Become a ghost
       grid[r][c] = { ...b, dead: true, deadAge: 0, infected: undefined, infectedDie: undefined };
       continue;
     }
     if (nextSpread <= 0) {
-      // Spread to orthogonal neighbours, reset spread clock
       grid[r][c] = { ...b, infected: INFECT_SPREAD_TURNS, infectedDie: nextDie };
       const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
       for (const [dr, dc] of dirs) {
@@ -494,7 +469,6 @@ function tickInfection(grid: BubbleData[][]): number {
       grid[r][c] = { ...b, infected: nextSpread, infectedDie: nextDie };
     }
   }
-  // Age ghosts and apply penalty
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     const b = grid[r][c];
     if (b.dead) {
@@ -512,7 +486,6 @@ function placeStartPowerups(grid: BubbleData[][], powerups: ReadonlyArray<import
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     if (isOpenCell(grid[r][c]) && !grid[r][c].powerup && !grid[r][c].bomb) candidates.push({ row: r, col: c });
   }
-  // Shuffle
   for (let i = candidates.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
@@ -542,8 +515,6 @@ export function useGameState(
   const targetLettersRef = useRef<string>('');
   targetLettersRef.current = (adventureSeed?.targetWords ?? []).join('').toUpperCase();
 
-  // Words that must remain formable in some color throughout the game.
-  // Updated reactively from outside via setKeepFormableWords.
   const keepFormableRef = useRef<string[]>(adventureSeed?.keepFormableWords ?? []);
   const setKeepFormableWords = useCallback((words: string[]) => {
     keepFormableRef.current = words.map(w => w.toUpperCase());
@@ -579,7 +550,6 @@ export function useGameState(
     return createRandomBubble(colors, pool, values);
   }, [pool, values]);
 
-  /** After refilling some cells, ensure all keep-formable words are still formable. */
   const repairAfterRefill = useCallback(
     (newGrid: BubbleData[][], newCellPositions: Position[], colors: BubbleColor[]) => {
       const required = keepFormableRef.current;
@@ -599,7 +569,6 @@ export function useGameState(
     if (adventureSeed?.asteroids) placeAsteroids(g);
     if (adventureSeed?.satellite) placeSatellite(g);
     if (adventureSeed?.ufos) placeUfos(g);
-    // Note: startPowerups are NOT placed on the board — they are surfaced as free toolbar buttons in the UI.
     if (adventureSeed?.infection) ensureInfection(g);
     return g;
   });
@@ -609,6 +578,9 @@ export function useGameState(
   const [usedWords, setUsedWords] = useState<UsedWord[]>([]);
   const [gameOver, setGameOver] = useState(false);
   const [explodedAt, setExplodedAt] = useState<Position | null>(null);
+  // FIXED multi-bomb: every bomb that hits 0 in the same tick.
+  // explodedAt is kept for backwards compat = first bomb in the list.
+  const [explodedAtList, setExplodedAtList] = useState<Position[]>([]);
   const [poppingCells, setPoppingCells] = useState<Set<string>>(new Set());
   const [lastFoundWord, setLastFoundWord] = useState<string | null>(null);
   const [lastWordEvent, setLastWordEvent] = useState<{
@@ -735,9 +707,10 @@ export function useGameState(
         return newGrid;
       }
 
-      const { newGrid, exploded, explodedAt: pos } = decrementBombs(prev);
+      const { newGrid, exploded, explodedAt: pos, explodedAtList: list } = decrementBombs(prev);
       if (exploded) {
         if (pos) setExplodedAt(pos);
+        setExplodedAtList(list);
         setGameOver(true);
         return newGrid;
       }
@@ -760,7 +733,6 @@ export function useGameState(
     }
 
     const word = foundWords[0];
-    // Expand popped positions to include any adjacent ghost (dead) bubbles → cleansed.
     const popPositions: Position[] = [...word.positions];
     const popSet = new Set(popPositions.map(p => `${p.row}-${p.col}`));
     for (const p of word.positions) {
@@ -889,8 +861,6 @@ export function useGameState(
         const blockers = colBlockers.get(c);
 
         if (blockers && !antigravity) {
-          // Split column into segments separated by blockers (satellite/ufo).
-          // Each segment refills new bubbles at its TOP.
           const segments: { lo: number; hi: number }[] = [];
           let lo = 0;
           for (const br of blockers) {
@@ -931,7 +901,6 @@ export function useGameState(
         }
       }
 
-      // Asteroid destruction: any asteroid that ends up on the bottom row is destroyed.
       let destroyedThisPass = 0;
       const destroyRow = antigravity ? 0 : ROWS - 1;
       for (let cc = 0; cc < COLS; cc++) {
@@ -945,7 +914,6 @@ export function useGameState(
         setAsteroidsDestroyed(n => n + destroyedThisPass);
       }
 
-      // Adventure: ensure required words remain formable.
       repairAfterRefill(newGrid, newCellPositions, colors);
 
       setGrid(newGrid);
@@ -971,7 +939,6 @@ export function useGameState(
         if (g[r][c].ufo) {
           const below = g[r + 1][c];
           if (below.satellite || below.asteroid || below.ufo) continue;
-          // Replace with a fresh random bubble (new color & letter).
           g[r + 1][c] = createRandomBubble(colors, pool, values);
         }
       }
@@ -979,7 +946,6 @@ export function useGameState(
   }, [pool, values]);
 
   const performSwap = useCallback((fromRow: number, fromCol: number, toRow: number, toCol: number) => {
-    // Asteroids/satellite/UFOs/rocks/ghosts cannot be moved.
     const a = grid[fromRow][fromCol];
     const b = grid[toRow][toCol];
     if (a.asteroid || b.asteroid || a.satellite || b.satellite || a.ufo || b.ufo || a.rock || b.rock || a.dead || b.dead) {
@@ -998,7 +964,6 @@ export function useGameState(
     const hasUfos = adventureSeed?.ufos === true;
     if (hasUfos) tickUfos(newGrid, colors);
 
-    // Collapsing cave: place next rock batch(es) so total batches placed = max(0, nextMovesUsed - 4).
     if (adventureSeed?.collapsingCave) {
       const targetBatches = Math.max(0, Math.min(ROCK_SCHEDULE.length, nextMovesUsed - 4));
       while (rocksPlacedRef.current < targetBatches) {
@@ -1007,7 +972,6 @@ export function useGameState(
       }
     }
 
-    // Adventure 3 infection: tick smitta/ghosts after each player swap.
     if (adventureSeed?.infection) {
       const penalty = tickInfection(newGrid);
       if (penalty !== 0) setScore(prev => Math.max(0, prev + penalty));
@@ -1028,10 +992,11 @@ export function useGameState(
           setGrid(newGrid);
           return;
         }
-        const { newGrid: bombGrid, exploded, explodedAt: pos } = decrementBombs(newGrid);
+        const { newGrid: bombGrid, exploded, explodedAt: pos, explodedAtList: list } = decrementBombs(newGrid);
         if (exploded) {
           setGrid(bombGrid);
           if (pos) setExplodedAt(pos);
+          setExplodedAtList(list);
           setGameOver(true);
           return;
         }
@@ -1105,7 +1070,6 @@ export function useGameState(
       const newCol: BubbleData[] = [];
       for (let r = 0; r < ROWS; r++) newCol.push(refillBubble(colors));
       for (let r = 0; r < ROWS; r++) newGrid[r][col] = newCol[r];
-      // The whole rocket column is freshly spawned.
       const newCellPositions: Position[] = [];
       for (let r = 0; r < ROWS; r++) newCellPositions.push({ row: r, col });
       repairAfterRefill(newGrid, newCellPositions, colors);
@@ -1125,7 +1089,6 @@ export function useGameState(
     if (adventureSeed?.asteroids) placeAsteroids(newGrid);
     if (adventureSeed?.satellite) placeSatellite(newGrid);
     if (adventureSeed?.ufos) placeUfos(newGrid);
-    // startPowerups handled in UI as free buttons (not placed on board).
     if (adventureSeed?.infection) ensureInfection(newGrid);
     setGrid(newGrid);
     setSelectedBubble(null);
@@ -1142,6 +1105,7 @@ export function useGameState(
     lastProcessedBombTick.current = 0;
     setFreeMovesRemaining(0);
     setExplodedAt(null);
+    setExplodedAtList([]);
     setAsteroidsDestroyed(0);
     rocksPlacedRef.current = 0;
   }, [createInitialGrid, mode, vowelSet, adventureSeed?.maxMoves, adventureSeed?.asteroids, adventureSeed?.satellite, adventureSeed?.ufos]);
@@ -1178,7 +1142,6 @@ export function useGameState(
     blockedWordsRef.current = new Set(blockedWords.map(w => w.toLowerCase()));
   }, []);
 
-  /** Adventure laser / free swap-letter powerup: replace one bubble's letter (color & flags preserved). */
   const swapBubbleLetter = useCallback((row: number, col: number, newLetter: string) => {
     if (gameOver || isProcessing) return;
     const upper = newLetter.toUpperCase();
@@ -1193,7 +1156,6 @@ export function useGameState(
     });
   }, [gameOver, isProcessing, values, checkForWords]);
 
-  /** Free swap-color powerup: change one bubble's color (letter preserved). */
   const swapBubbleColor = useCallback((row: number, col: number, newColor: BubbleColor) => {
     if (gameOver || isProcessing) return;
     setGrid(prev => {
@@ -1206,7 +1168,6 @@ export function useGameState(
     });
   }, [gameOver, isProcessing, checkForWords]);
 
-  /** Adventure 3 powerup: change a target bubble's letter; consume the powerup at source cell. */
   const applyPowerupSwapLetter = useCallback((srcRow: number, srcCol: number, tgtRow: number, tgtCol: number, newLetter: string) => {
     if (gameOver || isProcessing) return;
     const upper = newLetter.toUpperCase();
@@ -1254,7 +1215,7 @@ export function useGameState(
     lastFoundWord, lastWordEvent, isProcessing, handleBubbleClick, handleSwipe, resetGame,
     startFromState, restoreSavedGame, bestWordScore: bestWordEntry?.score ?? 0,
     bestWord: bestWordEntry?.word ?? null, movesUsed, bonusPopups, removeBonusPopup,
-    freeMovesRemaining, explodedAt, addMoves, fireRocket, setKeepFormableWords,
+    freeMovesRemaining, explodedAt, explodedAtList, addMoves, fireRocket, setKeepFormableWords,
     asteroidsDestroyed, swapBubbleLetter, swapBubbleColor, applyPowerupSwapLetter, applyPowerupSwapColor,
   };
 }
