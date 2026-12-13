@@ -28,34 +28,31 @@ interface GameBoardProps {
   onSwipe?: (row: number, col: number, direction: 'up' | 'down' | 'left' | 'right') => void;
   bonusPopups?: BonusPopupData[];
   onBonusPopupDone?: (id: string) => void;
-  /** Visual state for the satellite (Adventure 2-3). */
   laserCharge?: { ready: boolean; current: number; max: number; arming: boolean };
-  /** Click-handler when player taps the satellite directly. */
   onSatelliteClick?: () => void;
-  /** When set, draw a laser beam from satellite to (row,col) in given color. */
   laserShot?: { row: number; col: number; color: 'green' | 'red'; id: string } | null;
+  // ─── STEP 2: shockwave ───
+  // Grid positions of the bomb(s) that exploded. The bomb cell itself is
+  // hidden here (the overlay fragments take over for it), every other
+  // bubble reacts to its distance to the NEAREST bomb.
+  blastOrigins?: Position[] | null;
+  // True from the moment the bomb explodes until Game Over shows.
+  // While true, each REAL bubble (same letter, same color, same cell)
+  // grows when the wave hits it, shrinks back, then falls off the board.
+  // No placeholders - the bubbles you see ARE the board bubbles.
+  blastActive?: boolean;
 }
 
 export interface GameBoardHandle {
-  /** Returns the absolute viewport rect of cell (row, col), or null if missing. */
   getCellRect: (row: number, col: number) => DOMRect | null;
 }
 
 export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function GameBoard(
-  { grid, selectedBubble, poppingCells, onBubbleClick, onSwipe, bonusPopups, onBonusPopupDone, laserCharge, onSatelliteClick, laserShot },
+  { grid, selectedBubble, poppingCells, onBubbleClick, onSwipe, bonusPopups, onBonusPopupDone, laserCharge, onSatelliteClick, laserShot, blastOrigins, blastActive },
   ref,
 ) {
   const pointerStartRef = useRef<{ x: number; y: number; row: number; col: number } | null>(null);
   const cellRefs = useRef<Map<string, HTMLDivElement>>(new Map());
-  // FIX: remember every cell's last known rect, even after the cell is removed.
-  // When a bomb explodes, its cell is removed from the grid in the same commit
-  // as gameOver. The old ref callback did cellRefs.delete(k) on unmount, so
-  // getCellRect() returned null and the explosion had nowhere to start from.
-  // Now getCellRect() falls back to the last cached rect for that cell.
-  // Cached rects are refreshed after every render (see useLayoutEffect below),
-  // so they are at most one frame old. Scroll/resize between explosion and
-  // measurement is not expected, and a 1-frame-old rect is always better
-  // than null (= explosion in the middle of the screen).
   const lastRectsRef = useRef<Map<string, DOMRect>>(new Map());
   const { settings } = useSettings();
   const isRubik = settings.tileStyle === 'rubik';
@@ -69,12 +66,10 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
         lastRectsRef.current.set(key, rect);
         return rect;
       }
-      // Cell is gone (e.g. bomb just exploded) -> use its last known position.
       return lastRectsRef.current.get(key) ?? null;
     },
   }));
 
-  // Refresh the cached rects after every render, while the cells still exist.
   useLayoutEffect(() => {
     cellRefs.current.forEach((el, key) => {
       lastRectsRef.current.set(key, el.getBoundingClientRect());
@@ -87,21 +82,17 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
 
   const handlePointerUp = useCallback((e: React.PointerEvent) => {
     if (!pointerStartRef.current) return;
-    
     const dx = e.clientX - pointerStartRef.current.x;
     const dy = e.clientY - pointerStartRef.current.y;
     const { row, col } = pointerStartRef.current;
     pointerStartRef.current = null;
-
     const absDx = Math.abs(dx);
     const absDy = Math.abs(dy);
     const threshold = 25;
-
     if (absDx < threshold && absDy < threshold) {
       onBubbleClick(row, col);
       return;
     }
-
     if (onSwipe) {
       if (absDx > absDy) {
         onSwipe(row, col, dx > 0 ? 'right' : 'left');
@@ -111,7 +102,6 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
     }
   }, [onSwipe, onBubbleClick]);
 
-  // Compute laser beam geometry (relative to board container) when a shot fires.
   const boardContainerRef = useRef<HTMLDivElement | null>(null);
   const [beam, setBeam] = useState<{ x: number; y: number; length: number; angle: number; color: 'green' | 'red'; id: string } | null>(null);
 
@@ -119,7 +109,6 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
     if (!laserShot) { setBeam(null); return; }
     const board = boardContainerRef.current;
     if (!board) return;
-    // Find satellite center
     let sTop = grid.length, sBot = -1, sLeft = grid[0]?.length ?? 0, sRight = -1;
     for (let r = 0; r < grid.length; r++) for (let c = 0; c < (grid[r]?.length ?? 0); c++) {
       if (grid[r][c].satellite) {
@@ -146,11 +135,9 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
     setBeam({ x: sx, y: sy, length, angle, color: laserShot.color, id: laserShot.id });
     const t = setTimeout(() => setBeam(null), 550);
     return () => clearTimeout(t);
-    // Only re-fire when a NEW shot is dispatched (id changes), not on grid updates.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [laserShot?.id]);
 
-  // ─── Pop particle bursts (themed) ───
   const [particles, setParticles] = useState<Particle[]>([]);
   const lastPopKeysRef = useRef<string>('');
   useEffect(() => {
@@ -193,13 +180,9 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
         }
         newParticles.push({
           id: `${key}-${i}-${Date.now()}-${Math.random()}`,
-          x: cx,
-          y: cy,
-          dx: Math.cos(angle) * dist,
-          dy: Math.sin(angle) * dist,
+          x: cx, y: cy, dx: Math.cos(angle) * dist, dy: Math.sin(angle) * dist,
           size: settings.tileStyle === 'sports' ? 14 : settings.tileStyle === 'shapes' ? 10 : 8,
-          delay: Math.random() * 30,
-          content,
+          delay: Math.random() * 30, content,
         });
       }
     });
@@ -213,6 +196,16 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [poppingCells]);
 
+  // ─── Shockwave helpers ───
+  const isBlastCell = (r: number, c: number) =>
+    !!blastActive && !!blastOrigins && blastOrigins.some(o => o.row === r && o.col === c);
+  // Distance to NEAREST bomb, in steps (Chebyshev = ring number).
+  // Ring 0 = next to bomb, ring 1 = one step out, etc.
+  const blastDistance = (r: number, c: number): number => {
+    if (!blastOrigins || blastOrigins.length === 0) return 0;
+    return Math.min(...blastOrigins.map(o => Math.max(Math.abs(r - o.row), Math.abs(c - o.col))));
+  };
+
   return (
     <div
       ref={boardContainerRef}
@@ -223,6 +216,15 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
         touchAction: 'none'
       }}
     >
+      <style>{`
+        @keyframes wr-bubble-shock {
+          0% { transform: scale(1) translateY(0) rotate(0deg); opacity: 1; }
+          18% { transform: scale(1.28) translateY(0) rotate(0deg); opacity: 1; }
+          36% { transform: scale(1) translateY(0) rotate(0deg); opacity: 1; }
+          44% { transform: scale(1) translateY(0) rotate(-4deg); opacity: 1; }
+          100% { transform: scale(0.92) translateY(420px) rotate(28deg); opacity: 0; }
+        }
+      `}</style>
       <div
         className="grid"
         style={{
@@ -234,6 +236,14 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
           row.map((bubble, c) => {
             const isSelected = selectedBubble?.row === r && selectedBubble?.col === c;
             const isPopping = poppingCells.has(`${r}-${c}`);
+            const isBombCell = isBlastCell(r, c);
+            // Shockwave per REAL bubble: delay grows with ring distance,
+            // so the wave visibly rolls out from the explosion.
+            // Timed to match the slowed overlay (Game Over at ~5200ms):
+            // first ring starts at ~500ms, each ring +320ms, fall takes ~2000ms.
+            const dist = blastDistance(r, c);
+            const shockDelay = blastActive && !isBombCell ? 500 + dist * 320 : 0;
+            const shockDuration = 2000;
             return (
               <div
                 key={bubble.id}
@@ -246,23 +256,30 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
                 onPointerUp={handlePointerUp}
                 style={{
                   touchAction: 'none',
-                  // Explicit grid placement so the satellite overlay can't push cells out of view.
                   gridRow: r + 1,
                   gridColumn: c + 1,
                   visibility: bubble.satellite ? 'hidden' : undefined,
                 }}
               >
-                <Bubble
-                  bubble={bubble}
-                  isSelected={isSelected}
-                  isPopping={isPopping}
-                />
+                {isBombCell ? (
+                  // The exploded bomb itself: hidden here, the overlay
+                  // fragments in GameOverOverlay ARE this bubble shattering.
+                  // We keep an empty spacer so the grid does not collapse.
+                  <div style={{ width: '100%', aspectRatio: '1' }} />
+                ) : (
+                  <div style={{
+                    // Only transform + opacity = GPU only, no layout thrash, no lag.
+                    animation: blastActive ? `wr-bubble-shock ${shockDuration}ms cubic-bezier(0.55,0,0.9,0.35) ${shockDelay}ms both` : undefined,
+                    willChange: blastActive ? 'transform, opacity' : undefined,
+                  }}>
+                    <Bubble bubble={bubble} isSelected={isSelected} isPopping={isPopping} />
+                  </div>
+                )}
               </div>
             );
           })
         )}
         {(() => {
-          // Find satellite bounds (2x2). Grid-area is 1-indexed.
           let topRow = grid.length, botRow = -1, leftCol = grid[0]?.length ?? 0, rightCol = -1;
           for (let r = 0; r < grid.length; r++) {
             for (let c = 0; c < (grid[r]?.length ?? 0); c++) {
@@ -280,40 +297,21 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
           const ready = laserCharge?.ready;
           const arming = laserCharge?.arming;
           return (
-            <div
-              style={{
-                gridRow: `${topRow + 1} / span ${rowSpan}`,
-                gridColumn: `${leftCol + 1} / span ${colSpan}`,
-                position: 'relative',
-              }}
-            >
+            <div style={{ gridRow: `${topRow + 1} / span ${rowSpan}`, gridColumn: `${leftCol + 1} / span ${colSpan}`, position: 'relative' }}>
               <button
                 type="button"
                 onClick={() => onSatelliteClick?.()}
                 aria-label="satellite"
                 className={`absolute inset-0 flex items-center justify-center cursor-pointer ${ready ? 'animate-pulse' : ''}`}
                 style={{
-                  background: 'transparent',
-                  border: 'none',
-                  padding: 0,
-                  filter: ready
-                    ? 'drop-shadow(0 0 10px hsl(140,90%,55%)) drop-shadow(0 2px 3px rgba(0,0,0,0.6))'
-                    : arming
-                      ? 'drop-shadow(0 0 8px hsl(30,100%,60%)) drop-shadow(0 2px 3px rgba(0,0,0,0.6))'
-                      : 'drop-shadow(0 2px 4px rgba(0,0,0,0.7))',
+                  background: 'transparent', border: 'none', padding: 0,
+                  filter: ready ? 'drop-shadow(0 0 10px hsl(140,90%,55%)) drop-shadow(0 2px 3px rgba(0,0,0,0.6))' : arming ? 'drop-shadow(0 0 8px hsl(30,100%,60%)) drop-shadow(0 2px 3px rgba(0,0,0,0.6))' : 'drop-shadow(0 2px 4px rgba(0,0,0,0.7))',
                 }}
               >
                 <span className="text-[3.5rem] md:text-[4.5rem] lg:text-[5.5rem] leading-none select-none">🛰</span>
                 {laserCharge && (
-                  <span
-                    className="absolute bottom-0 right-0 text-[10px] md:text-xs font-extrabold px-1.5 py-0.5 rounded pointer-events-none"
-                    style={{
-                      background: ready ? 'hsl(140,90%,40%)' : 'rgba(0,0,0,0.6)',
-                      color: '#fff',
-                      border: '1px solid rgba(255,255,255,0.25)',
-                      textShadow: '0 1px 1px rgba(0,0,0,0.5)',
-                    }}
-                  >
+                  <span className="absolute bottom-0 right-0 text-[10px] md:text-xs font-extrabold px-1.5 py-0.5 rounded pointer-events-none"
+                    style={{ background: ready ? 'hsl(140,90%,40%)' : 'rgba(0,0,0,0.6)', color: '#fff', border: '1px solid rgba(255,255,255,0.25)', textShadow: '0 1px 1px rgba(0,0,0,0.5)' }}>
                     {ready ? '⚡' : `${laserCharge.current}/${laserCharge.max}`}
                   </span>
                 )}
@@ -323,73 +321,36 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
         })()}
       </div>
 
-      {/* Laser beam overlay */}
       {beam && (
-        <div
-          key={beam.id}
-          className="pointer-events-none absolute"
-          style={{
-            left: beam.x,
-            top: beam.y,
-            width: beam.length,
-            height: 6,
-            transform: `translateY(-50%) rotate(${beam.angle}deg)`,
-            transformOrigin: '0 50%',
-            background: beam.color === 'green'
-              ? 'linear-gradient(90deg, hsla(140,100%,70%,0.95), hsla(140,100%,55%,0.85) 50%, hsla(140,100%,40%,0))'
-              : 'linear-gradient(90deg, hsla(0,100%,70%,0.95), hsla(0,100%,55%,0.85) 50%, hsla(0,100%,40%,0))',
-            boxShadow: beam.color === 'green'
-              ? '0 0 12px hsl(140,90%,55%), 0 0 24px hsl(140,90%,55%)'
-              : '0 0 12px hsl(0,90%,55%), 0 0 24px hsl(0,90%,55%)',
-            borderRadius: 999,
-            animation: 'laser-fade 0.55s ease-out forwards',
-            zIndex: 30,
-          }}
-        />
+        <div key={beam.id} className="pointer-events-none absolute" style={{
+          left: beam.x, top: beam.y, width: beam.length, height: 6,
+          transform: `translateY(-50%) rotate(${beam.angle}deg)`, transformOrigin: '0 50%',
+          background: beam.color === 'green' ? 'linear-gradient(90deg, hsla(140,100%,70%,0.95), hsla(140,100%,55%,0.85) 50%, hsla(140,100%,40%,0))' : 'linear-gradient(90deg, hsla(0,100%,70%,0.95), hsla(0,100%,55%,0.85) 50%, hsla(0,100%,40%,0))',
+          boxShadow: beam.color === 'green' ? '0 0 12px hsl(140,90%,55%), 0 0 24px hsl(140,90%,55%)' : '0 0 12px hsl(0,90%,55%), 0 0 24px hsl(0,90%,55%)',
+          borderRadius: 999, animation: 'laser-fade 0.55s ease-out forwards', zIndex: 30,
+        }} />
       )}
 
       {bonusPopups && onBonusPopupDone && bonusPopups.map((popup) => (
         <BonusMovePopup key={popup.id} popup={popup} onDone={onBonusPopupDone} />
       ))}
 
-      {/* Pop particles overlay */}
       <div className="pointer-events-none absolute inset-0 overflow-visible z-30">
         {particles.map((p) => (
-          <div
-            key={p.id}
-            className="absolute"
-            style={{
-              left: p.x,
-              top: p.y,
-              width: p.size,
-              height: p.size,
-              marginLeft: -p.size / 2,
-              marginTop: -p.size / 2,
-              ['--px' as any]: `${p.dx}px`,
-              ['--py' as any]: `${p.dy}px`,
-              animation: `pop-particle 0.6s ease-out ${p.delay}ms forwards`,
-            }}
-          >
-            {p.content.kind === 'dot' && (
-              <div className="w-full h-full rounded-full" style={{ background: p.content.color, boxShadow: `0 0 6px ${p.content.color}` }} />
-            )}
-            {p.content.kind === 'emoji' && (
-              <div className="w-full h-full flex items-center justify-center text-base leading-none">{p.content.char}</div>
-            )}
+          <div key={p.id} className="absolute" style={{
+            left: p.x, top: p.y, width: p.size, height: p.size, marginLeft: -p.size / 2, marginTop: -p.size / 2,
+            ['--px' as any]: `${p.dx}px`, ['--py' as any]: `${p.dy}px`,
+            animation: `pop-particle 0.6s ease-out ${p.delay}ms forwards`,
+          }}>
+            {p.content.kind === 'dot' && (<div className="w-full h-full rounded-full" style={{ background: p.content.color, boxShadow: `0 0 6px ${p.content.color}` }} />)}
+            {p.content.kind === 'emoji' && (<div className="w-full h-full flex items-center justify-center text-base leading-none">{p.content.char}</div>)}
             {p.content.kind === 'shape' && (
-              <div
-                className="w-full h-full"
-                style={{
-                  background: p.content.color,
-                  borderRadius: p.content.shape === 'circle' ? '50%' : p.content.shape === 'square' ? '2px' : 0,
-                  clipPath:
-                    p.content.shape === 'triangle' ? 'polygon(50% 0%, 100% 100%, 0% 100%)' :
-                    p.content.shape === 'diamond' ? 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)' :
-                    p.content.shape === 'star' ? 'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)' :
-                    'none',
-                  boxShadow: `0 0 6px ${p.content.color}`,
-                }}
-              />
+              <div className="w-full h-full" style={{
+                background: p.content.color,
+                borderRadius: p.content.shape === 'circle' ? '50%' : p.content.shape === 'square' ? '2px' : 0,
+                clipPath: p.content.shape === 'triangle' ? 'polygon(50% 0%, 100% 100%, 0% 100%)' : p.content.shape === 'diamond' ? 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)' : p.content.shape === 'star' ? 'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)' : 'none',
+                boxShadow: `0 0 6px ${p.content.color}`,
+              }} />
             )}
           </div>
         ))}
