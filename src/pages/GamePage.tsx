@@ -65,13 +65,18 @@ const GamePage = () => {
   const [showWords, setShowWords] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
   const [scoreSaved, setScoreSaved] = useState(false);
-  const [explosionPx, setExplosionPx] = useState<{ x: number; y: number } | null>(null);
+  // FIXED multi-bomb: one pixel position per exploded bomb.
+  // Kept as a list — GameOverOverlay renders one explosion per entry.
+  // explosionPx (singular) is kept only as backwards-compat = first bomb.
+  const [explosionPxList, setExplosionPxList] = useState<{ x: number; y: number }[]>([]);
+  const explosionPx = explosionPxList[0] ?? null;
   const boardRef = useRef<GameBoardHandle | null>(null);
   const boardWrapperRef = useRef<HTMLDivElement | null>(null);
-  // Last good bomb position. If the bomb cell is already gone when we measure
-  // (grid changed in the same commit as gameOver), we keep this instead of
-  // falling back to the centre of the screen.
-  const lastExplosionPxRef = useRef<{ x: number; y: number } | null>(null);
+  // Last good bomb positions, keyed by "row-col". If a bomb cell is already
+  // gone when we measure (grid changed in the same commit as gameOver),
+  // GameBoard's own cache usually saves us — this is the second safety net,
+  // one per bomb instead of one shared position for all bombs.
+  const lastExplosionPxByKeyRef = useRef<Map<string, { x: number; y: number }>>(new Map());
   const getCellRect = useCallback((row: number, col: number) => boardRef.current?.getCellRect(row, col) ?? null, []);
   const { lightning } = useGameEffects({
     lastWordEvent: game.lastWordEvent,
@@ -86,31 +91,42 @@ const GamePage = () => {
 
   useBackgroundMusic(!game.gameOver && !showMenu);
 
-  // Capture pixel coords of the bomb cell when it explodes.
-  // FIX: useLayoutEffect, not useEffect. useEffect runs AFTER the overlay has
-  // already painted once with explosionPx = null, so the overlay fell back to
-  // 50%/50% (screen centre) and then jumped when the real coords arrived.
-  // useLayoutEffect runs BEFORE paint, and a setState inside it re-renders
-  // before the browser paints, so the user never sees the centre flash.
-  // FIX 2: never throw away a good position. If getCellRect() returns null
-  // because the bomb cell is already removed, keep the last good position
-  // instead of leaving explosionPx as null (which meant "centre").
+  // Capture pixel coords of EVERY exploded bomb cell.
+  // useLayoutEffect (not useEffect) so this runs BEFORE paint — the overlay
+  // never gets a chance to paint once with no positions and fall back to
+  // 50%/50% (screen centre). Never throw away a good position: if
+  // getCellRect() returns null because the cell is already removed, keep
+  // that bomb's last good position instead of leaving it out.
+  // game.explodedAtList comes from useGameState (multi-bomb). If an older
+  // caller only sets explodedAt, fall back to that single position.
   useLayoutEffect(() => {
-    if (game.gameOver && game.explodedAt && boardRef.current) {
-      const rect = boardRef.current.getCellRect(game.explodedAt.row, game.explodedAt.col);
-      if (rect) {
-        const px = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-        lastExplosionPxRef.current = px;
-        setExplosionPx(px);
-      } else if (lastExplosionPxRef.current) {
-        setExplosionPx(lastExplosionPxRef.current);
+    if (game.gameOver && boardRef.current) {
+      const list: { row: number; col: number }[] =
+        (game as any).explodedAtList?.length > 0
+          ? (game as any).explodedAtList
+          : game.explodedAt
+            ? [game.explodedAt]
+            : [];
+      if (list.length > 0) {
+        const pxList: { x: number; y: number }[] = [];
+        for (const pos of list) {
+          const key = `${pos.row}-${pos.col}`;
+          const rect = boardRef.current.getCellRect(pos.row, pos.col);
+          if (rect) {
+            const px = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+            lastExplosionPxByKeyRef.current.set(key, px);
+            pxList.push(px);
+          } else if (lastExplosionPxByKeyRef.current.get(key)) {
+            pxList.push(lastExplosionPxByKeyRef.current.get(key)!);
+          }
+        }
+        if (pxList.length > 0) setExplosionPxList(pxList);
       }
     }
     if (!game.gameOver) {
-      lastExplosionPxRef.current = null;
-      setExplosionPx(null);
+      setExplosionPxList([]);
     }
-  }, [game.gameOver, game.explodedAt]);
+  }, [game.gameOver, game.explodedAt, (game as any).explodedAtList]);
 
   const savedGame = useSavedGame(`mode-${gameMode}`);
 
@@ -297,7 +313,7 @@ const GamePage = () => {
         }}
       />
       {game.gameOver && (
-        <GameOverOverlay score={finalScore} wordsFound={game.usedWords.length} mode={gameMode} onRestart={handleReset} bestWord={game.bestWord} bestWordScore={game.bestWordScore} coinReward={coinReward} explosionPx={explosionPx} />
+        <GameOverOverlay score={finalScore} wordsFound={game.usedWords.length} mode={gameMode} onRestart={handleReset} bestWord={game.bestWord} bestWordScore={game.bestWordScore} coinReward={coinReward} explosionPx={explosionPx} explosionPxList={explosionPxList} />
       )}
     </div>
   );
