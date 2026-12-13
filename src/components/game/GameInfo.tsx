@@ -33,17 +33,13 @@ const PANEL_9SLICE: React.CSSProperties = {
   margin: '0px',
 };
 
-const PANEL_9SLICE_THICK: React.CSSProperties = {
-  ...PANEL_9SLICE,
-  borderWidth: '28px',
-  borderImageWidth: '28px',
-};
-
 const PARCHMENT_TEXT = '#3b2410';
 
-function PanelBox({ children, className = '', thick = false }: { children: React.ReactNode; className?: string; thick?: boolean }) {
+// INGEN tjock variant längre. Alla rutor använder exakt samma PanelBox,
+// samma 18px ram. Det är det som håller storleken som innan.
+function PanelBox({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={className} style={{ ...(thick ? PANEL_9SLICE_THICK : PANEL_9SLICE), position: 'relative', zIndex: 1 }}>
+    <div className={className} style={{ ...PANEL_9SLICE, position: 'relative', zIndex: 1 }}>
       {children}
     </div>
   );
@@ -71,8 +67,7 @@ export function GameInfo({
   const statsInnerClass = "py-4 px-2 md:p-4 text-center";
 
   return (
-    // NOLL GAP: POÄNG → Ord. Ramarna nuddar varandra.
-    // Inga negativa marginaler, inget kan överlappa.
+    // NOLL GAP: POÄNG → Ord. Inget annat ändrat.
     <div className="flex flex-col w-full px-0 md:px-0" style={{ gap: '0px' }}>
       {!hideBadge && badge && (
         <div className="flex items-center justify-center gap-1.5 rounded-lg py-0.5 px-2.5 self-center border-2" style={{ background: 'transparent', borderColor: 'rgba(168, 85, 247, 0.6)', margin: '0 0 8px 0' }}>
@@ -147,7 +142,8 @@ export function GameInfo({
             <List className="w-4 h-4" /> {t.words} ({usedWordsCount}{blockedWordsCount > 0 ? `+${blockedWordsCount}` : ''})
           </Button>
         </PanelBox>
-        <PanelBox className="shrink-0" thick>
+        {/* Samma 18px ram som alla andra nu — ingen tjock variant */}
+        <PanelBox className="shrink-0">
           <Button
             onClick={onResetGame}
             variant="ghost"
