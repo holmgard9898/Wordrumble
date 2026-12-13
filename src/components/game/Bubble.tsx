@@ -27,6 +27,15 @@ const CLIP_PATHS: Record<BubbleColor, string> = {
   pink: 'polygon(50% 5%, 90% 50%, 50% 95%, 10% 50%)',
 };
 
+/** Cover-art style bubble images. Put the PNG files in public/ with these exact names. */
+const BUBBLE_IMAGES: Record<BubbleColor, string> = {
+  red: '/bubble_red.png',
+  yellow: '/bubble_yellow.png',
+  blue: '/bubble_blue.png',
+  green: '/bubble_green.png',
+  pink: '/bubble_pink.png',
+};
+
 function BombBadge({ bomb }: { bomb: number }) {
   return (
     <span
@@ -214,7 +223,7 @@ function AsteroidInner({ onClick }: BubbleProps) {
       aria-label="asteroid"
     >
       <span className="text-xl md:text-2xl lg:text-3xl leading-none drop-shadow-[0_2px_3px_rgba(0,0,0,0.6)]">
-        ☄️
+        ☄
       </span>
       <span
         className="absolute top-1.5 left-2 w-1.5 h-1.5 rounded-full opacity-40"
@@ -406,7 +415,8 @@ function BubbleVisual(props: BubbleProps) {
     );
   }
 
-  // Default bubble style - "Gelatinous glass"
+  // Default bubble style - cover-art image instead of CSS gradients.
+  // The PNG already has its own shine and glow, so no extra CSS shine layers here.
   return (
     <button
       onClick={onClick}
@@ -419,33 +429,26 @@ function BubbleVisual(props: BubbleProps) {
         ${isSelected ? 'ring-4 ring-white scale-110 z-10' : ''}
       `}
       style={{
-        background: `radial-gradient(circle at 32% 24%, ${colors.highlight} 0%, ${colors.bg} 45%, ${colors.border} 100%)`,
-        border: '1.5px solid rgba(255,255,255,0.35)',
+        background: 'transparent',
+        border: 'none',
         boxShadow: isSelected
-          ? `0 0 22px ${colors.bg}, inset 0 -6px 10px ${colors.border}, inset 0 6px 10px rgba(255,255,255,0.45)`
+          ? `0 0 22px ${colors.bg}`
           : hasBomb
-            ? `inset 0 -6px 10px ${colors.border}, inset 0 5px 9px rgba(255,255,255,0.4), 0 6px 14px rgba(0,0,0,0.45), 0 0 14px rgba(255,80,0,0.45)`
-            : `inset 0 -6px 10px ${colors.border}, inset 0 5px 9px rgba(255,255,255,0.4), 0 6px 14px rgba(0,0,0,0.45), 0 0 10px ${colors.bg}55`,
+            ? `0 0 14px rgba(255,80,0,0.45)`
+            : `0 6px 14px rgba(0,0,0,0.45), 0 0 10px ${colors.bg}55`,
         color: '#fff',
       }}
     >
-      {/* Main glossy shine */}
-      <div
-        className="absolute top-1 left-2 w-5 h-3 md:w-6 md:h-3.5 rounded-full opacity-80 pointer-events-none"
-        style={{
-          background: 'radial-gradient(ellipse, rgba(255,255,255,0.95), rgba(255,255,255,0) 70%)',
-          filter: 'blur(0.5px)',
-          transform: 'rotate(-18deg)',
-        }}
-      />
-      {/* Bottom inner glow */}
-      <div
-        className="absolute bottom-1 left-1/2 -translate-x-1/2 w-3/5 h-1/4 rounded-full opacity-40 pointer-events-none"
-        style={{ background: `radial-gradient(ellipse, ${colors.highlight}, transparent 70%)`, filter: 'blur(3px)' }}
+      {/* Cover-art bubble image */}
+      <img
+        src={BUBBLE_IMAGES[bubble.color]}
+        alt=""
+        draggable={false}
+        className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
       />
       <span
         className="relative text-xl md:text-2xl lg:text-3xl font-black leading-none z-10"
-        style={{ textShadow: '0 1px 2px rgba(0,0,0,0.45), 0 0 6px rgba(0,0,0,0.25)' }}
+        style={{ textShadow: '0 2px 3px rgba(0,0,0,0.55), 0 0 6px rgba(0,0,0,0.35)' }}
       >
         {bubble.letter}
       </span>
