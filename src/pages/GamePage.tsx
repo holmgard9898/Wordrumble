@@ -213,11 +213,7 @@ const GamePage = () => {
 
   return (
     <div className={`h- flex flex-col items-center ${bg.className}`} style={bg.style}>
-      {/* TILLBAKA: hacket som faktiskt funkade — nu -8px istället för -10px */}
-      <style>{`
-        .gameinfo-tight > div { gap: 4px !important; }
-        .gameinfo-tight > div > div > div { margin-top: -8px !important; margin-bottom: -8px !important; }
-      `}</style>
+      {/* Inget <style>-hack här längre. Inga negativa marginaler. Gapet styrs bara av vanliga gap/margin. */}
 
       <div className="w-full flex items-center justify-between px-3 pt-2 pb-0 md:py-3 md:px-4 max-w-4xl shrink-0">
         <div className="flex items-center gap-2">
@@ -265,8 +261,8 @@ const GamePage = () => {
             <LightningOverlay event={lightning} getCellRect={getCellRect} containerEl={boardWrapperRef.current} />
           </div>
 
-          {/* -16px → -8px: nu några pixlars luft bräde → POÄNG, inte noll */}
-          <div className="gameinfo-tight w-full pt-0 pb-0" style={{ marginTop: '-8px' }}>
+          {/* Bräde → POÄNG: vanligt positivt gap. 8px = 8px, kan inte överlappa. */}
+          <div className="w-full pt-0 pb-0" style={{ marginTop: '8px' }}>
             <GameInfo
               movesLeft={game.movesLeft}
               score={game.score}
