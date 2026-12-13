@@ -25,6 +25,7 @@ import { getTutorialSteps } from '@/data/tutorials';
 import { useTutorialSeen } from '@/hooks/useTutorialSeen';
 import { useGameEffects } from '@/hooks/useGameEffects';
 import { LightningOverlay } from '@/components/game/LightningOverlay';
+import type { Position } from '@/data/gameConstants';
 
 export type GameMode = 'classic' | 'surge' | 'fiveplus' | 'bomb' | 'oneword';
 
@@ -65,17 +66,10 @@ const GamePage = () => {
   const [showWords, setShowWords] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
   const [scoreSaved, setScoreSaved] = useState(false);
-  // FIXED multi-bomb: one pixel position per exploded bomb.
-  // Kept as a list — GameOverOverlay renders one explosion per entry.
-  // explosionPx (singular) is kept only as backwards-compat = first bomb.
   const [explosionPxList, setExplosionPxList] = useState<{ x: number; y: number }[]>([]);
   const explosionPx = explosionPxList[0] ?? null;
   const boardRef = useRef<GameBoardHandle | null>(null);
   const boardWrapperRef = useRef<HTMLDivElement | null>(null);
-  // Last good bomb positions, keyed by "row-col". If a bomb cell is already
-  // gone when we measure (grid changed in the same commit as gameOver),
-  // GameBoard's own cache usually saves us — this is the second safety net,
-  // one per bomb instead of one shared position for all bombs.
   const lastExplosionPxByKeyRef = useRef<Map<string, { x: number; y: number }>>(new Map());
   const getCellRect = useCallback((row: number, col: number) => boardRef.current?.getCellRect(row, col) ?? null, []);
   const { lightning } = useGameEffects({
@@ -91,14 +85,26 @@ const GamePage = () => {
 
   useBackgroundMusic(!game.gameOver && !showMenu);
 
-  // Capture pixel coords of EVERY exploded bomb cell.
-  // useLayoutEffect (not useEffect) so this runs BEFORE paint — the overlay
-  // never gets a chance to paint once with no positions and fall back to
-  // 50%/50% (screen centre). Never throw away a good position: if
-  // getCellRect() returns null because the cell is already removed, keep
-  // that bomb's last good position instead of leaving it out.
-  // game.explodedAtList comes from useGameState (multi-bomb). If an older
-  // caller only sets explodedAt, fall back to that single position.
+  // ─── STEP 2: blast wiring ───
+  // Same source of truth as the pixel positions above: explodedAtList (multi)
+  // or explodedAt (single, fallback). These are GRID coordinates (row/col),
+  // which is what GameBoard needs to know WHICH real bubble is the bomb
+  // (hide it) and how far every other real bubble is from it (shockwave ring).
+  // Derived with useMemo, no extra state to get out of sync, no grid clearing.
+  const explodedBombCells: Position[] = useMemo(() => {
+    const list: { row: number; col: number }[] =
+      (game as any).explodedAtList?.length > 0
+        ? (game as any).explodedAtList
+        : game.explodedAt
+          ? [game.explodedAt]
+          : [];
+    return list.map((p) => ({ row: p.row, col: p.col }));
+  }, [game.gameOver, game.explodedAt, (game as any).explodedAtList]);
+  // Only in bomb mode, only while game over is showing, only if we actually
+  // have a bomb position. In every other mode this is false, so GameBoard
+  // behaves exactly as before.
+  const blastActive = game.gameOver && gameMode === 'bomb' && explodedBombCells.length > 0;
+
   useLayoutEffect(() => {
     if (game.gameOver && boardRef.current) {
       const list: { row: number; col: number }[] =
@@ -130,7 +136,6 @@ const GamePage = () => {
 
   const savedGame = useSavedGame(`mode-${gameMode}`);
 
-  // On load: restore saved in-progress game if any, else fresh reset
   useEffect(() => {
     if (loading) return;
     setScoreSaved(false);
@@ -150,10 +155,8 @@ const GamePage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, gameMode, settings.language]);
 
-  // Persist in-progress game on every meaningful change
   useEffect(() => {
     if (loading || game.gameOver) return;
-    // Skip saving the pristine starting state (no progress yet)
     if (game.movesUsed === 0 && game.usedWords.length === 0) return;
     savedGame.save({
       grid: game.grid,
@@ -165,11 +168,9 @@ const GamePage = () => {
     });
   }, [loading, game.gameOver, game.grid, game.movesLeft, game.score, game.usedWords, game.movesUsed, game.freeMovesRemaining, savedGame]);
 
-  // Clear saved game on game over
   useEffect(() => {
     if (game.gameOver) savedGame.clear();
   }, [game.gameOver, savedGame]);
-
 
   const finalScore = gameMode === 'oneword' ? game.bestWordScore : game.score;
 
@@ -188,7 +189,6 @@ const GamePage = () => {
       if (gameMode === 'bomb') {
         recordBombScore(game.score);
         playGameOver();
-        // Achievement: unlock Volcano background at 200+ points in Bomb Mode
         if (game.score >= 200) unlock('bg-volcano');
       }
       if (game.bestWordScore > 0) recordBestSingleWord(game.bestWordScore);
@@ -222,24 +222,13 @@ const GamePage = () => {
 
   return (
     <div className={`h-[100dvh] flex flex-col items-center ${bg.className}`} style={bg.style}>
-      {/* ── Top bar: quick toggles left, menu right ── */}
       <div className="w-full flex items-center justify-between px-3 pt-2 pb-0 md:py-3 md:px-4 max-w-4xl shrink-0">
         <div className="flex items-center gap-2">
-          <button
-            onClick={() => updateSettings({ musicEnabled: !settings.musicEnabled })}
-            className="p-2 rounded-lg hover:bg-white/10 transition-colors"
-          >
-            {settings.musicEnabled
-              ? <Music className="w-5 h-5 text-white/70" />
-              : <VolumeX className="w-5 h-5 text-white/40" />}
+          <button onClick={() => updateSettings({ musicEnabled: !settings.musicEnabled })} className="p-2 rounded-lg hover:bg-white/10 transition-colors">
+            {settings.musicEnabled ? <Music className="w-5 h-5 text-white/70" /> : <VolumeX className="w-5 h-5 text-white/40" />}
           </button>
-          <button
-            onClick={() => updateSettings({ sfxEnabled: !settings.sfxEnabled })}
-            className="p-2 rounded-lg hover:bg-white/10 transition-colors"
-          >
-            {settings.sfxEnabled
-              ? <Volume2 className="w-5 h-5 text-white/70" />
-              : <VolumeX className="w-5 h-5 text-white/40" />}
+          <button onClick={() => updateSettings({ sfxEnabled: !settings.sfxEnabled })} className="p-2 rounded-lg hover:bg-white/10 transition-colors">
+            {settings.sfxEnabled ? <Volume2 className="w-5 h-5 text-white/70" /> : <VolumeX className="w-5 h-5 text-white/40" />}
           </button>
         </div>
         <button onClick={() => setShowMenu(true)} className="p-2 rounded-lg hover:bg-white/10 transition-colors">
@@ -247,10 +236,8 @@ const GamePage = () => {
         </button>
       </div>
 
-      {/* ── Unified layout (mobile-style on all sizes) ── */}
       <div className="flex flex-col flex-1 w-full items-center min-h-0 px-1 max-w-md md:max-w-lg lg:max-w-2xl">
         <>
-          {/* Title + mode badge */}
           <div className="w-full flex flex-col items-center pt-1 pb-2">
             <h1 className="text-3xl tracking-wide" style={{ fontFamily: '"Fredoka One", cursive' }}>
               <span className="text-yellow-400">Word</span>
@@ -265,7 +252,6 @@ const GamePage = () => {
             )}
           </div>
 
-          {/* Game board */}
           <div ref={boardWrapperRef} className="relative flex items-start justify-center w-full">
             <GameBoard
               ref={boardRef}
@@ -276,11 +262,12 @@ const GamePage = () => {
               onSwipe={game.handleSwipe}
               bonusPopups={game.bonusPopups}
               onBonusPopupDone={game.removeBonusPopup}
+              blastOrigins={blastActive ? explodedBombCells : null}
+              blastActive={blastActive}
             />
             <LightningOverlay event={lightning} getCellRect={getCellRect} containerEl={boardWrapperRef.current} />
           </div>
 
-          {/* Info panel */}
           <div className="w-full pt-1.5 pb-4">
             <GameInfo
               movesLeft={game.movesLeft}
@@ -303,14 +290,8 @@ const GamePage = () => {
       <InGameMenu open={showMenu} onClose={() => setShowMenu(false)} />
       <TutorialModal
         open={showTutorial}
-        steps={getTutorialSteps(gameMode, settings.language, {
-          includeGenericSwipe: gameMode === 'classic' && !genericSwipeSeen,
-        })}
-        onClose={() => {
-          markTutorialSeen();
-          if (gameMode === 'classic') markGenericSwipeSeen();
-          setShowTutorial(false);
-        }}
+        steps={getTutorialSteps(gameMode, settings.language, { includeGenericSwipe: gameMode === 'classic' && !genericSwipeSeen })}
+        onClose={() => { markTutorialSeen(); if (gameMode === 'classic') markGenericSwipeSeen(); setShowTutorial(false); }}
       />
       {game.gameOver && (
         <GameOverOverlay score={finalScore} wordsFound={game.usedWords.length} mode={gameMode} onRestart={handleReset} bestWord={game.bestWord} bestWordScore={game.bestWordScore} coinReward={coinReward} explosionPx={explosionPx} explosionPxList={explosionPxList} />
