@@ -16,10 +16,12 @@ interface GameInfoProps {
   bestWord?: string | null;
   hideBadge?: boolean;
   freeMovesRemaining?: number;
+  // ── NY: bara för äventyrsnivån ──
+  // Sätt variant="parchment" på äventyrsnivån, lämna tom på alla andra.
+  variant?: 'glass' | 'parchment';
 }
 
-// ── TILLBAKA TILL DEN SNYGGA ──
-// Genomskinlig, lila kant. Ingen trä, inget pergament.
+// Lila genomskinlig — för alla vanliga nivåer
 const GLASS_BOX: React.CSSProperties = {
   background: 'rgba(255,255,255,0.08)',
   border: '2px solid rgba(168,85,247,0.6)',
@@ -27,14 +29,33 @@ const GLASS_BOX: React.CSSProperties = {
   boxShadow: '0 4px 16px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.15)',
 };
 
+// Pergament — BARA för äventyrsnivån
+const PARCHMENT_BOX: React.CSSProperties = {
+  backgroundImage: 'url(/texture_parchment.png)',
+  backgroundSize: 'cover',
+  backgroundPosition: 'center',
+  backgroundRepeat: 'no-repeat',
+  border: '2px solid rgba(120,85,35,0.7)',
+  boxShadow: '0 4px 16px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,248,220,0.6)',
+  color: '#3b2410',
+};
+
 export function GameInfo({
   movesLeft, score, lastFoundWord,
   onResetGame, onShowWords, usedWordsCount, blockedWordsCount = 0, mode,
   bestWordScore = 0, bestWord, hideBadge = false, freeMovesRemaining = 0,
+  variant = 'glass',
 }: GameInfoProps) {
   const { t } = useTranslation();
   const isBomb = mode === 'bomb';
   const isOneWord = mode === 'oneword';
+  const isParchment = variant === 'parchment';
+
+  // Välj stil efter variant
+  const BOX = isParchment ? PARCHMENT_BOX : GLASS_BOX;
+  const TITLE_COLOR = isParchment ? '#3b2410' : '#ffffff';
+  const TEXT_COLOR = isParchment ? '#3b2410' : '#ffffff';
+  const SUB_COLOR = isParchment ? 'rgba(59,36,16,0.7)' : 'rgba(255,255,255,0.7)';
 
   const MODE_BADGE: Record<GameMode, { icon: React.ReactNode; label: string; color: string; border: string } | null> = {
     classic: null,
@@ -59,26 +80,26 @@ export function GameInfo({
       <div className="flex gap-1.5 md:gap-3">
         {isOneWord ? (
           <>
-            <div className={statsBoxClass} style={GLASS_BOX}>
-              <div className="text- md:text-xs uppercase tracking-wider opacity-70 text-white">{t.bestWord}</div>
-              <div className="text-3xl md:text-3xl font-bold text-white">{bestWordScore}</div>
-              {bestWord && <div className="text-xs md:text-xs text-white/70">{bestWord}</div>}
+            <div className={statsBoxClass} style={BOX}>
+              <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: SUB_COLOR }}>{t.bestWord}</div>
+              <div className="text-3xl md:text-3xl font-bold" style={{ color: isParchment ? '#1a6b3a' : TEXT_COLOR }}>{bestWordScore}</div>
+              {bestWord && <div className="text-xs md:text-xs" style={{ color: SUB_COLOR }}>{bestWord}</div>}
             </div>
-            <div className={statsBoxClass} style={GLASS_BOX}>
-              <div className="text- md:text-xs uppercase tracking-wider opacity-70 text-white">{t.movesLeft}</div>
-              <div className="text-3xl md:text-3xl font-bold text-white">{movesLeft}</div>
+            <div className={statsBoxClass} style={BOX}>
+              <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: SUB_COLOR }}>{t.movesLeft}</div>
+              <div className="text-3xl md:text-3xl font-bold" style={{ color: TEXT_COLOR }}>{movesLeft}</div>
             </div>
           </>
         ) : (
           <>
-            <div className={statsBoxClass} style={GLASS_BOX}>
-              <div className="text- md:text-xs uppercase tracking-wider opacity-70 text-white">{t.score}</div>
-              <div className="text-3xl md:text-3xl font-bold text-white">{score}</div>
+            <div className={statsBoxClass} style={BOX}>
+              <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: SUB_COLOR }}>{t.score}</div>
+              <div className="text-3xl md:text-3xl font-bold" style={{ color: TEXT_COLOR }}>{score}</div>
             </div>
             {!isBomb && (
-              <div className={statsBoxClass} style={GLASS_BOX}>
-                <div className="text- md:text-xs uppercase tracking-wider opacity-70 text-white">{t.movesLeft}</div>
-                <div className="text-3xl md:text-3xl font-bold text-white">{movesLeft}</div>
+              <div className={statsBoxClass} style={BOX}>
+                <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: SUB_COLOR }}>{t.movesLeft}</div>
+                <div className="text-3xl md:text-3xl font-bold" style={{ color: TEXT_COLOR }}>{movesLeft}</div>
               </div>
             )}
           </>
@@ -107,8 +128,8 @@ export function GameInfo({
           onClick={onShowWords}
           variant="outline"
           size="sm"
-          className="flex-1 gap-1.5 h-12 md:h-10 text-sm text-white"
-          style={GLASS_BOX}
+          className="flex-1 gap-1.5 h-12 md:h-10 text-sm"
+          style={{ ...BOX, color: TEXT_COLOR }}
         >
           <List className="w-4 h-4" /> {t.words} ({usedWordsCount}{blockedWordsCount > 0 ? `+${blockedWordsCount}` : ''})
         </Button>
@@ -116,8 +137,8 @@ export function GameInfo({
           onClick={onResetGame}
           variant="outline"
           size="sm"
-          className="gap-1.5 h-12 w-12 md:h-10 p-0 text-white"
-          style={GLASS_BOX}
+          className="gap-1.5 h-12 w-12 md:h-10 p-0"
+          style={{ ...BOX, color: TEXT_COLOR }}
         >
           <RotateCcw className="w-4 h-4" />
         </Button>
