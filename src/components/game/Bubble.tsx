@@ -90,16 +90,30 @@ function BombBadge({ bomb, color }: { bomb: number; color: string }) {
           }}
         >
           <span
-            className="rounded-full flex items-center justify-center font-black leading-none"
+            className="rounded-full flex items-center justify-center font-black leading-none overflow-visible"
             style={{
               width: '78%',
               height: '78%',
               background: urgent ? '#ffd9d2' : '#ffffff',
-              color: urgent ? '#c81e00' : '#111',
-              fontSize: bomb >= 10 ? 7 : 9,
             }}
           >
-            {bomb}
+            {/* Oversized cartoony number: deliberately too big for the clock,
+               fills the white dial and is allowed to spill onto the gold bezel.
+               Outline in the bubble's colour so it stays readable on the gold. */}
+            <span
+              className="relative z-10"
+              style={{
+                color: urgent ? '#c81e00' : '#111',
+                fontSize: bomb >= 10 ? 13 : 16,
+                lineHeight: 1,
+                letterSpacing: '-0.5px',
+                WebkitTextStroke: `1.2px ${color}`,
+                paintOrder: 'stroke fill',
+                textShadow: `0 1px 0 ${color}, 0 -1px 0 ${color}, 1px 0 0 ${color}, -1px 0 0 ${color}`,
+              }}
+            >
+              {bomb}
+            </span>
           </span>
         </span>
       </span>
