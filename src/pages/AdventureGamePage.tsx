@@ -271,8 +271,8 @@ const AdventureGamePage = () => {
       const h2 = level.goal.hiddenWord2[settings.language];
       const thematic = level.goal.thematicWords[settings.language].filter(w => !used.has(w.toLowerCase()));
    remaining = [
-  ...(used.has(h1.toLowerCase()) ? [] : ),
-  ...(used.has(h2.toLowerCase()) ? [] : ),
+  ...(used.has(h1.toLowerCase()) ? [] : [h1]),
+  ...(used.has(h2.toLowerCase()) ? [] : [h2]),
   ...thematic,
 ];
     } else if (level.goal.type === 'single-word') {
