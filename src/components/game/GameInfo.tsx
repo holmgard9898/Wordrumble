@@ -18,13 +18,29 @@ interface GameInfoProps {
   freeMovesRemaining?: number;
 }
 
-// ── SAMMA SOM SPELBRÄDET ──
-// Genomskinlig, INGEN blur. Man ska se bakgrunden igenom, precis som på brädet.
-const BOARD_BOX: React.CSSProperties = {
-  background: 'transparent',
-  border: '2px solid rgba(168,85,247,0.6)',
-  boxShadow: 'none',
+// ── 9-SLICE TRÄRAM + PERGAMENT ──
+// EN png, webbläsaren klipper den i 9 bitar.
+// slice 240 = klipp precis innanför träet, så hörnen töjs aldrig.
+// fill = mitten i png:en är genomskinlig, så pergamentet syns igenom.
+// backgroundClip: 'padding-box' = pergamentet hamnar INNANFÖR ramen, inte under den.
+const WOOD_FRAME: React.CSSProperties = {
+  border: '18px solid transparent',
+  borderImageSource: 'url(/wood-frame-9slice.png)',
+  borderImageSlice: '240 fill',
+  borderImageWidth: '18px',
+  borderImageRepeat: 'stretch',
+  borderImageOutset: '0px',
+  backgroundImage: 'url(/texture_parchment.png)',
+  backgroundSize: 'cover',
+  backgroundPosition: 'center',
+  backgroundRepeat: 'no-repeat',
+  backgroundClip: 'padding-box',
+  backgroundOrigin: 'padding-box',
+  boxShadow: '0 6px 14px rgba(0,0,0,0.35)',
+  color: '#3b2410',
 };
+
+const PARCHMENT_TEXT = '#3b2410';
 
 export function GameInfo({
   movesLeft, score, lastFoundWord,
@@ -58,26 +74,26 @@ export function GameInfo({
       <div className="flex gap-1.5 md:gap-3">
         {isOneWord ? (
           <>
-            <div className={statsBoxClass} style={BOARD_BOX}>
-              <div className="text- md:text-xs uppercase tracking-wider opacity-70 text-white">{t.bestWord}</div>
-              <div className="text-3xl md:text-3xl font-bold text-white">{bestWordScore}</div>
-              {bestWord && <div className="text-xs md:text-xs text-white/70">{bestWord}</div>}
+            <div className={statsBoxClass} style={WOOD_FRAME}>
+              <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.bestWord}</div>
+              <div className="text-3xl md:text-3xl font-bold" style={{ color: '#1a6b3a' }}>{bestWordScore}</div>
+              {bestWord && <div className="text-xs md:text-xs" style={{ color: 'rgba(59,36,16,0.6)' }}>{bestWord}</div>}
             </div>
-            <div className={statsBoxClass} style={BOARD_BOX}>
-              <div className="text- md:text-xs uppercase tracking-wider opacity-70 text-white">{t.movesLeft}</div>
-              <div className="text-3xl md:text-3xl font-bold text-white">{movesLeft}</div>
+            <div className={statsBoxClass} style={WOOD_FRAME}>
+              <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.movesLeft}</div>
+              <div className="text-3xl md:text-3xl font-bold" style={{ color: movesLeft <= 10 ? '#8a1a1a' : PARCHMENT_TEXT }}>{movesLeft}</div>
             </div>
           </>
         ) : (
           <>
-            <div className={statsBoxClass} style={BOARD_BOX}>
-              <div className="text- md:text-xs uppercase tracking-wider opacity-70 text-white">{t.score}</div>
-              <div className="text-3xl md:text-3xl font-bold text-white">{score}</div>
+            <div className={statsBoxClass} style={WOOD_FRAME}>
+              <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.score}</div>
+              <div className="text-3xl md:text-3xl font-bold" style={{ color: PARCHMENT_TEXT }}>{score}</div>
             </div>
             {!isBomb && (
-              <div className={statsBoxClass} style={BOARD_BOX}>
-                <div className="text- md:text-xs uppercase tracking-wider opacity-70 text-white">{t.movesLeft}</div>
-                <div className="text-3xl md:text-3xl font-bold text-white">{movesLeft}</div>
+              <div className={statsBoxClass} style={WOOD_FRAME}>
+                <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.movesLeft}</div>
+                <div className="text-3xl md:text-3xl font-bold" style={{ color: movesLeft <= 10 ? '#8a1a1a' : PARCHMENT_TEXT }}>{movesLeft}</div>
               </div>
             )}
           </>
@@ -106,8 +122,8 @@ export function GameInfo({
           onClick={onShowWords}
           variant="outline"
           size="sm"
-          className="flex-1 gap-1.5 h-12 md:h-10 text-sm text-white bg-transparent hover:bg-white/10"
-          style={BOARD_BOX}
+          className="flex-1 gap-1.5 h-12 md:h-10 text-sm"
+          style={WOOD_FRAME}
         >
           <List className="w-4 h-4" /> {t.words} ({usedWordsCount}{blockedWordsCount > 0 ? `+${blockedWordsCount}` : ''})
         </Button>
@@ -115,8 +131,8 @@ export function GameInfo({
           onClick={onResetGame}
           variant="outline"
           size="sm"
-          className="gap-1.5 h-12 w-12 md:h-10 p-0 text-white bg-transparent hover:bg-white/10"
-          style={BOARD_BOX}
+          className="gap-1.5 h-12 w-12 md:h-10 p-0"
+          style={WOOD_FRAME}
         >
           <RotateCcw className="w-4 h-4" />
         </Button>
