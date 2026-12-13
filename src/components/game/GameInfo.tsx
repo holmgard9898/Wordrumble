@@ -1,158 +1,114 @@
-import { Button } from '@/components/ui/button';
-import { RotateCcw, List, Zap, Bomb, Hash, Target } from 'lucide-react';
-import type { GameMode } from '@/pages/GamePage';
-import { useTranslation } from '@/hooks/useTranslation';
+import React from "react";
+import panelImg from "./nine_slice_knot_square.png";
 
-interface GameInfoProps {
-  movesLeft: number;
-  score: number;
-  lastFoundWord: string | null;
-  onResetGame: () => void;
-  onShowWords: () => void;
-  usedWordsCount: number;
-  blockedWordsCount?: number;
-  mode: GameMode;
-  bestWordScore?: number;
-  bestWord?: string | null;
-  hideBadge?: boolean;
-  freeMovesRemaining?: number;
-}
+// === 9-SLICE PANEL ===
+// Bild: 600x600, snitt 24, ram 12px tunn, kvisthål + naturliga ådror, inga svarta streck
+// Används för ALLA paneler - kvadrat + lång bar. Hörnen sträcks aldrig ut.
 
-// ── FIX: BARA backgroundImage, INGEN border-image ──
-// border-image renderades aldrig i previewen, det var därför allt försvann.
-// backgroundImage visade ramen korrekt på förra skärmdumpen, så vi kör bara den.
-// backgroundSize: 100% 100% = bilden sträcks ut till hela rutans kanter.
-// padding: håller texten innanför träramen, ute på pergamentet.
-const PANEL_BG: React.CSSProperties = {
-  backgroundImage: 'url(/9-slice-wodenframe.jpg)',
-  backgroundSize: '100% 100%',
-  backgroundPosition: 'center',
-  backgroundRepeat: 'no-repeat',
-  backgroundColor: '#e8d5a8',
-  boxSizing: 'border-box',
-  padding: '0px',
-  margin: '0px',
-  border: 'none',
+type PanelProps = {
+  children: React.ReactNode;
+  className?: string;
+  style?: React.CSSProperties;
 };
 
-const PARCHMENT_TEXT = '#3b2410';
-
-function PanelBox({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+function Panel({ children, className = "", style }: PanelProps) {
   return (
-    <div className={className} style={PANEL_BG}>
+    <div
+      className={`game-panel ${className}`}
+      style={{
+        background: "transparent",
+        border: "24px solid transparent",
+        borderImageSource: `url(${panelImg})`,
+        borderImageSlice: "24 fill",
+        borderImageWidth: "24px",
+        borderImageRepeat: "stretch",
+        borderImageOutset: 0,
+        boxSizing: "border-box",
+        padding: "18px 22px",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        textAlign: "center",
+        color: "#3b2a16",
+        fontFamily: "Georgia, 'Times New Roman', serif",
+        ...style,
+      }}
+    >
       {children}
     </div>
   );
 }
 
-export function GameInfo({
-  movesLeft, score, lastFoundWord,
-  onResetGame, onShowWords, usedWordsCount, blockedWordsCount = 0, mode,
-  bestWordScore = 0, bestWord, hideBadge = false, freeMovesRemaining = 0,
+// === GAME INFO ===
+type GameInfoProps = {
+  score: number;
+  movesLeft: number;
+  word: string;
+  targetWord?: string;
+  onReset?: () => void;
+};
+
+export default function GameInfo({
+  score,
+  movesLeft,
+  word,
+  targetWord,
+  onReset,
 }: GameInfoProps) {
-  const { t } = useTranslation();
-  const isBomb = mode === 'bomb';
-  const isOneWord = mode === 'oneword';
-
-  const MODE_BADGE: Record<GameMode, { icon: React.ReactNode; label: string } | null> = {
-    classic: null,
-    surge: { icon: <Zap className="w-3.5 h-3.5 md:w-4 md:h-4 text-yellow-400" />, label: t.modeSurge },
-    fiveplus: { icon: <Hash className="w-3.5 h-3.5 md:w-4 md:h-4 text-cyan-400" />, label: t.modeFiveplus },
-    bomb: { icon: <Bomb className="w-3.5 h-3.5 md:w-4 md:h-4 text-red-400" />, label: t.modeBomb },
-    oneword: { icon: <Target className="w-3.5 h-3.5 md:w-4 md:h-4 text-emerald-400" />, label: t.modeOneword },
-  };
-
-  const badge = MODE_BADGE[mode];
-  const statsBoxClass = "flex-1 text-center";
-  const statsInnerClass = "py-4 px-2 md:p-4 text-center";
-
   return (
-    <div className="flex flex-col gap-1.5 md:gap-3 w-full px-0 md:px-0">
-      {!hideBadge && badge && (
-        <div className="flex items-center justify-center gap-1.5 rounded-lg py-0.5 px-2.5 self-center border-2" style={{ background: 'transparent', borderColor: 'rgba(168, 85, 247, 0.6)' }}>
-          {badge.icon}
-          <span className="text-xs font-semibold uppercase tracking-wider text-white">{badge.label}</span>
-        </div>
-      )}
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 24,
+        alignItems: "center",
+        width: "100%",
+      }}
+    >
+      {/* POÄNG - kvadrat */}
+      <Panel style={{ width: 420, height: 420 }}>
+        <div style={{ fontSize: 14, letterSpacing: 3, opacity: 0.75 }}>POÄNG</div>
+        <div style={{ fontSize: 48, lineHeight: 1.1 }}>{score}</div>
+      </Panel>
 
-      <div className="flex gap-1.5 md:gap-3">
-        {isOneWord ? (
-          <>
-            <PanelBox className={statsBoxClass}>
-              <div className={statsInnerClass}>
-                <div className="text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.bestWord}</div>
-                <div className="text-3xl md:text-3xl font-bold" style={{ color: '#1a6b3a' }}>{bestWordScore}</div>
-                {bestWord && <div className="text-xs" style={{ color: 'rgba(59,36,16,0.6)' }}>{bestWord}</div>}
-              </div>
-            </PanelBox>
-            <PanelBox className={statsBoxClass}>
-              <div className={statsInnerClass}>
-                <div className="text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.movesLeft}</div>
-                <div className="text-3xl md:text-3xl font-bold" style={{ color: movesLeft <= 10 ? '#8a1a1a' : PARCHMENT_TEXT }}>{movesLeft}</div>
-              </div>
-            </PanelBox>
-          </>
-        ) : (
-          <>
-            <PanelBox className={statsBoxClass}>
-              <div className={statsInnerClass}>
-                <div className="text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.score}</div>
-                <div className="text-3xl md:text-3xl font-bold" style={{ color: PARCHMENT_TEXT }}>{score}</div>
-              </div>
-            </PanelBox>
-            {!isBomb && (
-              <PanelBox className={statsBoxClass}>
-                <div className={statsInnerClass}>
-                  <div className="text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.movesLeft}</div>
-                  <div className="text-3xl md:text-3xl font-bold" style={{ color: movesLeft <= 10 ? '#8a1a1a' : PARCHMENT_TEXT }}>{movesLeft}</div>
-                </div>
-              </PanelBox>
-            )}
-          </>
-        )}
-      </div>
+      {/* ORD-BAREN - lång rektangel, samma 9-slice källa */}
+      <Panel style={{ width: "100%", maxWidth: 1100, height: 200 }}>
+        <div style={{ fontSize: 14, letterSpacing: 3, opacity: 0.75 }}>DITT ORD</div>
+        <div style={{ fontSize: 36, letterSpacing: 4 }}>{word || "_ _ _ _ _"}</div>
+        {targetWord ? (
+          <div style={{ fontSize: 13, opacity: 0.6, marginTop: 6 }}>
+            Mål: {targetWord}
+          </div>
+        ) : null}
+      </Panel>
 
-      {isBomb && freeMovesRemaining > 0 && (
-        <div className="rounded-lg md:rounded-xl py-1.5 px-3 text-center self-center flex items-center gap-2 border-2"
-          style={{ background: 'transparent', borderColor: 'rgba(34,197,94,0.45)' }}>
-          <span className="text-base">🛡</span>
-          <span className="text-sm md:text-base font-bold text-green-300">
-            {freeMovesRemaining} fri{freeMovesRemaining === 1 ? 'tt' : 'a'} drag
-          </span>
-        </div>
-      )}
+      {/* DRAG KVAR + RESET - rad */}
+      <div style={{ display: "flex", gap: 24, flexWrap: "wrap", justifyContent: "center" }}>
+        <Panel style={{ width: 220, height: 140 }}>
+          <div style={{ fontSize: 14, letterSpacing: 3, opacity: 0.75 }}>DRAG KVAR</div>
+          <div style={{ fontSize: 28 }}>{movesLeft}</div>
+        </Panel>
 
-      {lastFoundWord && (
-        <div className="rounded-lg md:rounded-xl p-2 md:p-3 text-center border-2" style={{ background: 'transparent', borderColor: 'rgba(168, 85, 247, 0.6)' }}>
-          <div className="text-xs uppercase tracking-wider opacity-70 text-green-300">{t.wordFound}</div>
-          <div className="text-lg md:text-2xl font-bold tracking-widest text-green-300">{lastFoundWord}</div>
-        </div>
-      )}
-
-      <div className="flex gap-1.5 md:gap-2">
-        <PanelBox className="flex-1">
-          <Button
-            onClick={onShowWords}
-            variant="ghost"
-            size="sm"
-            className="w-full gap-1.5 h-12 md:h-10 text-sm bg-transparent hover:bg-black/5"
-            style={{ color: PARCHMENT_TEXT, border: 'none', boxShadow: 'none' }}
+        <Panel style={{ width: 220, height: 140 }}>
+          <button
+            onClick={onReset}
+            style={{
+              background: "transparent",
+              border: "none",
+              cursor: "pointer",
+              fontFamily: "inherit",
+              fontSize: 20,
+              letterSpacing: 2,
+              color: "#3b2a16",
+            }}
           >
-            <List className="w-4 h-4" /> {t.words} ({usedWordsCount}{blockedWordsCount > 0 ? `+${blockedWordsCount}` : ''})
-          </Button>
-        </PanelBox>
-        <PanelBox className="shrink-0">
-          <Button
-            onClick={onResetGame}
-            variant="ghost"
-            size="sm"
-            className="gap-1.5 h-12 w-12 md:h-10 p-0 bg-transparent hover:bg-black/5"
-            style={{ color: PARCHMENT_TEXT, border: 'none', boxShadow: 'none' }}
-          >
-            <RotateCcw className="w-4 h-4" />
-          </Button>
-        </PanelBox>
+            ↺ BÖRJA OM
+          </button>
+        </Panel>
       </div>
     </div>
   );
 }
+
+export { Panel };
