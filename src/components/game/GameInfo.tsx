@@ -18,12 +18,6 @@ interface GameInfoProps {
   freeMovesRemaining?: number;
 }
 
-// ── 1 BILD, 1 RAM ──
-// Bilden heter 9-slice-wodenframe.jpg och ligger i public/
-// Den innehåller BÅDE träramen och pergamentet.
-// Därför använder vi bara EN div med border-image, inget inre pergament-div längre.
-// fill = pergamentet i mitten av bilden fyller hela rutan.
-// Om ramen blir för tjock / tunn: ändra bara borderWidth + borderImageSlice tillsammans.
 const PANEL_9SLICE: React.CSSProperties = {
   borderStyle: 'solid',
   borderWidth: '18px',
@@ -43,8 +37,9 @@ const PARCHMENT_TEXT = '#3b2410';
 
 function PanelBox({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    // Inga negativa marginaler längre — rutan är exakt som förut.
-    <div className={className} style={PANEL_9SLICE}>
+    // TILLBAKA: negativa marginalen som faktiskt funkade.
+    // Nu -8px istället för -10px, så det blir några pixlars luft kvar.
+    <div className={className} style={{ ...PANEL_9SLICE, margin: '-8px 0', position: 'relative', zIndex: 1 }}>
       {children}
     </div>
   );
@@ -72,9 +67,7 @@ export function GameInfo({
   const statsInnerClass = "py-4 px-2 md:p-4 text-center";
 
   return (
-    // ── VERTIKALA GAPET POÄNG → Ord: 6px ──
-    // Samma som bräde → POÄNG i GamePage.
-    <div className="flex flex-col w-full px-0 md:px-0" style={{ gap: '6px' }}>
+    <div className="flex flex-col w-full px-0 md:px-0" style={{ gap: '4px' }}>
       {!hideBadge && badge && (
         <div className="flex items-center justify-center gap-1.5 rounded-lg py-0.5 px-2.5 self-center border-2" style={{ background: 'transparent', borderColor: 'rgba(168, 85, 247, 0.6)' }}>
           {badge.icon}
