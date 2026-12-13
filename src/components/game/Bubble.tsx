@@ -431,18 +431,19 @@ function BubbleVisual(props: BubbleProps) {
     if (prevIdentity.current !== identity) {
       prevIdentity.current = identity;
       setJustLanded(true);
-      const t = setTimeout(() => setJustLanded(false), 140);
+      const t = setTimeout(() => setJustLanded(false), 180);
       return () => clearTimeout(t);
     }
   }, [identity]);
-  // Selected = being dragged: stretch a little. Landed = quick settle bounce.
-  // transition is 100ms for the drag feel, 140ms settle uses an overshoot curve.
+  // Selected = being dragged: stretch + lift a little. Landed = quick 2-step settle:
+  // overshoot out, squash in slightly, then rest. Still only 180ms so it never
+  // feels slow across several drags in a row.
   const moveTransform = isSelected
-    ? 'scale(1.12, 1.04)'
-    : justLanded
-      ? 'scale(1.12)'
-      : 'scale(1)';
+    ? 'scale(1.18, 1.05) translateY(-2px)'
+    : 'scale(1)';
   return (
+    <>
+      <style>{`@keyframes bubble-land { 0% { transform: scale(1.22, 1.10); } 45% { transform: scale(0.93, 1.03); } 100% { transform: scale(1, 1); } }`}</style>
     <button
       onClick={onClick}
       onTouchStart={onTouchStart}
@@ -457,6 +458,7 @@ function BubbleVisual(props: BubbleProps) {
         background: 'transparent',
         border: 'none',
         transform: moveTransform,
+        animation: justLanded ? 'bubble-land 180ms cubic-bezier(0.34, 1.56, 0.64, 1)' : undefined,
         transition: isSelected
           ? 'transform 100ms ease-out, box-shadow 100ms ease-out'
           : 'transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 140ms ease-out',
@@ -483,6 +485,7 @@ function BubbleVisual(props: BubbleProps) {
       </span>
       {hasBomb ? <BombBadge bomb={bubble.bomb!} /> : powerup ? <PowerupBadge type={powerup} /> : <ValueBadge value={bubble.value} color={colors.text} />}
     </button>
+    </>
   );
 }
 
