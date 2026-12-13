@@ -75,7 +75,7 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
       for (let i = 0; i < COUNT; i++) {
         const seedBase = bombIdx * 100 + i * 17 + 3;
         const angle = (i / COUNT) * Math.PI * 2 + seeded(seedBase) * 0.7;
-        const dist = 70 + seeded(seedBase + 1) * 130; // px out from center
+        const dist = 80 + seeded(seedBase + 1) * 170; // px out from center
         const colors = ['#ff5a00', '#ff8c00', '#ffb800', '#ff2d00', '#ffd23e'];
         out.push({
           id: `frag-${bombIdx}-${i}`,
@@ -83,8 +83,8 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
           dy: Math.sin(angle) * dist - 12,
           size: 8 + seeded(seedBase + 2) * 14,
           rot: (seeded(seedBase + 3) - 0.5) * 320,
-          delay: seeded(seedBase + 4) * 60,
-          duration: 320 + seeded(seedBase + 5) * 160,
+          delay: seeded(seedBase + 4) * 200,
+          duration: 1150 + seeded(seedBase + 5) * 350,
           shape: i % 3 === 0 ? 'polygon(50% 0%, 100% 100%, 0% 100%)' : i % 3 === 1 ? 'polygon(20% 0%, 100% 20%, 80% 100%, 0% 80%)' : 'polygon(50% 0%, 100% 60%, 60% 100%, 0% 70%)',
           color: colors[i % colors.length],
         });
@@ -105,8 +105,8 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
           dx: Math.cos(angle) * dist,
           dy: Math.sin(angle) * dist - 18,
           size: 34 + seeded(seedBase + 2) * 38,
-          delay: 140 + i * 45 + seeded(seedBase + 3) * 50,
-          duration: 500 + seeded(seedBase + 4) * 220,
+          delay: 300 + i * 90 + seeded(seedBase + 3) * 120,
+          duration: 1400 + seeded(seedBase + 4) * 500,
         });
       }
       return out;
@@ -125,10 +125,12 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
     if (isBomb) {
       if (!hasExplosionPos && !waitExpired) return;
       setExplosionPhase(1);
-      const t1 = setTimeout(() => setExplosionPhase(2), 400);
-      const t2 = setTimeout(() => setExplosionPhase(3), 800);
-      // Game Over only after the animation is done - board is empty first.
-      const t3 = setTimeout(() => setShowContent(true), 1300);
+      const t1 = setTimeout(() => setExplosionPhase(2), 950);
+      const t2 = setTimeout(() => setExplosionPhase(3), 1700);
+      // ONE clock for both animations: Game Over only after BOTH are done.
+      // Explosion core ends ~1700ms, farthest bubble lands ~1870ms (see GameBoard).
+      // 2600ms leaves a short beat of empty board before the panel.
+      const t3 = setTimeout(() => setShowContent(true), 2600);
       return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
     } else {
       const t0 = setTimeout(() => setShowContent(true), 300);
@@ -178,21 +180,42 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <style>{`
         @keyframes wr-frag-fly {
-          0% { transform: translate(-50%,-50%) scale(1) rotate(0deg); opacity: 1; filter: brightness(1.6); }
-          100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.25) rotate(var(--rot)); opacity: 0; filter: brightness(0.6); }
+          0% { transform: translate(-50%,-50%) scale(1) rotate(0deg); opacity: 1; filter: brightness(1.8); }
+          25% { transform: translate(calc(-50% + var(--dx) * 0.45), calc(-50% + var(--dy) * 0.45 - 28px)) scale(1.15) rotate(calc(var(--rot) * 0.4)); opacity: 1; filter: brightness(1.4); }
+          60% { transform: translate(calc(-50% + var(--dx) * 0.85), calc(-50% + var(--dy) * 0.85 + 10px)) scale(0.7) rotate(calc(var(--rot) * 0.8)); opacity: 0.9; }
+          100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 42px)) scale(0.2) rotate(var(--rot)); opacity: 0; filter: brightness(0.6); }
         }
         @keyframes wr-smoke {
-          0% { transform: translate(-50%,-50%) scale(0.4); opacity: 0; }
-          25% { opacity: 0.55; }
-          100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.35); opacity: 0; }
+          0% { transform: translate(-50%,-50%) scale(0.35); opacity: 0; }
+          20% { opacity: 0.55; }
+          100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) - 46px)) scale(1.6); opacity: 0; }
         }
+        /* Cartoon blast: squash in, OVERSHOOT, wobble, settle, then fade.
+           The overshoot (1.28x) + wobble is what makes it feel cartoony,
+           not the old straight 0.15 -> 1 fade. */
         @keyframes wr-blast {
-          0% { transform: translate(-50%,-50%) scale(0.15); opacity: 1; }
+          0% { transform: translate(-50%,-50%) scale(0.12); opacity: 1; }
+          18% { transform: translate(-50%,-50%) scale(1.28); opacity: 1; }
+          32% { transform: translate(-50%,-50%) scale(0.92); opacity: 1; }
+          48% { transform: translate(-50%,-50%) scale(1.12); opacity: 0.95; }
+          65% { transform: translate(-50%,-50%) scale(1.0); opacity: 0.85; }
+          100% { transform: translate(-50%,-50%) scale(1.12); opacity: 0; }
+        }
+        /* The shockwave front. 950ms out to full radius.
+           GameBoard uses the SAME speed: 110ms per ring, so a bubble
+           pops exactly when this ring passes it. */
+        @keyframes wr-ring {
+          0% { transform: translate(-50%,-50%) scale(0.05); opacity: 0.95; }
+          70% { opacity: 0.7; }
           100% { transform: translate(-50%,-50%) scale(1); opacity: 0; }
         }
-        @keyframes wr-ring {
-          0% { transform: translate(-50%,-50%) scale(0.1); opacity: 0.95; }
-          100% { transform: translate(-50%,-50%) scale(1); opacity: 0; }
+        /* Cartoon puff: soft cloud that squashes, stretches, wobbles out. */
+        @keyframes wr-puff {
+          0% { transform: translate(-50%,-50%) scale(0.2, 0.35) rotate(-8deg); opacity: 0; }
+          22% { transform: translate(-50%,-50%) scale(1.25, 0.9) rotate(4deg); opacity: 0.95; }
+          42% { transform: translate(-50%,-50%) scale(0.9, 1.15) rotate(-3deg); opacity: 0.85; }
+          65% { transform: translate(-50%,-50%) scale(1.08, 1.0) rotate(2deg); opacity: 0.6; }
+          100% { transform: translate(-50%,-50%) scale(1.25, 1.25) rotate(0deg); opacity: 0; }
         }
       `}</style>
 
@@ -206,16 +229,27 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
               <div className="absolute rounded-full" style={{
                 left: 0, top: 0, width: 340, height: 340, transform: 'translate(-50%,-50%)',
                 background: 'radial-gradient(circle, rgba(255,255,220,1) 0%, rgba(255,210,60,0.95) 18%, rgba(255,120,0,0.85) 42%, rgba(200,40,0,0.45) 68%, transparent 82%)',
-                animation: `wr-blast 520ms cubic-bezier(0.2,0.7,0.3,1) ${bombIdx * 60}ms both`,
+                animation: `wr-blast 1700ms cubic-bezier(0.34,1.56,0.64,1) ${bombIdx * 60}ms both`,
                 willChange: 'transform, opacity',
               }} />
+              {/* CARTOON PUFFS - 3 soft squash-and-stretch clouds, the
+                  cartoony part the old flat gradient was missing. */}
+              {[0, 1, 2].map((pi) => (
+                <div key={`puff-${pi}`} className="absolute rounded-full" style={{
+                  left: `${(pi - 1) * 52}px`, top: `${pi === 1 ? -42 : -8}px`,
+                  width: 110 - pi * 12, height: 90 - pi * 10, transform: 'translate(-50%,-50%)',
+                  background: 'radial-gradient(circle at 38% 32%, rgba(255,255,240,0.95), rgba(255,190,60,0.9) 55%, rgba(255,120,0,0.55) 85%, transparent 100%)',
+                  animation: `wr-puff 1500ms cubic-bezier(0.34,1.56,0.64,1) ${pi * 110 + bombIdx * 60}ms both`,
+                  willChange: 'transform, opacity',
+                }} />
+              ))}
               {/* RING - thin glowing ring growing from the blast point.
                   This is the visual that in Step 2 will push the bubbles. */}
               <div className="absolute rounded-full" style={{
                 left: 0, top: 0, width: 520, height: 520, transform: 'translate(-50%,-50%)',
                 border: '3px solid rgba(255,200,80,0.9)',
                 boxShadow: '0 0 22px rgba(255,160,0,0.8), inset 0 0 18px rgba(255,180,40,0.5)',
-                animation: `wr-ring 650ms ease-out ${bombIdx * 60}ms both`,
+                animation: `wr-ring 950ms cubic-bezier(0.25,0.6,0.35,1) ${bombIdx * 60}ms both`,
                 willChange: 'transform, opacity',
               }} />
               {/* SMOKE - small puffs at the edge, appear fast, disappear fast */}
@@ -243,7 +277,7 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
                   ['--dx' as any]: `${f.dx}px`,
                   ['--dy' as any]: `${f.dy}px`,
                   ['--rot' as any]: `${f.rot}deg`,
-                  animation: `wr-frag-fly ${f.duration}ms cubic-bezier(0.15,0.6,0.35,1) ${f.delay + bombIdx * 60}ms both`,
+                  animation: `wr-frag-fly ${f.duration}ms cubic-bezier(0.2,0.7,0.3,1) ${f.delay + bombIdx * 60}ms both`,
                   willChange: 'transform, opacity',
                 }} />
               ))}
