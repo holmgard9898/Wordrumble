@@ -18,12 +18,13 @@ interface GameInfoProps {
   freeMovesRemaining?: number;
 }
 
-// ── TEXTURER, INGA GRADIENTS, INGA MÅTT ÄNDRADE ──
-// Samma export, samma props, samma klasser som originalet.
-// Trä ytterst + pergament innerst i samma bakgrund = träram utan extra div / padding.
+// ── FIXEN: PERGAMENT ÖVERST, TRÄ UNDERST ──
+// I CSS är första bilden överst. Förut låg träet först och täckte allt.
+// Nu: pergament först (mindre, så träet syns runtom), trä sen (full storlek).
+// Inga gradients, inga mått ändrade.
 const TEXTURE_BOX: React.CSSProperties = {
-  backgroundImage: 'url(/texture_wood.png), url(/texture_parchment.png)',
-  backgroundSize: '100% 100%, calc(100% - 8px) calc(100% - 8px)',
+  backgroundImage: 'url(/texture_parchment.png), url(/texture_wood.png)',
+  backgroundSize: 'calc(100% - 10px) calc(100% - 10px), 100% 100%',
   backgroundPosition: 'center, center',
   backgroundRepeat: 'no-repeat, no-repeat',
   borderColor: '#6b4423',
