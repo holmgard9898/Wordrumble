@@ -18,26 +18,32 @@ interface GameInfoProps {
   freeMovesRemaining?: number;
 }
 
-// KORREKT: bilden som background, inte border-image.
-// Då är boxens kant = pergamentets kant, och gap blir exakt det vi sätter.
-// Ingen transparent padding som luras, inga negativa marginaler.
-const PANEL_BG: React.CSSProperties = {
-  backgroundImage: 'url(/nine_slice_knot_square.png)',
-  backgroundSize: '100% 100%',
-  backgroundRepeat: 'no-repeat',
-  backgroundPosition: 'center',
-  backgroundColor: 'transparent',
-  border: 'none',
+const PANEL_9SLICE: React.CSSProperties = {
+  borderStyle: 'solid',
+  borderWidth: '18px',
+  borderColor: 'transparent',
+  borderImageSource: 'url(/nine_slice_knot_square.png)',
+  borderImageSlice: '110 fill',
+  borderImageWidth: '18px',
+  borderImageRepeat: 'stretch',
+  borderImageOutset: '0px',
   boxSizing: 'border-box',
+  background: 'transparent',
   padding: '0px',
   margin: '0px',
 };
 
+const PANEL_9SLICE_THICK: React.CSSProperties = {
+  ...PANEL_9SLICE,
+  borderWidth: '28px',
+  borderImageWidth: '28px',
+};
+
 const PARCHMENT_TEXT = '#3b2410';
 
-function PanelBox({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+function PanelBox({ children, className = '', thick = false }: { children: React.ReactNode; className?: string; thick?: boolean }) {
   return (
-    <div className={className} style={{ ...PANEL_BG, position: 'relative', zIndex: 1 }}>
+    <div className={className} style={{ ...(thick ? PANEL_9SLICE_THICK : PANEL_9SLICE), position: 'relative', zIndex: 1 }}>
       {children}
     </div>
   );
@@ -65,10 +71,11 @@ export function GameInfo({
   const statsInnerClass = "py-4 px-2 md:p-4 text-center";
 
   return (
-    // Det här gapet är nu det RIKTIGA synliga gapet. 8px = 8px, på alla skärmar.
-    <div className="flex flex-col w-full px-0 md:px-0" style={{ gap: '8px' }}>
+    // NOLL GAP: POÄNG → Ord. Ramarna nuddar varandra.
+    // Inga negativa marginaler, inget kan överlappa.
+    <div className="flex flex-col w-full px-0 md:px-0" style={{ gap: '0px' }}>
       {!hideBadge && badge && (
-        <div className="flex items-center justify-center gap-1.5 rounded-lg py-0.5 px-2.5 self-center border-2" style={{ background: 'transparent', borderColor: 'rgba(168, 85, 247, 0.6)' }}>
+        <div className="flex items-center justify-center gap-1.5 rounded-lg py-0.5 px-2.5 self-center border-2" style={{ background: 'transparent', borderColor: 'rgba(168, 85, 247, 0.6)', margin: '0 0 8px 0' }}>
           {badge.icon}
           <span className="text-xs font-semibold uppercase tracking-wider text-white">{badge.label}</span>
         </div>
@@ -113,7 +120,7 @@ export function GameInfo({
 
       {isBomb && freeMovesRemaining > 0 && (
         <div className="rounded-lg md:rounded-xl py-1.5 px-3 text-center self-center flex items-center gap-2 border-2"
-          style={{ background: 'transparent', borderColor: 'rgba(34,197,94,0.45)' }}>
+          style={{ background: 'transparent', borderColor: 'rgba(34,197,94,0.45)', margin: '8px 0' }}>
           <span className="text-base">🛡</span>
           <span className="text-sm md:text-base font-bold text-green-300">
             {freeMovesRemaining} fri{freeMovesRemaining === 1 ? 'tt' : 'a'} drag
@@ -122,13 +129,12 @@ export function GameInfo({
       )}
 
       {lastFoundWord && (
-        <div className="rounded-lg md:rounded-xl p-2 md:p-3 text-center border-2" style={{ background: 'transparent', borderColor: 'rgba(168, 85, 247, 0.6)' }}>
+        <div className="rounded-lg md:rounded-xl p-2 md:p-3 text-center border-2" style={{ background: 'transparent', borderColor: 'rgba(168, 85, 247, 0.6)', margin: '8px 0' }}>
           <div className="text-xs uppercase tracking-wider opacity-70 text-green-300">{t.wordFound}</div>
           <div className="text-lg md:text-2xl font-bold tracking-widest text-green-300">{lastFoundWord}</div>
         </div>
       )}
 
-      {/* Ingen marginTop här längre. Gapet ovan styr. Kan inte överlappa. */}
       <div className="flex gap-1.5 md:gap-2">
         <PanelBox className="flex-1">
           <Button
@@ -141,7 +147,7 @@ export function GameInfo({
             <List className="w-4 h-4" /> {t.words} ({usedWordsCount}{blockedWordsCount > 0 ? `+${blockedWordsCount}` : ''})
           </Button>
         </PanelBox>
-        <PanelBox className="shrink-0">
+        <PanelBox className="shrink-0" thick>
           <Button
             onClick={onResetGame}
             variant="ghost"
