@@ -18,26 +18,14 @@ interface GameInfoProps {
   freeMovesRemaining?: number;
 }
 
-// ── HELA RAMEN ──
-// Det här är den färdiga ramen för alla rutorna.
-// Den använder texture_wood_light.png som du redan har.
-// border: 7px = hur tjock ramen är. Vill du ha den tunnare, ändra till 5px.
-const READY_FRAME: React.CSSProperties = {
-  backgroundImage: 'url(/texture_parchment.png)',
-  backgroundSize: 'cover',
-  backgroundPosition: 'center',
-  backgroundRepeat: 'no-repeat',
-  backgroundClip: 'padding-box',
-  color: '#3b2410',
-  border: '7px solid transparent',
-  borderImageSource: 'url(/texture_wood_light.png)',
-  borderImageSlice: 30,
-  borderImageWidth: 1,
-  borderImageRepeat: 'stretch',
-  boxShadow: '0 3px 0 rgba(60,35,10,0.4), 0 6px 14px rgba(0,0,0,0.3)',
+// ── TILLBAKA TILL DEN SNYGGA ──
+// Genomskinlig, lila kant. Ingen trä, inget pergament.
+const GLASS_BOX: React.CSSProperties = {
+  background: 'rgba(255,255,255,0.08)',
+  border: '2px solid rgba(168,85,247,0.6)',
+  backdropFilter: 'blur(8px)',
+  boxShadow: '0 4px 16px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.15)',
 };
-
-const TEXTURE_TEXT = '#3b2410';
 
 export function GameInfo({
   movesLeft, score, lastFoundWord,
@@ -71,26 +59,26 @@ export function GameInfo({
       <div className="flex gap-1.5 md:gap-3">
         {isOneWord ? (
           <>
-            <div className={statsBoxClass} style={READY_FRAME}>
-              <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: TEXTURE_TEXT }}>{t.bestWord}</div>
-              <div className="text-3xl md:text-3xl font-bold" style={{ color: '#1a6b3a' }}>{bestWordScore}</div>
-              {bestWord && <div className="text-xs md:text-xs" style={{ color: 'rgba(59,36,16,0.6)' }}>{bestWord}</div>}
+            <div className={statsBoxClass} style={GLASS_BOX}>
+              <div className="text- md:text-xs uppercase tracking-wider opacity-70 text-white">{t.bestWord}</div>
+              <div className="text-3xl md:text-3xl font-bold text-white">{bestWordScore}</div>
+              {bestWord && <div className="text-xs md:text-xs text-white/70">{bestWord}</div>}
             </div>
-            <div className={statsBoxClass} style={READY_FRAME}>
-              <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: TEXTURE_TEXT }}>{t.movesLeft}</div>
-              <div className="text-3xl md:text-3xl font-bold" style={{ color: movesLeft <= 10 ? '#8a1a1a' : TEXTURE_TEXT }}>{movesLeft}</div>
+            <div className={statsBoxClass} style={GLASS_BOX}>
+              <div className="text- md:text-xs uppercase tracking-wider opacity-70 text-white">{t.movesLeft}</div>
+              <div className="text-3xl md:text-3xl font-bold text-white">{movesLeft}</div>
             </div>
           </>
         ) : (
           <>
-            <div className={statsBoxClass} style={READY_FRAME}>
-              <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: TEXTURE_TEXT }}>{t.score}</div>
-              <div className="text-3xl md:text-3xl font-bold" style={{ color: TEXTURE_TEXT }}>{score}</div>
+            <div className={statsBoxClass} style={GLASS_BOX}>
+              <div className="text- md:text-xs uppercase tracking-wider opacity-70 text-white">{t.score}</div>
+              <div className="text-3xl md:text-3xl font-bold text-white">{score}</div>
             </div>
             {!isBomb && (
-              <div className={statsBoxClass} style={READY_FRAME}>
-                <div className="text- md:text-xs uppercase tracking-wider opacity-70" style={{ color: TEXTURE_TEXT }}>{t.movesLeft}</div>
-                <div className="text-3xl md:text-3xl font-bold" style={{ color: movesLeft <= 10 ? '#8a1a1a' : TEXTURE_TEXT }}>{movesLeft}</div>
+              <div className={statsBoxClass} style={GLASS_BOX}>
+                <div className="text- md:text-xs uppercase tracking-wider opacity-70 text-white">{t.movesLeft}</div>
+                <div className="text-3xl md:text-3xl font-bold text-white">{movesLeft}</div>
               </div>
             )}
           </>
@@ -119,8 +107,8 @@ export function GameInfo({
           onClick={onShowWords}
           variant="outline"
           size="sm"
-          className="flex-1 gap-1.5 h-12 md:h-10 text-sm"
-          style={READY_FRAME}
+          className="flex-1 gap-1.5 h-12 md:h-10 text-sm text-white"
+          style={GLASS_BOX}
         >
           <List className="w-4 h-4" /> {t.words} ({usedWordsCount}{blockedWordsCount > 0 ? `+${blockedWordsCount}` : ''})
         </Button>
@@ -128,8 +116,8 @@ export function GameInfo({
           onClick={onResetGame}
           variant="outline"
           size="sm"
-          className="gap-1.5 h-12 w-12 md:h-10 p-0"
-          style={READY_FRAME}
+          className="gap-1.5 h-12 w-12 md:h-10 p-0 text-white"
+          style={GLASS_BOX}
         >
           <RotateCcw className="w-4 h-4" />
         </Button>
