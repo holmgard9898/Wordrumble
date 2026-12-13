@@ -18,30 +18,28 @@ interface GameInfoProps {
   freeMovesRemaining?: number;
 }
 
-// ── FIX: INGEN DUBBELBILD LÄNGRE ──
-// Förut: border-image + backgroundImage med samma bild = bilden målas 2 gånger.
-// Den inre träramen du ser på skärmdumpen är backgroundImage, intryckt innanför ramen.
-// Nu: BARA border-image. backgroundColor är bara en platt färg om bilden skulle misslyckas, ingen bild.
-const PANEL_9SLICE: React.CSSProperties = {
-  borderStyle: 'solid',
-  borderWidth: '18px',
-  borderColor: 'transparent',
-  borderImageSource: 'url(/9-slice-wodenframe.jpg)',
-  borderImageSlice: '120 fill',
-  borderImageWidth: '18px',
-  borderImageRepeat: 'stretch',
-  borderImageOutset: '0px',
-  boxSizing: 'border-box',
+// ── FIX: BARA backgroundImage, INGEN border-image ──
+// border-image renderades aldrig i previewen, det var därför allt försvann.
+// backgroundImage visade ramen korrekt på förra skärmdumpen, så vi kör bara den.
+// backgroundSize: 100% 100% = bilden sträcks ut till hela rutans kanter.
+// padding: håller texten innanför träramen, ute på pergamentet.
+const PANEL_BG: React.CSSProperties = {
+  backgroundImage: 'url(/9-slice-wodenframe.jpg)',
+  backgroundSize: '100% 100%',
+  backgroundPosition: 'center',
+  backgroundRepeat: 'no-repeat',
   backgroundColor: '#e8d5a8',
+  boxSizing: 'border-box',
   padding: '0px',
   margin: '0px',
+  border: 'none',
 };
 
 const PARCHMENT_TEXT = '#3b2410';
 
 function PanelBox({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={className} style={PANEL_9SLICE}>
+    <div className={className} style={PANEL_BG}>
       {children}
     </div>
   );
