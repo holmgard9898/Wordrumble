@@ -209,19 +209,9 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
   return (
     <div
       ref={boardContainerRef}
-      className="relative w-full transition-all"
+      className="relative rounded-lg md:rounded-2xl w-full border-2 border-purple-500/60 shadow-[0_0_20px_rgba(168,85,247,0.2)] transition-all"
       style={{
-        borderStyle: 'solid',
-        borderWidth: '18px',
-        borderColor: 'transparent',
-        borderImageSource: 'url(/board_frame_wood_9slice.png)',
-        borderImageSlice: '93 fill',
-        borderImageWidth: '18px',
-        borderImageRepeat: 'stretch',
-        borderImageOutset: '0px',
-        boxSizing: 'border-box',
         background: 'rgba(0,0,0,0.25)',
-        backgroundClip: 'padding-box',
         padding: isRubik ? '2px' : 'clamp(2px, 0.5vw, 12px)',
         touchAction: 'none'
       }}
