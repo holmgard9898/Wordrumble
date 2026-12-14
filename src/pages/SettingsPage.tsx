@@ -37,7 +37,7 @@ const parchmentButton = {
   boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
 } as const;
 
-// BARA språk-listan: den fixade ramen
+// BARA språk-listan: samma fixade ram som i Statistik
 const parchmentDropdownList = {
   border: '18px solid transparent',
   borderImageSource: 'url(/nine_slice_knot_square.png)',
@@ -147,6 +147,7 @@ const SettingsPage = () => {
             <span className="font-semibold" style={{ color: '#4a2f1a' }}>{t.languageLabel}</span>
           </div>
 
+          {/* NY RULLGARDIN — ingen Select, ingen SelectContent, ingen vit ruta */}
           <div className="relative">
             <button
               type="button"
