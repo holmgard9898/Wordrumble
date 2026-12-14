@@ -20,6 +20,24 @@ interface OnlineStats {
   totalScore: number; bestScore: number; bestWord: string | null; bestWordScore: number;
 }
 
+const parchmentCard = {
+  backgroundImage: 'url(/nine_slice_knot_square.png)',
+  backgroundSize: '100% 100%',
+  backgroundRepeat: 'no-repeat',
+  border: 'none',
+  boxShadow: '0 4px 16px rgba(0,0,0,0.25)',
+} as const;
+
+const parchmentButton = {
+  backgroundImage: 'url(/nine_slice_knot_square.png)',
+  backgroundSize: '100% 100%',
+  backgroundRepeat: 'no-repeat',
+  backgroundColor: 'transparent',
+  color: '#4a2f1a',
+  border: 'none',
+  boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
+} as const;
+
 const Statistics = () => {
   useMenuMusic();
   const navigate = useNavigate();
@@ -120,11 +138,11 @@ const Statistics = () => {
 
       <div className="w-full max-w-sm">
         <Tabs defaultValue="highscore" className="w-full">
-          <TabsList className="w-full bg-slate-900/60 backdrop-blur-md border border-white/10">
-            <TabsTrigger value="highscore" className="flex-1 gap-2 data-[state=active]:bg-white/90 text-white">
+          <TabsList className="w-full p-1" style={parchmentCard}>
+            <TabsTrigger value="highscore" className="flex-1 gap-2" style={{ color: '#4a2f1a' }}>
               <Trophy className="w-4 h-4" /> {t.highscore}
             </TabsTrigger>
-            <TabsTrigger value="online" className="flex-1 gap-2 data-[state=active]:bg-white/90 text-white">
+            <TabsTrigger value="online" className="flex-1 gap-2" style={{ color: '#4a2f1a' }}>
               <Swords className="w-4 h-4" /> {t.online}
             </TabsTrigger>
           </TabsList>
@@ -132,26 +150,26 @@ const Statistics = () => {
           <TabsContent value="highscore" className="mt-4">
             <div className="mb-3">
               <Select value={selectedMode} onValueChange={setSelectedMode}>
-                <SelectTrigger className="w-full bg-slate-900/60 backdrop-blur-md border border-white/10 text-white"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full" style={parchmentButton}><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {MODE_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
-            <div className="rounded-2xl p-4 space-y-2 bg-slate-900/70 backdrop-blur-xl border border-white/10 shadow-2xl">
+            <div className="rounded-2xl p-4 space-y-2" style={parchmentCard}>
               {filtered.length === 0 ? (
-                <p className="text-white/50 text-center py-4">{t.noHighscores}{selectedMode !== 'all' ? ` (${selectedMode})` : ''}. {t.playARound}</p>
+                <p className="text-center py-4" style={{ color: '#6b4a2a' }}>{t.noHighscores}{selectedMode !== 'all' ? ` (${selectedMode})` : ''}. {t.playARound}</p>
               ) : (
                 filtered.slice(0, 10).map((s, i) => (
-                  <div key={i} className="flex items-center justify-between py-2 border-b border-white/10 last:border-0">
+                  <div key={i} className="flex items-center justify-between py-2 last:border-0" style={{ borderBottom: '1px solid rgba(74,47,26,0.2)' }}>
                     <div className="flex items-center gap-3">
-                      <span className={`font-bold text-lg w-8 ${i === 0 ? 'text-yellow-400' : i === 1 ? 'text-gray-300' : i === 2 ? 'text-amber-600' : 'text-white/40'}`}>#{i + 1}</span>
+                      <span className="font-bold text-lg w-8" style={{ color: i === 0 ? '#a16207' : i === 1 ? '#57534e' : i === 2 ? '#92400e' : '#6b4a2a' }}>#{i + 1}</span>
                       <div>
-                        <span className="text-white font-semibold">{s.score} {t.points}</span>
-                        <span className="text-white/40 text-xs ml-2">{s.wordsFound} {t.words.toLowerCase()} · {modeLabel(s.mode)}</span>
+                        <span className="font-semibold" style={{ color: '#4a2f1a' }}>{s.score} {t.points}</span>
+                        <span className="text-xs ml-2" style={{ color: '#6b4a2a' }}>{s.wordsFound} {t.words.toLowerCase()} · {modeLabel(s.mode)}</span>
                       </div>
                     </div>
-                    <span className="text-white/30 text-xs">{new Date(s.date).toLocaleDateString('sv')}</span>
+                    <span className="text-xs" style={{ color: '#8a6a4a' }}>{new Date(s.date).toLocaleDateString('sv')}</span>
                   </div>
                 ))
               )}
@@ -161,7 +179,7 @@ const Statistics = () => {
           <TabsContent value="online" className="mt-4">
             <div className="mb-3">
               <Select value={onlineMode} onValueChange={setOnlineMode}>
-                <SelectTrigger className="w-full bg-slate-900/60 backdrop-blur-md border border-white/10 text-white"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full" style={parchmentButton}><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {ONLINE_MODE_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
                 </SelectContent>
@@ -169,13 +187,13 @@ const Statistics = () => {
             </div>
 
             {!user ? (
-              <div className="rounded-2xl p-8 text-center bg-slate-900/70 backdrop-blur-xl border border-white/10 shadow-2xl"><p className="text-white/50">{t.loginForOnline}</p></div>
+              <div className="rounded-2xl p-8 text-center" style={parchmentCard}><p style={{ color: '#6b4a2a' }}>{t.loginForOnline}</p></div>
             ) : loadingOnline ? (
-              <div className="rounded-2xl p-8 text-center" style={{ background: 'rgba(0,0,0,0.3)' }}><p className="text-white/50">{t.loading}</p></div>
+              <div className="rounded-2xl p-8 text-center" style={parchmentCard}><p style={{ color: '#6b4a2a' }}>{t.loading}</p></div>
             ) : onlineStats.totalMatches === 0 ? (
-              <div className="rounded-2xl p-8 text-center" style={{ background: 'rgba(0,0,0,0.3)' }}>
-                <Swords className="w-12 h-12 text-purple-400/50 mx-auto mb-3" />
-                <p className="text-white/50">{t.noFinishedMatches}{onlineMode !== 'all' ? ` ${t.inThisMode}` : ''}!</p>
+              <div className="rounded-2xl p-8 text-center" style={parchmentCard}>
+                <Swords className="w-12 h-12 mx-auto mb-3" style={{ color: '#8b5a2b' }} />
+                <p style={{ color: '#6b4a2a' }}>{t.noFinishedMatches}{onlineMode !== 'all' ? ` ${t.inThisMode}` : ''}!</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -193,13 +211,13 @@ const Statistics = () => {
                     <p className="text-white text-2xl font-bold">{onlineStats.draws}</p>
                   </div>
                 </div>
-                <div className="rounded-2xl p-4 space-y-3 backdrop-blur-2xl shadow-lg" style={{ background: 'rgba(15,18,35,0.85)', border: '1px solid rgba(255,255,255,0.12)' }}>
-                  <div className="flex justify-between items-center"><span className="text-white/50 text-sm">{t.matchesPlayed}</span><span className="text-white font-semibold">{onlineStats.totalMatches}</span></div>
-                  <div className="flex justify-between items-center"><span className="text-white/50 text-sm">{t.winRate}</span><span className="text-white font-semibold">{winRate}%</span></div>
-                  <div className="flex justify-between items-center"><span className="text-white/50 text-sm">{t.totalPoints}</span><span className="text-white font-semibold">{onlineStats.totalScore}</span></div>
-                  <div className="flex justify-between items-center"><span className="text-white/50 text-sm">{t.bestMatchScore}</span><span className="text-yellow-400 font-semibold">{onlineStats.bestScore}</span></div>
+                <div className="rounded-2xl p-4 space-y-3" style={parchmentCard}>
+                  <div className="flex justify-between items-center"><span className="text-sm" style={{ color: '#6b4a2a' }}>{t.matchesPlayed}</span><span className="font-semibold" style={{ color: '#4a2f1a' }}>{onlineStats.totalMatches}</span></div>
+                  <div className="flex justify-between items-center"><span className="text-sm" style={{ color: '#6b4a2a' }}>{t.winRate}</span><span className="font-semibold" style={{ color: '#4a2f1a' }}>{winRate}%</span></div>
+                  <div className="flex justify-between items-center"><span className="text-sm" style={{ color: '#6b4a2a' }}>{t.totalPoints}</span><span className="font-semibold" style={{ color: '#4a2f1a' }}>{onlineStats.totalScore}</span></div>
+                  <div className="flex justify-between items-center"><span className="text-sm" style={{ color: '#6b4a2a' }}>{t.bestMatchScore}</span><span className="font-semibold" style={{ color: '#a16207' }}>{onlineStats.bestScore}</span></div>
                   {onlineStats.bestWord && (
-                    <div className="flex justify-between items-center"><span className="text-white/50 text-sm">{t.bestWord}</span><span className="text-emerald-400 font-semibold">{onlineStats.bestWord} (+{onlineStats.bestWordScore})</span></div>
+                    <div className="flex justify-between items-center"><span className="text-sm" style={{ color: '#6b4a2a' }}>{t.bestWord}</span><span className="font-semibold" style={{ color: '#15803d' }}>{onlineStats.bestWord} (+{onlineStats.bestWordScore})</span></div>
                   )}
                 </div>
               </div>
