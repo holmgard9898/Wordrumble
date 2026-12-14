@@ -63,8 +63,16 @@ const AdventureMap = ({ mapNumber = 1 }: Props) => {
     return `M ${a.x} ${a.y} Q ${cx} ${cy} ${b.x} ${b.y}`;
   };
 
-  const titlePrefix = mapNumber === 3 ? '🏰' : mapNumber === 2 ? '🚀' : '🗺️';
+  const titlePrefix = mapNumber === 3 ? '🏰' : mapNumber === 2 ? '🚀' : '🗺';
   const titleSuffix = mapNumber === 3 ? ' III' : mapNumber === 2 ? ' II' : '';
+
+  // NYA NIVÅKNAPPAR
+  // completed -> blå, unlocked ej klarad -> grön, locked -> grön som placeholder för röd
+  const getLevelImage = (unlocked: boolean, completed: boolean) => {
+    if (completed) return '/completedlevel.png';
+    if (unlocked) return '/currentlevel.png';
+    return '/currentlevel.png'; // PLACEHOLDER för låst, byt till '/lockedlevel.png' när röda finns
+  };
 
   return (
     <div className="min-h-screen flex flex-col items-center treasure-map-bg p-4">
@@ -78,10 +86,7 @@ const AdventureMap = ({ mapNumber = 1 }: Props) => {
         backgroundSize: 'cover',
         backgroundPosition: 'center',
         boxShadow: 'inset 0 0 60px rgba(60,30,10,0.5), 0 8px 30px rgba(0,0,0,0.4)',
-        border: '4px solid rgba(120,70,30,0.6)',
-      }}>
-
-        <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+        border: '4px solid rgba(120,70,30,0.6)'[STRIPPED 36 bytes]"absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
           <defs>
             <filter id="inkBleed" x="-20%" y="-20%" width="140%" height="140%">
               <feGaussianBlur stdDeviation="0.15" />
@@ -116,34 +121,28 @@ const AdventureMap = ({ mapNumber = 1 }: Props) => {
               key={lvl.id}
               onClick={() => { playClick(); if (unlocked) navigate(`/adventure/${lvl.id}`); }}
               disabled={!unlocked}
-              className="absolute -translate-x-1/2 -translate-y-1/2 transition-transform hover:scale-110 active:scale-95"
+              className="absolute -translate-x-1/2 -translate-y-1/2 transition-transform hover:scale-110 active:scale-95 bg-transparent border-none p-0 cursor-pointer"
               style={{ left: `${lvl.mapPosition.x}%`, top: `${lvl.mapPosition.y}%` }}
             >
-              {unlocked ? (
-                <div className="w-14 h-14 rounded-full flex items-center justify-center text-2xl shadow-lg relative" style={{
-                  background: completed ? 'linear-gradient(135deg, #4ade80, #16a34a)' : 'linear-gradient(135deg, #fbbf24, #d97706)',
-                  border: '3px solid rgba(255,255,255,0.9)',
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.4)',
-                }}>
-                  <span>{lvl.icon}</span>
-                  {completed && (
-                    <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-white flex items-center justify-center">
-                      <Check className="w-3 h-3 text-green-600" />
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <svg width="56" height="56" viewBox="0 0 56 56" style={{ filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.5))' }}>
-                  <g stroke="#3a1a06" strokeOpacity="0.4" strokeWidth="6" strokeLinecap="round" fill="none" transform="translate(1.5,1.5)">
-                    <path d="M 12 11 Q 28 28 44 45" />
-                    <path d="M 44 12 Q 28 28 12 44" />
-                  </g>
-                  <g stroke="#8a1a0a" strokeWidth="5.5" strokeLinecap="round" fill="none">
-                    <path d="M 11 12 Q 20 22 28 28 T 44 44" />
-                    <path d="M 44 11 Q 35 21 28 28 T 12 44" />
-                  </g>
-                </svg>
-              )}
+              <div className="relative w-14 h-14">
+                <img
+                  src={getLevelImage(unlocked, completed)}
+                  alt={`Nivå ${lvl.number}`}
+                  className="w-14 h-14 object-contain"
+                  style={{ filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.4))' }}
+                  draggable={false}
+                />
+                {unlocked && (
+                  <span className="absolute inset-0 flex items-center justify-center text-2xl" style={{ textShadow: '0 1px 3px rgba(0,0,0,0.6)' }}>
+                    {lvl.icon}
+                  </span>
+                )}
+                {completed && (
+                  <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-white flex items-center justify-center">
+                    <Check className="w-3 h-3 text-green-600" />
+                  </div>
+                )}
+              </div>
               <div className="text-center mt-1 text-xs font-bold" style={{ color: labelColor, textShadow: labelShadow }}>
                 {lvl.number}. {lvl.name[lang]}
               </div>
@@ -166,8 +165,8 @@ const AdventureMap = ({ mapNumber = 1 }: Props) => {
             }}>
               <ArrowUp className="w-6 h-6" style={{ color: '#3a1a06' }} strokeWidth={3} />
             </div>
-            <div className="text-center mt-1 text-[10px] font-bold" style={{ color: isDarkMap ? '#fef3c7' : '#3a2510', textShadow: isDarkMap ? '1px 1px 2px rgba(0,0,0,0.8)' : '1px 1px 0 rgba(255,255,255,0.5)' }}>
-              {portalUpUnlocked ? (mapNumber === 1 ? '🚀' : mapNumber === 2 ? '🏰' : '➡️') : '???'}
+            <div className="text-center mt-1 text- font-bold" style={{ color: isDarkMap ? '#fef3c7' : '#3a2510', textShadow: isDarkMap ? '1px 1px 2px rgba(0,0,0,0.8)' : '1px 1px 0 rgba(255,255,255,0.5)' }}>
+              {portalUpUnlocked ? (mapNumber === 1 ? '🚀' : mapNumber === 2 ? '🏰' : '➡') : '???'}
             </div>
           </button>
         )}
@@ -186,8 +185,8 @@ const AdventureMap = ({ mapNumber = 1 }: Props) => {
             }}>
               <ArrowDown className="w-6 h-6" style={{ color: '#fef3c7' }} strokeWidth={3} />
             </div>
-            <div className="text-center mt-1 text-[10px] font-bold" style={{ color: '#fef3c7', textShadow: '1px 1px 2px rgba(0,0,0,0.8)' }}>
-              🗺️ {mapNumber === 2 ? 'I' : 'II'}
+            <div className="text-center mt-1 text- font-bold" style={{ color: '#fef3c7', textShadow: '1px 1px 2px rgba(0,0,0,0.8)' }}>
+              🗺 {mapNumber === 2 ? 'I' : 'II'}
             </div>
           </button>
         )}
