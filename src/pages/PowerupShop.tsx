@@ -19,13 +19,12 @@ interface PowerupDef {
   nameEn: string;
   descSv: string;
   descEn: string;
-  color: string;
 }
 
 const POWERUPS: PowerupDef[] = [
-  { id: 'swapletter', emoji: '🔤', nameSv: 'Byt bokstav', nameEn: 'Swap letter', descSv: 'Byt bokstav på en bricka under spelet.', descEn: 'Swap a tile’s letter during play.', color: 'rgba(59,130,246,0.85)' },
-  { id: 'swapcolor', emoji: '🎨', nameSv: 'Byt färg', nameEn: 'Swap color', descSv: 'Byt färg på en bricka under spelet.', descEn: 'Swap a tile’s color during play.', color: 'rgba(168,85,247,0.85)' },
-  { id: 'rocket', emoji: '🚀', nameSv: 'Raket', nameEn: 'Rocket', descSv: 'Skjut upp en raket och spräck en hel kolumn.', descEn: 'Fire a rocket and pop an entire column.', color: 'rgba(99,102,241,0.85)' },
+  { id: 'swapletter', emoji: '🔤', nameSv: 'Byt bokstav', nameEn: 'Swap letter', descSv: 'Byt bokstav på en bricka under spelet.', descEn: 'Swap a tile’s letter during play.' },
+  { id: 'swapcolor', emoji: '🎨', nameSv: 'Byt färg', nameEn: 'Swap color', descSv: 'Byt färg på en bricka under spelet.', descEn: 'Swap a tile’s color during play.' },
+  { id: 'rocket', emoji: '🚀', nameSv: 'Raket', nameEn: 'Rocket', descSv: 'Skjut upp en raket och spräck en hel kolumn.', descEn: 'Fire a rocket and pop an entire column.' },
 ];
 
 const PowerupShop = () => {
@@ -69,7 +68,7 @@ const PowerupShop = () => {
           const canAfford = coins >= POWERUP_COST;
           return (
             <div key={p.id} className="rounded-2xl p-4 flex items-center gap-4" style={{ backgroundImage: 'url(/nine_slice_knot_square.png)', backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat', border: 'none', boxShadow: '0 4px 16px rgba(0,0,0,0.25)' }}>
-              <div className="w-14 h-14 rounded-xl flex items-center justify-center text-3xl shrink-0" style={{ background: p.color }}>
+              <div className="w-14 h-14 flex items-center justify-center text-4xl shrink-0" style={{ background: 'transparent' }}>
                 {p.emoji}
               </div>
               <div className="flex-1 min-w-0">
