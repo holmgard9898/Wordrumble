@@ -18,15 +18,6 @@ interface GameInfoProps {
   freeMovesRemaining?: number;
 }
 
-// ── JUSTERING MOT SPELPLANEN ──
-// Spelplanens behållare rörs INTE.
-// GameInfo blöder utåt med lika mycket på båda sidor, så att
-// POÄNG / Ord hamnar på spelplanens vänsterkant och
-// DRAG KVAR / återställ hamnar på spelplanens högerkant.
-// Stämmer det inte exakt på din skärm: ändra bara detta tal.
-// Större tal = GameInfo blir bredare. Mindre tal = smalare.
-const ALIGN_BLEED = 20;
-
 // Samma bild, men tunnare ram så att ytterstorleken blir som innan.
 // Ramen i sig lägger till höjd — därför måste padding/knapphöjd krympa lika mycket.
 const PANEL_STATS: React.CSSProperties = {
@@ -92,18 +83,7 @@ export function GameInfo({
   const statsInnerClass = "py-1 px-2 md:py-1 md:px-4 text-center";
 
   return (
-    <div
-      className="flex flex-col px-0 md:px-0"
-      style={{
-        gap: '0px',
-        // BARA DETTA är nytt: GameInfo sträcks ut till spelplanens bredd.
-        // Spelplanens behållare är orörd.
-        width: `calc(100% + ${ALIGN_BLEED * 2}px)`,
-        marginLeft: -ALIGN_BLEED,
-        marginRight: -ALIGN_BLEED,
-        boxSizing: 'border-box',
-      }}
-    >
+    <div className="flex flex-col w-full px-0 md:px-0" style={{ gap: '0px' }}>
       {!hideBadge && badge && (
         <div className="flex items-center justify-center gap-1.5 rounded-lg py-0.5 px-2.5 self-center border-2" style={{ background: 'transparent', borderColor: 'rgba(168, 85, 247, 0.6)', margin: '0 0 8px 0' }}>
           {badge.icon}
