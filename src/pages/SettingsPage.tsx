@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Volume2, Music, Globe, Shield, LogIn, LogOut, User, Camera, HelpCircle } from 'lucide-react';
+import { ArrowLeft, Volume2, Music, Globe, Shield, LogIn, LogOut, User, Camera, HelpCircle, ChevronDown, Check } from 'lucide-react';
 import { useSettings } from '@/contexts/SettingsContext';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
@@ -14,15 +14,13 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from '@/components/ui/select';
 import { BubbleTitle } from '@/components/BubbleTitle';
 import { BackButton } from '@/components/MenuButton';
 
 const parchmentCard = {
   backgroundImage: 'url(/nine_slice_knot_square.png)',
-  backgroundSize: '100% 100%',
+  backgroundSize: '112% 112%',
+  backgroundPosition: 'center',
   backgroundRepeat: 'no-repeat',
   border: 'none',
   boxShadow: '0 4px 16px rgba(0,0,0,0.25)',
@@ -30,12 +28,26 @@ const parchmentCard = {
 
 const parchmentButton = {
   backgroundImage: 'url(/nine_slice_knot_square.png)',
-  backgroundSize: '100% 100%',
+  backgroundSize: '112% 112%',
+  backgroundPosition: 'center',
   backgroundRepeat: 'no-repeat',
   backgroundColor: 'transparent',
   color: '#4a2f1a',
   border: 'none',
   boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
+} as const;
+
+// BARA språk-listan: den fixade ramen
+const parchmentDropdownList = {
+  border: '18px solid transparent',
+  borderImageSource: 'url(/nine_slice_knot_square.png)',
+  borderImageSlice: '30 fill',
+  borderImageWidth: '18px',
+  borderImageOutset: '0px',
+  borderImageRepeat: 'round',
+  backgroundColor: 'transparent',
+  boxShadow: '0 8px 24px rgba(0,0,0,0.35)',
+  boxSizing: 'border-box',
 } as const;
 
 const SettingsPage = () => {
@@ -50,6 +62,7 @@ const SettingsPage = () => {
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState<string>('');
   const [uploading, setUploading] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
 
   useEffect(() => {
     if (!user) { setAvatarUrl(null); setDisplayName(''); return; }
@@ -82,12 +95,13 @@ const SettingsPage = () => {
     }
   };
 
+  const currentLang = getLanguageConfig(settings.language);
+
   return (
     <div className={`min-h-screen flex flex-col items-center justify-center p-4 ${bg.className}`} style={bg.style}>
       <div className="mb-8"><BubbleTitle text={t.settingsTitle} size="md" /></div>
 
       <div className="w-full max-w-sm space-y-6">
-        {/* Account */}
         <div className="rounded-2xl p-5 space-y-4" style={parchmentCard}>
           <div className="flex items-center gap-3 mb-1">
             <User className="w-5 h-5" style={{ color: '#8b5a2b' }} />
@@ -110,69 +124,65 @@ const SettingsPage = () => {
                 </div>
               </div>
               <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarPick} />
-              <Button
-                onClick={() => { playClick(); fileInputRef.current?.click(); }}
-                disabled={uploading}
-                className="w-full gap-2"
-                style={parchmentButton}
-              >
+              <Button onClick={() => { playClick(); fileInputRef.current?.click(); }} disabled={uploading} className="w-full gap-2" style={parchmentButton}>
                 <Camera className="w-4 h-4" /> {uploading ? t.uploading : t.changeAvatar}
               </Button>
-              <Button
-                onClick={async () => { playClick(); await signOut(); toast.success(t.loggedOut); }}
-                className="w-full gap-2"
-                style={parchmentButton}
-              >
+              <Button onClick={async () => { playClick(); await signOut(); toast.success(t.loggedOut); }} className="w-full gap-2" style={parchmentButton}>
                 <LogOut className="w-4 h-4" /> {t.logOut}
               </Button>
             </>
           ) : (
             <>
               <p className="text-sm" style={{ color: '#6b4a2a' }}>{t.notLoggedIn}</p>
-              <Button
-                onClick={() => { playClick(); navigate('/auth'); }}
-                className="w-full gap-2"
-                style={parchmentButton}
-              >
+              <Button onClick={() => { playClick(); navigate('/auth'); }} className="w-full gap-2" style={parchmentButton}>
                 <LogIn className="w-4 h-4" /> {t.logIn}
               </Button>
             </>
           )}
         </div>
 
-        {/* Language */}
         <div className="rounded-2xl p-5 space-y-4" style={parchmentCard}>
           <div className="flex items-center gap-3 mb-3">
             <Globe className="w-5 h-5" style={{ color: '#8b5a2b' }} />
             <span className="font-semibold" style={{ color: '#4a2f1a' }}>{t.languageLabel}</span>
           </div>
-          <Select
-            value={settings.language}
-            onValueChange={(val) => { playClick(); updateSettings({ language: val as GameLanguage }); }}
-          >
-            <SelectTrigger className="w-full" style={{ ...parchmentButton, boxShadow: '0 1px 4px rgba(0,0,0,0.2)' }}>
-              <SelectValue>
-                {(() => {
-                  const config = getLanguageConfig(settings.language);
-                  return <span className="flex items-center gap-2"><span>{config.flag}</span><span>{config.name}</span></span>;
-                })()}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {AVAILABLE_LANGUAGES.map((lang) => {
-                const config = getLanguageConfig(lang);
-                return (
-                  <SelectItem key={lang} value={lang}>
-                    <span className="flex items-center gap-2"><span>{config.flag}</span><span>{config.name}</span></span>
-                  </SelectItem>
-                );
-              })}
-            </SelectContent>
-          </Select>
+
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => { playClick(); setLangOpen(!langOpen); }}
+              className="w-full h-10 px-3 flex items-center justify-between text-left"
+              style={{ ...parchmentButton, boxShadow: '0 1px 4px rgba(0,0,0,0.2)' }}
+            >
+              <span className="flex items-center gap-2"><span>{currentLang.flag}</span><span>{currentLang.name}</span></span>
+              <ChevronDown className="w-4 h-4 shrink-0" style={{ color: '#6b4a2a' }} />
+            </button>
+            {langOpen && (
+              <>
+                <button type="button" aria-label="Stäng" onClick={() => setLangOpen(false)} className="fixed inset-0 z-40 cursor-default" style={{ background: 'transparent', border: 'none' }} />
+                <div className="absolute left-0 right-0 top-full mt-1 z-50" style={{ ...parchmentDropdownList, padding: '4px' }}>
+                  {AVAILABLE_LANGUAGES.map((lang) => {
+                    const config = getLanguageConfig(lang);
+                    return (
+                      <button
+                        key={lang}
+                        type="button"
+                        onClick={() => { playClick(); updateSettings({ language: lang as GameLanguage }); setLangOpen(false); }}
+                        className="w-full flex items-center gap-2 px-2 py-2 rounded-lg text-left"
+                        style={{ background: lang === settings.language ? 'rgba(74,47,26,0.12)' : 'transparent', color: '#4a2f1a', border: 'none', cursor: 'pointer' }}
+                      >
+                        <span className="w-5 flex justify-center">{lang === settings.language ? <Check className="w-4 h-4" /> : null}</span>
+                        <span className="flex items-center gap-2"><span>{config.flag}</span><span>{config.name}</span></span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </div>
           <p className="text-xs text-center" style={{ color: '#6b4a2a' }}>{t.langChangeNote}</p>
         </div>
 
-        {/* Music */}
         <div className="rounded-2xl p-5 space-y-4" style={parchmentCard}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -186,7 +196,6 @@ const SettingsPage = () => {
           )}
         </div>
 
-        {/* SFX */}
         <div className="rounded-2xl p-5 space-y-4" style={parchmentCard}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -202,16 +211,10 @@ const SettingsPage = () => {
       </div>
 
       <div className="mt-6 flex flex-col items-center gap-3">
-        <button
-          onClick={() => { playClick(); navigate('/info'); }}
-          className="flex items-center gap-2 text-white/80 hover:text-white text-sm transition-colors px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15"
-        >
+        <button onClick={() => { playClick(); navigate('/info'); }} className="flex items-center gap-2 text-white/80 hover:text-white text-sm transition-colors px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15">
           <HelpCircle className="w-4 h-4" /> {settings.language === 'sv' ? 'Hur man spelar' : 'How to play'}
         </button>
-        <button
-          onClick={() => { playClick(); navigate('/privacy'); }}
-          className="flex items-center gap-2 text-white/50 hover:text-white/90 text-sm transition-colors"
-        >
+        <button onClick={() => { playClick(); navigate('/privacy'); }} className="flex items-center gap-2 text-white/50 hover:text-white/90 text-sm transition-colors">
           <Shield className="w-4 h-4" /> Privacy Policy
         </button>
       </div>
