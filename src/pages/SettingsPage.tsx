@@ -17,17 +17,15 @@ import { toast } from 'sonner';
 import { BubbleTitle } from '@/components/BubbleTitle';
 import { BackButton } from '@/components/MenuButton';
 
-// ALLA pergament-rutor: border-image, INTE backgroundImage
-// Då blir ramen jämntjock oavsett om rutan är hög, låg, bred eller smal
+// INGEN SKUGGA — ramen ger djupet själv
 const parchmentCard = {
   border: '18px solid transparent',
   borderImageSource: 'url(/nine_slice_knot_square.png)',
   borderImageSlice: '30 fill',
   borderImageWidth: '18px',
-  borderImageOutset: '0px',
+  borderImageOutset: '-1px',
   borderImageRepeat: 'round',
   backgroundColor: 'transparent',
-  boxShadow: '0 4px 16px rgba(0,0,0,0.25)',
   boxSizing: 'border-box',
 } as const;
 
@@ -36,24 +34,21 @@ const parchmentButton = {
   borderImageSource: 'url(/nine_slice_knot_square.png)',
   borderImageSlice: '30 fill',
   borderImageWidth: '12px',
-  borderImageOutset: '0px',
+  borderImageOutset: '-1px',
   borderImageRepeat: 'round',
   backgroundColor: 'transparent',
   color: '#4a2f1a',
-  boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
   boxSizing: 'border-box',
 } as const;
 
-// Rullgardins-listan: samma ram, lite tjockare
 const parchmentDropdownList = {
   border: '18px solid transparent',
   borderImageSource: 'url(/nine_slice_knot_square.png)',
   borderImageSlice: '30 fill',
   borderImageWidth: '18px',
-  borderImageOutset: '0px',
+  borderImageOutset: '-1px',
   borderImageRepeat: 'round',
   backgroundColor: 'transparent',
-  boxShadow: '0 8px 24px rgba(0,0,0,0.35)',
   boxSizing: 'border-box',
 } as const;
 
