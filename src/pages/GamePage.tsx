@@ -223,7 +223,7 @@ const GamePage = () => {
                   src="/bombicon.png"
                   alt="Bomb mode"
                   draggable={false}
-                  className="absolute left-full ml-2 top-1/2 -translate-y-1/2 w-8 h-8 md:w-10 md:h-10 pointer-events-none select-none"
+                  className="absolute left-full ml-1 top-1/2 -translate-y-[62%] w-8 h-8 md:w-10 md:h-10 pointer-events-none select-none"
                 />
               )}
             </div>
