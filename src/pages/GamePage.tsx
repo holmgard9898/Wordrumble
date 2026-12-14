@@ -86,9 +86,8 @@ const GamePage = () => {
   }, [game.gameOver, game.explodedAt, (game as any).explodedAtList]);
   const blastActive = game.gameOver && gameMode === 'bomb' && explodedBombCells.length > 0;
 
-  // --- BOMBLJUD: plocka alla bomber ur griden ---
-  // useGameState lägger bomb-timern på själva brickan i grid.
-  // Vi kollar alla fältnamn som kan heta timer, så vi inte missar den.
+  // --- BOMBLJUD: RÄTT FÄLTNAMN ÄR `bomb` ---
+  // I useGameState heter timern bara `bomb` (ett nummer, drag kvar)
   const bombs = useMemo(() => {
     if (gameMode !== 'bomb') return [];
     const found: { movesLeft: number }[] = [];
@@ -98,27 +97,15 @@ const GamePage = () => {
       if (!Array.isArray(row)) continue;
       for (const cell of row) {
         if (!cell || typeof cell !== 'object') continue;
-        const isBomb =
-          cell.type === 'bomb' ||
-          cell.isBomb === true ||
-          cell.bomb === true ||
-          typeof cell.bombMovesLeft === 'number' ||
-          typeof cell.bombTimer === 'number';
-        if (!isBomb) continue;
-        const movesLeft =
-          typeof cell.bombMovesLeft === 'number' ? cell.bombMovesLeft :
-          typeof cell.bombTimer === 'number' ? cell.bombTimer :
-          typeof cell.timer === 'number' ? cell.timer :
-          typeof cell.movesLeft === 'number' ? cell.movesLeft :
-          typeof cell.fuse === 'number' ? cell.fuse : null;
-        if (movesLeft !== null) found.push({ movesLeft });
+        if (typeof cell.bomb === 'number') {
+          found.push({ movesLeft: cell.bomb });
+        }
       }
     }
     return found;
   }, [gameMode, (game as any).grid]);
 
   // Stubin vid 5, hjärta vid <5 (snabbare vid 3 och 1), explosion vid smäll
-  // Bara i bombläge, bara när spelet pågår, bara om SFX är på
   useBombSounds(
     bombs,
     gameMode === 'bomb' && !game.gameOver && settings.sfxEnabled,
