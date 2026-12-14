@@ -135,16 +135,14 @@ const AdventureMap = ({ mapNumber = 1 }: Props) => {
                   )}
                 </div>
               ) : (
-                <svg width="56" height="56" viewBox="0 0 56 56" style={{ filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.5))' }}>
-                  <g stroke="#3a1a06" strokeOpacity="0.4" strokeWidth="6" strokeLinecap="round" fill="none" transform="translate(1.5,1.5)">
-                    <path d="M 12 11 Q 28 28 44 45" />
-                    <path d="M 44 12 Q 28 28 12 44" />
-                  </g>
-                  <g stroke="#8a1a0a" strokeWidth="5.5" strokeLinecap="round" fill="none">
-                    <path d="M 11 12 Q 20 22 28 28 T 44 44" />
-                    <path d="M 44 11 Q 35 21 28 28 T 12 44" />
-                  </g>
-                </svg>
+                <div className="w-14 h-14 relative flex items-center justify-center">
+                  <img
+                    src="/lockedlevel.png"
+                    alt={`Nivå ${lvl.number} låst`}
+                    className="absolute inset-0 w-14 h-14 object-contain"
+                    style={{ filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.4))' }}
+                  />
+                </div>
               )}
               <div className="text-center mt-1 text-xs font-bold" style={{ color: labelColor, textShadow: labelShadow }}>
                 {lvl.number}. {lvl.name[lang]}
