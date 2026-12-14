@@ -37,6 +37,16 @@ const parchmentButton = {
   boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
 } as const;
 
+// BARA dropdown-listan: 100% så att hela ramen får plats
+const parchmentDropdown = {
+  backgroundImage: 'url(/nine_slice_knot_square.png)',
+  backgroundSize: '100% 100%',
+  backgroundPosition: 'center',
+  backgroundRepeat: 'no-repeat',
+  border: 'none',
+  boxShadow: '0 8px 24px rgba(0,0,0,0.35)',
+} as const;
+
 const Statistics = () => {
   useMenuMusic();
   const navigate = useNavigate();
@@ -129,7 +139,6 @@ const Statistics = () => {
     if (onlineStats.wins >= 30) unlock('tile-sports');
   }, [onlineStats.wins, unlock]);
 
-  // ORÖRD: vald = ljus, ovald = mörk
   const tabBtn = (tab: 'highscore' | 'online') => ({
     className: 'flex-1 h-full flex items-center justify-center gap-2 font-semibold transition-colors',
     style: {
@@ -143,7 +152,6 @@ const Statistics = () => {
     onClick: () => { playClick(); setActiveTab(tab); },
   });
 
-  // Egen dropdown — vanlig div, inget shadcn, så pergamentet kan inte bli överskrivet
   const renderDropdown = (
     options: { value: string; label: string }[],
     value: string,
@@ -166,7 +174,7 @@ const Statistics = () => {
         {open && (
           <>
             <button type="button" aria-label="Stäng" onClick={() => setOpen(false)} className="fixed inset-0 z-40 cursor-default" style={{ background: 'transparent', border: 'none' }} />
-            <div className="absolute left-0 right-0 top-full mt-1 z-50 rounded-2xl p-1" style={parchmentCard}>
+            <div className="absolute left-0 right-0 top-full mt-1 z-50 rounded-2xl px-3 py-4" style={parchmentDropdown}>
               {options.map(o => (
                 <button
                   key={o.value}
