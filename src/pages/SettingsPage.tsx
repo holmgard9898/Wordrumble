@@ -17,29 +17,34 @@ import { toast } from 'sonner';
 import { BubbleTitle } from '@/components/BubbleTitle';
 import { BackButton } from '@/components/MenuButton';
 
-// SOM INNAN — 100% 100%, så hela ramen får plats, inget klipps av
+// ALLA pergament-rutor: border-image, INTE backgroundImage
+// Då blir ramen jämntjock oavsett om rutan är hög, låg, bred eller smal
 const parchmentCard = {
-  backgroundImage: 'url(/nine_slice_knot_square.png)',
-  backgroundSize: '100% 100%',
-  backgroundPosition: 'center',
-  backgroundRepeat: 'no-repeat',
-  border: 'none',
+  border: '18px solid transparent',
+  borderImageSource: 'url(/nine_slice_knot_square.png)',
+  borderImageSlice: '30 fill',
+  borderImageWidth: '18px',
+  borderImageOutset: '0px',
+  borderImageRepeat: 'round',
+  backgroundColor: 'transparent',
   boxShadow: '0 4px 16px rgba(0,0,0,0.25)',
+  boxSizing: 'border-box',
 } as const;
 
-// SOM INNAN — 100% 100%
 const parchmentButton = {
-  backgroundImage: 'url(/nine_slice_knot_square.png)',
-  backgroundSize: '100% 100%',
-  backgroundPosition: 'center',
-  backgroundRepeat: 'no-repeat',
+  border: '12px solid transparent',
+  borderImageSource: 'url(/nine_slice_knot_square.png)',
+  borderImageSlice: '30 fill',
+  borderImageWidth: '12px',
+  borderImageOutset: '0px',
+  borderImageRepeat: 'round',
   backgroundColor: 'transparent',
   color: '#4a2f1a',
-  border: 'none',
   boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
+  boxSizing: 'border-box',
 } as const;
 
-// ENDA NYA — bara språk-listan, den som redan funkar på din bild
+// Rullgardins-listan: samma ram, lite tjockare
 const parchmentDropdownList = {
   border: '18px solid transparent',
   borderImageSource: 'url(/nine_slice_knot_square.png)',
@@ -104,7 +109,7 @@ const SettingsPage = () => {
       <div className="mb-8"><BubbleTitle text={t.settingsTitle} size="md" /></div>
 
       <div className="w-full max-w-sm space-y-6">
-        <div className="rounded-2xl p-5 space-y-4" style={parchmentCard}>
+        <div style={{ ...parchmentCard, padding: '6px 10px 10px' }}>
           <div className="flex items-center gap-3 mb-1">
             <User className="w-5 h-5" style={{ color: '#8b5a2b' }} />
             <span className="font-semibold" style={{ color: '#4a2f1a' }}>{t.account}</span>
@@ -126,24 +131,24 @@ const SettingsPage = () => {
                 </div>
               </div>
               <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarPick} />
-              <Button onClick={() => { playClick(); fileInputRef.current?.click(); }} disabled={uploading} className="w-full gap-2" style={parchmentButton}>
+              <Button onClick={() => { playClick(); fileInputRef.current?.click(); }} disabled={uploading} className="w-full gap-2 !border-0 !shadow-none" style={{ ...parchmentButton, padding: '2px 8px' }}>
                 <Camera className="w-4 h-4" /> {uploading ? t.uploading : t.changeAvatar}
               </Button>
-              <Button onClick={async () => { playClick(); await signOut(); toast.success(t.loggedOut); }} className="w-full gap-2" style={parchmentButton}>
+              <Button onClick={async () => { playClick(); await signOut(); toast.success(t.loggedOut); }} className="w-full gap-2 !border-0 !shadow-none" style={{ ...parchmentButton, padding: '2px 8px' }}>
                 <LogOut className="w-4 h-4" /> {t.logOut}
               </Button>
             </>
           ) : (
             <>
               <p className="text-sm" style={{ color: '#6b4a2a' }}>{t.notLoggedIn}</p>
-              <Button onClick={() => { playClick(); navigate('/auth'); }} className="w-full gap-2" style={parchmentButton}>
+              <Button onClick={() => { playClick(); navigate('/auth'); }} className="w-full gap-2 !border-0 !shadow-none" style={{ ...parchmentButton, padding: '2px 8px' }}>
                 <LogIn className="w-4 h-4" /> {t.logIn}
               </Button>
             </>
           )}
         </div>
 
-        <div className="rounded-2xl p-5 space-y-4" style={parchmentCard}>
+        <div style={{ ...parchmentCard, padding: '6px 10px 10px' }}>
           <div className="flex items-center gap-3 mb-3">
             <Globe className="w-5 h-5" style={{ color: '#8b5a2b' }} />
             <span className="font-semibold" style={{ color: '#4a2f1a' }}>{t.languageLabel}</span>
@@ -153,8 +158,8 @@ const SettingsPage = () => {
             <button
               type="button"
               onClick={() => { playClick(); setLangOpen(!langOpen); }}
-              className="w-full h-10 px-3 flex items-center justify-between text-left"
-              style={{ ...parchmentButton, boxShadow: '0 1px 4px rgba(0,0,0,0.2)' }}
+              className="w-full flex items-center justify-between text-left"
+              style={{ ...parchmentButton, padding: '2px 8px' }}
             >
               <span className="flex items-center gap-2"><span>{currentLang.flag}</span><span>{currentLang.name}</span></span>
               <ChevronDown className="w-4 h-4 shrink-0" style={{ color: '#6b4a2a' }} />
@@ -182,10 +187,10 @@ const SettingsPage = () => {
               </>
             )}
           </div>
-          <p className="text-xs text-center" style={{ color: '#6b4a2a' }}>{t.langChangeNote}</p>
+          <p className="text-xs text-center mt-3" style={{ color: '#6b4a2a' }}>{t.langChangeNote}</p>
         </div>
 
-        <div className="rounded-2xl p-5 space-y-4" style={parchmentCard}>
+        <div style={{ ...parchmentCard, padding: '6px 10px 10px' }}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <Music className="w-5 h-5" style={{ color: '#8b5a2b' }} />
@@ -194,11 +199,11 @@ const SettingsPage = () => {
             <Switch checked={settings.musicEnabled} onCheckedChange={(v) => updateSettings({ musicEnabled: v })} />
           </div>
           {settings.musicEnabled && (
-            <Slider dir="ltr" value={[settings.musicVolume * 100]} onValueChange={([v]) => updateSettings({ musicVolume: v / 100 })} max={100} step={1} className="w-full" />
+            <Slider dir="ltr" value={[settings.musicVolume * 100]} onValueChange={([v]) => updateSettings({ musicVolume: v / 100 })} max={100} step={1} className="w-full mt-3" />
           )}
         </div>
 
-        <div className="rounded-2xl p-5 space-y-4" style={parchmentCard}>
+        <div style={{ ...parchmentCard, padding: '6px 10px 10px' }}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <Volume2 className="w-5 h-5" style={{ color: '#8b5a2b' }} />
@@ -207,7 +212,7 @@ const SettingsPage = () => {
             <Switch checked={settings.sfxEnabled} onCheckedChange={(v) => updateSettings({ sfxEnabled: v })} />
           </div>
           {settings.sfxEnabled && (
-            <Slider dir="ltr" value={[settings.sfxVolume * 100]} onValueChange={([v]) => updateSettings({ sfxVolume: v / 100 })} max={100} step={1} className="w-full" />
+            <Slider dir="ltr" value={[settings.sfxVolume * 100]} onValueChange={([v]) => updateSettings({ sfxVolume: v / 100 })} max={100} step={1} className="w-full mt-3" />
           )}
         </div>
       </div>
