@@ -52,8 +52,6 @@ const Statistics = () => {
   const [onlineStats, setOnlineStats] = useState<OnlineStats>({ wins: 0, losses: 0, draws: 0, totalMatches: 0, totalScore: 0, bestScore: 0, bestWord: null, bestWordScore: 0 });
   const [loadingOnline, setLoadingOnline] = useState(true);
 
-  // Stable English keys used both for storage AND filter values.
-  // Legacy stored values (translated strings or "Bomb Mode" / "Word Surge") are mapped at filter-time below.
   const MODE_OPTIONS = [
     { value: 'all', label: t.allModes },
     { value: 'classic', label: t.modeClassic },
@@ -71,7 +69,6 @@ const Statistics = () => {
     { value: 'oneword', label: t.modeOneword },
   ];
 
-  /** Normalise legacy mode strings (translated text or old English labels) to the stable key. */
   const normaliseMode = (m: string): string => {
     const lower = m.toLowerCase();
     if (['classic', 'klassisk', 'clásico', 'classique', 'classico', 'clássico', 'klassiek', 'klassinen'].includes(lower)) return 'classic';
@@ -114,7 +111,6 @@ const Statistics = () => {
   const filtered = selectedMode === 'all' ? scores : scores.filter(s => normaliseMode(s.mode) === selectedMode);
   const winRate = onlineStats.totalMatches > 0 ? Math.round((onlineStats.wins / onlineStats.totalMatches) * 100) : 0;
 
-  // Map stable mode key → translated label for display
   const modeLabel = (m: string): string => {
     const key = normaliseMode(m);
     switch (key) {
@@ -127,7 +123,6 @@ const Statistics = () => {
     }
   };
 
-  // Achievement: unlock Sports tile at 30 online wins
   useEffect(() => {
     if (onlineStats.wins >= 30) unlock('tile-sports');
   }, [onlineStats.wins, unlock]);
@@ -138,19 +133,28 @@ const Statistics = () => {
 
       <div className="w-full max-w-sm">
         <Tabs defaultValue="highscore" className="w-full">
-          <TabsList className="w-full p-1" style={parchmentCard}>
-            <TabsTrigger value="highscore" className="flex-1 gap-2" style={{ color: '#4a2f1a' }}>
-              <Trophy className="w-4 h-4" /> {t.highscore}
-            </TabsTrigger>
-            <TabsTrigger value="online" className="flex-1 gap-2" style={{ color: '#4a2f1a' }}>
-              <Swords className="w-4 h-4" /> {t.online}
-            </TabsTrigger>
-          </TabsList>
+          {/* FIX: pergament på yttre wrapper, TabsList helt transparent — inga vita kanter */}
+          <div className="rounded-2xl overflow-hidden" style={parchmentCard}>
+            <TabsList className="w-full h-12 p-0 bg-transparent border-0 shadow-none rounded-none">
+              <TabsTrigger
+                value="highscore"
+                className="flex-1 h-full gap-2 rounded-none bg-transparent shadow-none data-[state=active]:bg-[rgba(74,47,26,0.16)] data-[state=active]:shadow-[inset_0_0_0_1px_rgba(74,47,26,0.35)] data-[state=active]:text-[#4a2f1a] data-[state=inactive]:text-[#6b4a2a]"
+              >
+                <Trophy className="w-4 h-4" /> {t.highscore}
+              </TabsTrigger>
+              <TabsTrigger
+                value="online"
+                className="flex-1 h-full gap-2 rounded-none bg-transparent shadow-none data-[state=active]:bg-[rgba(74,47,26,0.16)] data-[state=active]:shadow-[inset_0_0_0_1px_rgba(74,47,26,0.35)] data-[state=active]:text-[#4a2f1a] data-[state=inactive]:text-[#6b4a2a]"
+              >
+                <Swords className="w-4 h-4" /> {t.online}
+              </TabsTrigger>
+            </TabsList>
+          </div>
 
           <TabsContent value="highscore" className="mt-4">
             <div className="mb-3">
               <Select value={selectedMode} onValueChange={setSelectedMode}>
-                <SelectTrigger className="w-full" style={parchmentButton}><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full border-0 shadow-none" style={parchmentButton}><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {MODE_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
                 </SelectContent>
@@ -179,7 +183,7 @@ const Statistics = () => {
           <TabsContent value="online" className="mt-4">
             <div className="mb-3">
               <Select value={onlineMode} onValueChange={setOnlineMode}>
-                <SelectTrigger className="w-full" style={parchmentButton}><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full border-0 shadow-none" style={parchmentButton}><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {ONLINE_MODE_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
                 </SelectContent>
