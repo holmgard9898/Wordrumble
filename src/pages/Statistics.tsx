@@ -19,11 +19,9 @@ interface OnlineStats {
   totalScore: number; bestScore: number; bestWord: string | null; bestWordScore: number;
 }
 
-// FIX: tillbaka till 100% så hela träramen syns igen.
-// Vita hörn klipps istället bort av overflow-hidden + rundade hörn på kortet.
 const parchmentCard = {
   backgroundImage: 'url(/nine_slice_knot_square.png)',
-  backgroundSize: '100% 100%',
+  backgroundSize: '112% 112%',
   backgroundPosition: 'center',
   backgroundRepeat: 'no-repeat',
   border: 'none',
@@ -32,7 +30,7 @@ const parchmentCard = {
 
 const parchmentButton = {
   backgroundImage: 'url(/nine_slice_knot_square.png)',
-  backgroundSize: '100% 100%',
+  backgroundSize: '112% 112%',
   backgroundPosition: 'center',
   backgroundRepeat: 'no-repeat',
   backgroundColor: 'transparent',
@@ -131,12 +129,12 @@ const Statistics = () => {
     if (onlineStats.wins >= 30) unlock('tile-sports');
   }, [onlineStats.wins, unlock]);
 
-  // Vald = ljus, ovald = mörk
+  // ENDA ÄNDRINGEN: filtret flyttat från vald → ovald
   const tabBtn = (tab: 'highscore' | 'online') => ({
     className: 'flex-1 h-full flex items-center justify-center gap-2 font-semibold transition-colors',
     style: {
-      background: activeTab === tab ? 'rgba(255,248,220,0.35)' : 'rgba(74,47,26,0.16)',
-      boxShadow: activeTab === tab ? 'inset 0 0 0 1px rgba(255,248,220,0.5)' : 'inset 0 0 0 1px rgba(74,47,26,0.2)',
+      background: activeTab === tab ? 'transparent' : 'rgba(74,47,26,0.16)',
+      boxShadow: activeTab === tab ? 'none' : 'inset 0 0 0 1px rgba(74,47,26,0.35)',
       color: activeTab === tab ? '#4a2f1a' : '#6b4a2a',
       border: 'none',
       outline: 'none',
@@ -159,13 +157,13 @@ const Statistics = () => {
           <div className="mt-4">
             <div className="mb-3">
               <Select value={selectedMode} onValueChange={setSelectedMode}>
-                <SelectTrigger className="w-full border-0 shadow-none overflow-hidden" style={parchmentButton}><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full border-0 shadow-none" style={parchmentButton}><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {MODE_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
-            <div className="rounded-2xl overflow-hidden p-4 space-y-2" style={parchmentCard}>
+            <div className="rounded-2xl p-4 space-y-2" style={parchmentCard}>
               {filtered.length === 0 ? (
                 <p className="text-center py-4" style={{ color: '#6b4a2a' }}>{t.noHighscores}{selectedMode !== 'all' ? ` (${selectedMode})` : ''}. {t.playARound}</p>
               ) : (
@@ -190,7 +188,7 @@ const Statistics = () => {
           <div className="mt-4">
             <div className="mb-3">
               <Select value={onlineMode} onValueChange={setOnlineMode}>
-                <SelectTrigger className="w-full border-0 shadow-none overflow-hidden" style={parchmentButton}><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full border-0 shadow-none" style={parchmentButton}><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {ONLINE_MODE_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
                 </SelectContent>
@@ -198,11 +196,11 @@ const Statistics = () => {
             </div>
 
             {!user ? (
-              <div className="rounded-2xl overflow-hidden p-8 text-center" style={parchmentCard}><p style={{ color: '#6b4a2a' }}>{t.loginForOnline}</p></div>
+              <div className="rounded-2xl p-8 text-center" style={parchmentCard}><p style={{ color: '#6b4a2a' }}>{t.loginForOnline}</p></div>
             ) : loadingOnline ? (
-              <div className="rounded-2xl overflow-hidden p-8 text-center" style={parchmentCard}><p style={{ color: '#6b4a2a' }}>{t.loading}</p></div>
+              <div className="rounded-2xl p-8 text-center" style={parchmentCard}><p style={{ color: '#6b4a2a' }}>{t.loading}</p></div>
             ) : onlineStats.totalMatches === 0 ? (
-              <div className="rounded-2xl overflow-hidden p-8 text-center" style={parchmentCard}>
+              <div className="rounded-2xl p-8 text-center" style={parchmentCard}>
                 <Swords className="w-12 h-12 mx-auto mb-3" style={{ color: '#8b5a2b' }} />
                 <p style={{ color: '#6b4a2a' }}>{t.noFinishedMatches}{onlineMode !== 'all' ? ` ${t.inThisMode}` : ''}!</p>
               </div>
@@ -222,7 +220,7 @@ const Statistics = () => {
                     <p className="text-white text-2xl font-bold">{onlineStats.draws}</p>
                   </div>
                 </div>
-                <div className="rounded-2xl overflow-hidden p-4 space-y-3" style={parchmentCard}>
+                <div className="rounded-2xl p-4 space-y-3" style={parchmentCard}>
                   <div className="flex justify-between items-center"><span className="text-sm" style={{ color: '#6b4a2a' }}>{t.matchesPlayed}</span><span className="font-semibold" style={{ color: '#4a2f1a' }}>{onlineStats.totalMatches}</span></div>
                   <div className="flex justify-between items-center"><span className="text-sm" style={{ color: '#6b4a2a' }}>{t.winRate}</span><span className="font-semibold" style={{ color: '#4a2f1a' }}>{winRate}%</span></div>
                   <div className="flex justify-between items-center"><span className="text-sm" style={{ color: '#6b4a2a' }}>{t.totalPoints}</span><span className="font-semibold" style={{ color: '#4a2f1a' }}>{onlineStats.totalScore}</span></div>
