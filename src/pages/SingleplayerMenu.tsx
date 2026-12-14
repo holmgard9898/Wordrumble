@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Timer, Zap, Bomb, Hash, Target, HelpCircle, Lock } from 'lucide-react';
+import { ArrowLeft, Timer, Zap, Bomb, Hash, Target, HelpCircle } from 'lucide-react';
 import { useSfx } from '@/hooks/useSfx';
 import { useGameBackground } from '@/hooks/useGameBackground';
 import { useSettings } from '@/contexts/SettingsContext';
@@ -25,9 +25,11 @@ interface ModeData {
 
 const LockOverlay = () => (
   <div className="absolute inset-0 z-20 pointer-events-none flex items-center justify-center">
-    <div className="bg-gradient-to-b from-gray-400 to-gray-600 rounded-md p-1.5 shadow-lg border border-gray-500/50">
-      <Lock className="w-5 h-5 text-gray-800" strokeWidth={2.5} />
-    </div>
+    <img
+      src="/lock.png"
+      alt="Låst"
+      className="w-12 h-12 object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.55)]"
+    />
   </div>
 );
 
@@ -147,7 +149,7 @@ const SingleplayerMenu = () => {
         <DialogContent className="parchment-popup max-w-xs">
           <DialogHeader>
             <DialogTitle className="text-white flex items-center gap-2">
-              <Lock className="w-5 h-5 text-gray-400" />
+              <img src="/lock.png" alt="" className="w-5 h-5 object-contain" />
               {lockedMode?.name ?? t.locked}
             </DialogTitle>
             <DialogDescription className="text-white/70">{t.modeLocked}</DialogDescription>
