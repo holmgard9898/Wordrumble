@@ -68,15 +68,15 @@ const PowerupShop = () => {
           const owned = inventory[p.id] ?? 0;
           const canAfford = coins >= POWERUP_COST;
           return (
-            <div key={p.id} className="rounded-2xl p-4 flex items-center gap-4" style={{ background: 'rgba(15,23,42,0.7)', backdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,0.1)' }}>
+            <div key={p.id} className="rounded-2xl p-4 flex items-center gap-4" style={{ backgroundImage: 'url(/nine_slice_knot_square.png)', backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat', border: 'none', boxShadow: '0 4px 16px rgba(0,0,0,0.25)' }}>
               <div className="w-14 h-14 rounded-xl flex items-center justify-center text-3xl shrink-0" style={{ background: p.color }}>
                 {p.emoji}
               </div>
               <div className="flex-1 min-w-0">
-                <div className="text-white font-semibold">{lang === 'sv' ? p.nameSv : p.nameEn}</div>
-                <div className="text-white/60 text-xs leading-tight">{lang === 'sv' ? p.descSv : p.descEn}</div>
-                <div className="text-white/80 text-xs mt-1">
-                  {lang === 'sv' ? 'Du äger:' : 'Owned:'} <span className="font-bold text-white">{owned}</span>
+                <div className="font-semibold" style={{ color: '#4a2f1a' }}>{lang === 'sv' ? p.nameSv : p.nameEn}</div>
+                <div className="text-xs leading-tight" style={{ color: '#6b4a2a' }}>{lang === 'sv' ? p.descSv : p.descEn}</div>
+                <div className="text-xs mt-1" style={{ color: '#6b4a2a' }}>
+                  {lang === 'sv' ? 'Du äger:' : 'Owned:'} <span className="font-bold" style={{ color: '#4a2f1a' }}>{owned}</span>
                 </div>
               </div>
               <Button
@@ -90,6 +90,7 @@ const PowerupShop = () => {
                   backgroundColor: 'transparent',
                   color: '#4a2f1a',
                   border: 'none',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
                   opacity: canAfford ? 1 : 0.55,
                 }}
               >
