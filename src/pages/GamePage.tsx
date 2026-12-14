@@ -29,6 +29,14 @@ import type { Position } from '@/data/gameConstants';
 
 export type GameMode = 'classic' | 'surge' | 'fiveplus' | 'bomb' | 'oneword';
 
+// Ikon per spelläge — classic = ingen ikon
+const MODE_TITLE_ICONS: Partial<Record<GameMode, { src: string; alt: string }>> = {
+  surge: { src: '/surgeicon.png', alt: 'Surge mode' },
+  fiveplus: { src: '/5+.png', alt: '5+ mode' },
+  bomb: { src: '/bombicon.png', alt: 'Bomb mode' },
+  oneword: { src: '/onewordicon.png', alt: 'One Word mode' },
+};
+
 const GamePage = () => {
   const { mode = 'classic' } = useParams<{ mode: string }>();
   const navigate = useNavigate();
@@ -178,6 +186,8 @@ const GamePage = () => {
 
   const handleReset = useCallback(() => { setScoreSaved(false); savedGame.clear(); game.resetGame(); }, [game, savedGame]);
 
+  const titleIcon = MODE_TITLE_ICONS[gameMode];
+
   if (loading) {
     return (
       <div className={`min-h-screen flex flex-col items-center justify-center gap-4 ${bg.className}`} style={bg.style}>
@@ -211,17 +221,17 @@ const GamePage = () => {
       <div className="flex flex-col flex-none w-full items-center justify-start min-h-0 px-1 max-w-md md:max-w-lg lg:max-w-2xl" style={{ gap: '0px' }}>
         <>
           <div className="w-full flex flex-col items-center pt-1 pb-0">
-            {/* TITEL + BOMB-IKON (bara bombmode) — titeln är orörd, ikonen tar ingen plats */}
+            {/* TITEL + LÄGES-IKON — titeln är orörd, ikonen tar ingen plats */}
             <div className="relative inline-flex items-center justify-center">
               <h1 className="text-3xl tracking-wide" style={{ fontFamily: '"Fredoka One", cursive' }}>
                 <span className="text-yellow-400">Word</span>
                 <span className="text-white/90"> </span>
                 <span className="text-pink-400">Rumble</span>
               </h1>
-              {gameMode === 'bomb' && (
+              {titleIcon && (
                 <img
-                  src="/bombicon.png"
-                  alt="Bomb mode"
+                  src={titleIcon.src}
+                  alt={titleIcon.alt}
                   draggable={false}
                   className="absolute left-full ml-1 top-1/2 -translate-y-[62%] w-8 h-8 md:w-10 md:h-10 pointer-events-none select-none"
                 />
