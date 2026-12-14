@@ -39,6 +39,19 @@ const parchmentButton = {
   boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
 } as const;
 
+// Dropdown-listan: pergament, ingen vit bakgrund
+const parchmentMenu = {
+  backgroundImage: 'url(/nine_slice_knot_square.png)',
+  backgroundSize: '112% 112%',
+  backgroundPosition: 'center',
+  backgroundRepeat: 'no-repeat',
+  backgroundColor: 'transparent',
+  color: '#4a2f1a',
+  border: 'none',
+  boxShadow: '0 8px 24px rgba(0,0,0,0.35)',
+  overflow: 'hidden',
+} as const;
+
 const Statistics = () => {
   useMenuMusic();
   const navigate = useNavigate();
@@ -129,7 +142,6 @@ const Statistics = () => {
     if (onlineStats.wins >= 30) unlock('tile-sports');
   }, [onlineStats.wins, unlock]);
 
-  // ENDA ÄNDRINGEN: filtret flyttat från vald → ovald
   const tabBtn = (tab: 'highscore' | 'online') => ({
     className: 'flex-1 h-full flex items-center justify-center gap-2 font-semibold transition-colors',
     style: {
@@ -158,8 +170,12 @@ const Statistics = () => {
             <div className="mb-3">
               <Select value={selectedMode} onValueChange={setSelectedMode}>
                 <SelectTrigger className="w-full border-0 shadow-none" style={parchmentButton}><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {MODE_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+                <SelectContent className="p-1" style={parchmentMenu}>
+                  {MODE_OPTIONS.map(o => (
+                    <SelectItem key={o.value} value={o.value} className="text-[#4a2f1a] focus:bg-[rgba(74,47,26,0.12)] focus:text-[#4a2f1a] data-[state=checked]:bg-[rgba(74,47,26,0.12)]">
+                      {o.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
@@ -189,8 +205,12 @@ const Statistics = () => {
             <div className="mb-3">
               <Select value={onlineMode} onValueChange={setOnlineMode}>
                 <SelectTrigger className="w-full border-0 shadow-none" style={parchmentButton}><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {ONLINE_MODE_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+                <SelectContent className="p-1" style={parchmentMenu}>
+                  {ONLINE_MODE_OPTIONS.map(o => (
+                    <SelectItem key={o.value} value={o.value} className="text-[#4a2f1a] focus:bg-[rgba(74,47,26,0.12)] focus:text-[#4a2f1a] data-[state=checked]:bg-[rgba(74,47,26,0.12)]">
+                      {o.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
