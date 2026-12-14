@@ -1,8 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
-import { ArrowLeft, Trophy, Swords } from 'lucide-react';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ArrowLeft, Trophy, Swords, ChevronDown, Check } from 'lucide-react';
 import { useHighScores } from '@/hooks/useHighScores';
 import { useSfx } from '@/hooks/useSfx';
 import { useGameBackground } from '@/hooks/useGameBackground';
@@ -39,19 +37,6 @@ const parchmentButton = {
   boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
 } as const;
 
-// Dropdown-listan: pergament, ingen vit bakgrund
-const parchmentMenu = {
-  backgroundImage: 'url(/nine_slice_knot_square.png)',
-  backgroundSize: '112% 112%',
-  backgroundPosition: 'center',
-  backgroundRepeat: 'no-repeat',
-  backgroundColor: 'transparent',
-  color: '#4a2f1a',
-  border: 'none',
-  boxShadow: '0 8px 24px rgba(0,0,0,0.35)',
-  overflow: 'hidden',
-} as const;
-
 const Statistics = () => {
   useMenuMusic();
   const navigate = useNavigate();
@@ -64,6 +49,8 @@ const Statistics = () => {
   const [activeTab, setActiveTab] = useState<'highscore' | 'online'>('highscore');
   const [selectedMode, setSelectedMode] = useState('all');
   const [onlineMode, setOnlineMode] = useState('all');
+  const [modeOpen, setModeOpen] = useState(false);
+  const [onlineModeOpen, setOnlineModeOpen] = useState(false);
   const [onlineStats, setOnlineStats] = useState<OnlineStats>({ wins: 0, losses: 0, draws: 0, totalMatches: 0, totalScore: 0, bestScore: 0, bestWord: null, bestWordScore: 0 });
   const [loadingOnline, setLoadingOnline] = useState(true);
 
@@ -142,6 +129,7 @@ const Statistics = () => {
     if (onlineStats.wins >= 30) unlock('tile-sports');
   }, [onlineStats.wins, unlock]);
 
+  // ORÖRD: vald = ljus, ovald = mörk
   const tabBtn = (tab: 'highscore' | 'online') => ({
     className: 'flex-1 h-full flex items-center justify-center gap-2 font-semibold transition-colors',
     style: {
@@ -154,6 +142,54 @@ const Statistics = () => {
     } as const,
     onClick: () => { playClick(); setActiveTab(tab); },
   });
+
+  // Egen dropdown — vanlig div, inget shadcn, så pergamentet kan inte bli överskrivet
+  const renderDropdown = (
+    options: { value: string; label: string }[],
+    value: string,
+    onChange: (v: string) => void,
+    open: boolean,
+    setOpen: (v: boolean) => void,
+  ) => {
+    const current = options.find(o => o.value === value);
+    return (
+      <div className="relative">
+        <button
+          type="button"
+          onClick={() => { playClick(); setOpen(!open); }}
+          className="w-full h-10 px-3 flex items-center justify-between text-left"
+          style={parchmentButton}
+        >
+          <span>{current?.label}</span>
+          <ChevronDown className="w-4 h-4 shrink-0" style={{ color: '#6b4a2a' }} />
+        </button>
+        {open && (
+          <>
+            <button type="button" aria-label="Stäng" onClick={() => setOpen(false)} className="fixed inset-0 z-40 cursor-default" style={{ background: 'transparent', border: 'none' }} />
+            <div className="absolute left-0 right-0 top-full mt-1 z-50 rounded-2xl p-1" style={parchmentCard}>
+              {options.map(o => (
+                <button
+                  key={o.value}
+                  type="button"
+                  onClick={() => { playClick(); onChange(o.value); setOpen(false); }}
+                  className="w-full flex items-center gap-2 px-2 py-2 rounded-lg text-left"
+                  style={{
+                    background: o.value === value ? 'rgba(74,47,26,0.12)' : 'transparent',
+                    color: '#4a2f1a',
+                    border: 'none',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <span className="w-5 flex justify-center">{o.value === value ? <Check className="w-4 h-4" /> : null}</span>
+                  <span>{o.label}</span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className={`min-h-screen flex flex-col items-center justify-center p-4 ${bg.className}`} style={bg.style}>
@@ -168,16 +204,7 @@ const Statistics = () => {
         {activeTab === 'highscore' && (
           <div className="mt-4">
             <div className="mb-3">
-              <Select value={selectedMode} onValueChange={setSelectedMode}>
-                <SelectTrigger className="w-full border-0 shadow-none" style={parchmentButton}><SelectValue /></SelectTrigger>
-                <SelectContent className="p-1" style={parchmentMenu}>
-                  {MODE_OPTIONS.map(o => (
-                    <SelectItem key={o.value} value={o.value} className="text-[#4a2f1a] focus:bg-[rgba(74,47,26,0.12)] focus:text-[#4a2f1a] data-[state=checked]:bg-[rgba(74,47,26,0.12)]">
-                      {o.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              {renderDropdown(MODE_OPTIONS, selectedMode, setSelectedMode, modeOpen, setModeOpen)}
             </div>
             <div className="rounded-2xl p-4 space-y-2" style={parchmentCard}>
               {filtered.length === 0 ? (
@@ -203,16 +230,7 @@ const Statistics = () => {
         {activeTab === 'online' && (
           <div className="mt-4">
             <div className="mb-3">
-              <Select value={onlineMode} onValueChange={setOnlineMode}>
-                <SelectTrigger className="w-full border-0 shadow-none" style={parchmentButton}><SelectValue /></SelectTrigger>
-                <SelectContent className="p-1" style={parchmentMenu}>
-                  {ONLINE_MODE_OPTIONS.map(o => (
-                    <SelectItem key={o.value} value={o.value} className="text-[#4a2f1a] focus:bg-[rgba(74,47,26,0.12)] focus:text-[#4a2f1a] data-[state=checked]:bg-[rgba(74,47,26,0.12)]">
-                      {o.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              {renderDropdown(ONLINE_MODE_OPTIONS, onlineMode, setOnlineMode, onlineModeOpen, setOnlineModeOpen)}
             </div>
 
             {!user ? (
