@@ -18,8 +18,7 @@ interface GameInfoProps {
   freeMovesRemaining?: number;
 }
 
-// Samma bild, men tunnare ram så att ytterstorleken blir som innan.
-// Ramen i sig lägger till höjd — därför måste padding/knapphöjd krympa lika mycket.
+// Samma bild, men anpassad ram så att ytterstorleken linjerar perfekt.
 const PANEL_STATS: React.CSSProperties = {
   borderStyle: 'solid',
   borderWidth: '14px',
@@ -79,11 +78,10 @@ export function GameInfo({
 
   const badge = MODE_BADGE[mode];
   const statsBoxClass = "flex-1 text-center";
-  // py-4 -> py-1: det här är de 24px vi tar tillbaka för att ramen lägger till höjd
   const statsInnerClass = "py-1 px-2 md:py-1 md:px-4 text-center";
 
   return (
-    <div className="flex flex-col w-full px-0 md:px-0" style={{ gap: '0px' }}>
+    <div className="flex flex-col w-full px-0 md:px-0 gap-1.5 md:gap-2">
       {!hideBadge && badge && (
         <div className="flex items-center justify-center gap-1.5 rounded-lg py-0.5 px-2.5 self-center border-2" style={{ background: 'transparent', borderColor: 'rgba(168, 85, 247, 0.6)', margin: '0 0 8px 0' }}>
           {badge.icon}
@@ -151,7 +149,6 @@ export function GameInfo({
             onClick={onShowWords}
             variant="ghost"
             size="sm"
-            // h-12 -> h-8: de 16px vi tar tillbaka för att ramen lägger till höjd
             className="w-full gap-1.5 h-8 md:h-8 text-sm bg-transparent hover:bg-black/5"
             style={{ color: PARCHMENT_TEXT, border: 'none', boxShadow: 'none' }}
           >
