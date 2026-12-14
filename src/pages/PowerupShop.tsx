@@ -83,10 +83,18 @@ const PowerupShop = () => {
                 onClick={() => buy(p.id)}
                 disabled={!canAfford}
                 className="gap-1 shrink-0"
-                style={{ background: canAfford ? 'rgba(139,92,246,0.9)' : 'rgba(100,100,100,0.5)' }}
+                style={{
+                  backgroundImage: 'url(/nine_slice_knot_square.png)',
+                  backgroundSize: '100% 100%',
+                  backgroundRepeat: 'no-repeat',
+                  backgroundColor: 'transparent',
+                  color: '#4a2f1a',
+                  border: 'none',
+                  opacity: canAfford ? 1 : 0.55,
+                }}
               >
                 <Plus className="w-4 h-4" />
-                <Coins className="w-3.5 h-3.5 text-yellow-300" />
+                <Coins className="w-3.5 h-3.5" style={{ color: '#a16207' }} />
                 <span className="font-bold">{POWERUP_COST}</span>
               </Button>
             </div>
