@@ -20,6 +20,24 @@ import {
 import { BubbleTitle } from '@/components/BubbleTitle';
 import { BackButton } from '@/components/MenuButton';
 
+const parchmentCard = {
+  backgroundImage: 'url(/nine_slice_knot_square.png)',
+  backgroundSize: '100% 100%',
+  backgroundRepeat: 'no-repeat',
+  border: 'none',
+  boxShadow: '0 4px 16px rgba(0,0,0,0.25)',
+} as const;
+
+const parchmentButton = {
+  backgroundImage: 'url(/nine_slice_knot_square.png)',
+  backgroundSize: '100% 100%',
+  backgroundRepeat: 'no-repeat',
+  backgroundColor: 'transparent',
+  color: '#4a2f1a',
+  border: 'none',
+  boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
+} as const;
+
 const SettingsPage = () => {
   useMenuMusic();
   const navigate = useNavigate();
@@ -70,50 +88,51 @@ const SettingsPage = () => {
 
       <div className="w-full max-w-sm space-y-6">
         {/* Account */}
-        <div className="rounded-2xl p-5 space-y-4" style={{ background: 'rgba(0,0,0,0.3)' }}>
+        <div className="rounded-2xl p-5 space-y-4" style={parchmentCard}>
           <div className="flex items-center gap-3 mb-1">
-            <User className="w-5 h-5 text-pink-400" />
-            <span className="text-white font-semibold">{t.account}</span>
+            <User className="w-5 h-5" style={{ color: '#8b5a2b' }} />
+            <span className="font-semibold" style={{ color: '#4a2f1a' }}>{t.account}</span>
           </div>
 
           {user ? (
             <>
               <div className="flex items-center gap-3">
-                <div className="w-14 h-14 rounded-full bg-white/10 overflow-hidden flex items-center justify-center shrink-0">
+                <div className="w-14 h-14 rounded-full overflow-hidden flex items-center justify-center shrink-0" style={{ background: 'rgba(74,47,26,0.15)', border: '2px solid rgba(74,47,26,0.3)' }}>
                   {avatarUrl ? (
                     <img src={avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
                   ) : (
-                    <User className="w-7 h-7 text-white/60" />
+                    <User className="w-7 h-7" style={{ color: '#8b5a2b' }} />
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-white font-medium truncate">{displayName || user.email?.split('@')[0]}</div>
-                  <div className="text-white/50 text-xs truncate">{user.email}</div>
+                  <div className="font-medium truncate" style={{ color: '#4a2f1a' }}>{displayName || user.email?.split('@')[0]}</div>
+                  <div className="text-xs truncate" style={{ color: '#6b4a2a' }}>{user.email}</div>
                 </div>
               </div>
               <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarPick} />
               <Button
                 onClick={() => { playClick(); fileInputRef.current?.click(); }}
                 disabled={uploading}
-                variant="outline"
-                className="w-full gap-2 bg-white/10 border-white/20 text-white hover:bg-white/20"
+                className="w-full gap-2"
+                style={parchmentButton}
               >
                 <Camera className="w-4 h-4" /> {uploading ? t.uploading : t.changeAvatar}
               </Button>
               <Button
                 onClick={async () => { playClick(); await signOut(); toast.success(t.loggedOut); }}
-                variant="outline"
-                className="w-full gap-2 bg-white/5 border-white/20 text-white/80 hover:bg-white/10"
+                className="w-full gap-2"
+                style={parchmentButton}
               >
                 <LogOut className="w-4 h-4" /> {t.logOut}
               </Button>
             </>
           ) : (
             <>
-              <p className="text-white/60 text-sm">{t.notLoggedIn}</p>
+              <p className="text-sm" style={{ color: '#6b4a2a' }}>{t.notLoggedIn}</p>
               <Button
                 onClick={() => { playClick(); navigate('/auth'); }}
-                className="w-full gap-2 bg-gradient-to-r from-purple-600 to-pink-500 hover:from-purple-500 hover:to-pink-400 text-white"
+                className="w-full gap-2"
+                style={parchmentButton}
               >
                 <LogIn className="w-4 h-4" /> {t.logIn}
               </Button>
@@ -122,16 +141,16 @@ const SettingsPage = () => {
         </div>
 
         {/* Language */}
-        <div className="rounded-2xl p-5 space-y-4" style={{ background: 'rgba(0,0,0,0.3)' }}>
+        <div className="rounded-2xl p-5 space-y-4" style={parchmentCard}>
           <div className="flex items-center gap-3 mb-3">
-            <Globe className="w-5 h-5 text-purple-400" />
-            <span className="text-white font-semibold">{t.languageLabel}</span>
+            <Globe className="w-5 h-5" style={{ color: '#8b5a2b' }} />
+            <span className="font-semibold" style={{ color: '#4a2f1a' }}>{t.languageLabel}</span>
           </div>
           <Select
             value={settings.language}
             onValueChange={(val) => { playClick(); updateSettings({ language: val as GameLanguage }); }}
           >
-            <SelectTrigger className="w-full bg-white/10 border-white/20 text-white">
+            <SelectTrigger className="w-full" style={{ ...parchmentButton, boxShadow: '0 1px 4px rgba(0,0,0,0.2)' }}>
               <SelectValue>
                 {(() => {
                   const config = getLanguageConfig(settings.language);
@@ -150,15 +169,15 @@ const SettingsPage = () => {
               })}
             </SelectContent>
           </Select>
-          <p className="text-white/40 text-xs text-center">{t.langChangeNote}</p>
+          <p className="text-xs text-center" style={{ color: '#6b4a2a' }}>{t.langChangeNote}</p>
         </div>
 
         {/* Music */}
-        <div className="rounded-2xl p-5 space-y-4" style={{ background: 'rgba(0,0,0,0.3)' }}>
+        <div className="rounded-2xl p-5 space-y-4" style={parchmentCard}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Music className="w-5 h-5 text-blue-400" />
-              <span className="text-white font-semibold">{t.music}</span>
+              <Music className="w-5 h-5" style={{ color: '#8b5a2b' }} />
+              <span className="font-semibold" style={{ color: '#4a2f1a' }}>{t.music}</span>
             </div>
             <Switch checked={settings.musicEnabled} onCheckedChange={(v) => updateSettings({ musicEnabled: v })} />
           </div>
@@ -168,11 +187,11 @@ const SettingsPage = () => {
         </div>
 
         {/* SFX */}
-        <div className="rounded-2xl p-5 space-y-4" style={{ background: 'rgba(0,0,0,0.3)' }}>
+        <div className="rounded-2xl p-5 space-y-4" style={parchmentCard}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Volume2 className="w-5 h-5 text-green-400" />
-              <span className="text-white font-semibold">{t.soundEffects}</span>
+              <Volume2 className="w-5 h-5" style={{ color: '#8b5a2b' }} />
+              <span className="font-semibold" style={{ color: '#4a2f1a' }}>{t.soundEffects}</span>
             </div>
             <Switch checked={settings.sfxEnabled} onCheckedChange={(v) => updateSettings({ sfxEnabled: v })} />
           </div>
