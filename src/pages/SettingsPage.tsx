@@ -17,18 +17,20 @@ import { toast } from 'sonner';
 import { BubbleTitle } from '@/components/BubbleTitle';
 import { BackButton } from '@/components/MenuButton';
 
+// SOM INNAN — 100% 100%, så hela ramen får plats, inget klipps av
 const parchmentCard = {
   backgroundImage: 'url(/nine_slice_knot_square.png)',
-  backgroundSize: '112% 112%',
+  backgroundSize: '100% 100%',
   backgroundPosition: 'center',
   backgroundRepeat: 'no-repeat',
   border: 'none',
   boxShadow: '0 4px 16px rgba(0,0,0,0.25)',
 } as const;
 
+// SOM INNAN — 100% 100%
 const parchmentButton = {
   backgroundImage: 'url(/nine_slice_knot_square.png)',
-  backgroundSize: '112% 112%',
+  backgroundSize: '100% 100%',
   backgroundPosition: 'center',
   backgroundRepeat: 'no-repeat',
   backgroundColor: 'transparent',
@@ -37,7 +39,7 @@ const parchmentButton = {
   boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
 } as const;
 
-// BARA språk-listan: samma fixade ram som i Statistik
+// ENDA NYA — bara språk-listan, den som redan funkar på din bild
 const parchmentDropdownList = {
   border: '18px solid transparent',
   borderImageSource: 'url(/nine_slice_knot_square.png)',
@@ -147,7 +149,6 @@ const SettingsPage = () => {
             <span className="font-semibold" style={{ color: '#4a2f1a' }}>{t.languageLabel}</span>
           </div>
 
-          {/* NY RULLGARDIN — ingen Select, ingen SelectContent, ingen vit ruta */}
           <div className="relative">
             <button
               type="button"
