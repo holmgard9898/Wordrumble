@@ -32,7 +32,7 @@ export type GameMode = 'classic' | 'surge' | 'fiveplus' | 'bomb' | 'oneword';
 // Ikon per spelläge — classic = ingen ikon
 const MODE_TITLE_ICONS: Partial<Record<GameMode, { src: string; alt: string }>> = {
   surge: { src: '/surgeicon.png', alt: 'Surge mode' },
-  fiveplus: { src: '/5+.png', alt: '5+ mode' },
+  fiveplus: { src: '/5+icon.png', alt: '5+ mode' },
   bomb: { src: '/bombicon.png', alt: 'Bomb mode' },
   oneword: { src: '/onewordicon.png', alt: 'One Word mode' },
 };
