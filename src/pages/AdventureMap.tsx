@@ -120,12 +120,14 @@ const AdventureMap = ({ mapNumber = 1 }: Props) => {
               style={{ left: `${lvl.mapPosition.x}%`, top: `${lvl.mapPosition.y}%` }}
             >
               {unlocked ? (
-                <div className="w-14 h-14 rounded-full flex items-center justify-center text-2xl shadow-lg relative" style={{
-                  background: completed ? 'linear-gradient(135deg, #4ade80, #16a34a)' : 'linear-gradient(135deg, #fbbf24, #d97706)',
-                  border: '3px solid rgba(255,255,255,0.9)',
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.4)',
-                }}>
-                  <span>{lvl.icon}</span>
+                <div className="w-14 h-14 relative flex items-center justify-center text-2xl">
+                  <img
+                    src={completed ? '/completedlevel.png' : '/currentlevel.png'}
+                    alt={`Nivå ${lvl.number}`}
+                    className="absolute inset-0 w-14 h-14 object-contain"
+                    style={{ filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.4))' }}
+                  />
+                  <span className="relative" style={{ textShadow: '0 1px 3px rgba(0,0,0,0.6)' }}>{lvl.icon}</span>
                   {completed && (
                     <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-white flex items-center justify-center">
                       <Check className="w-3 h-3 text-green-600" />
