@@ -12,6 +12,7 @@ import { useGameProgress } from '@/hooks/useGameProgress';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useGameBackground } from '@/hooks/useGameBackground';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useBombSounds } from '@/hooks/useBombSounds';
 import { GameBoard, type GameBoardHandle } from '@/components/game/GameBoard';
 import { GameInfo } from '@/components/game/GameInfo';
 import { WordHistory } from '@/components/game/WordHistory';
@@ -84,6 +85,45 @@ const GamePage = () => {
     return list.map((p) => ({ row: p.row, col: p.col }));
   }, [game.gameOver, game.explodedAt, (game as any).explodedAtList]);
   const blastActive = game.gameOver && gameMode === 'bomb' && explodedBombCells.length > 0;
+
+  // --- BOMBLJUD: plocka alla bomber ur griden ---
+  // useGameState lägger bomb-timern på själva brickan i grid.
+  // Vi kollar alla fältnamn som kan heta timer, så vi inte missar den.
+  const bombs = useMemo(() => {
+    if (gameMode !== 'bomb') return [];
+    const found: { movesLeft: number }[] = [];
+    const grid: any = (game as any).grid;
+    if (!Array.isArray(grid)) return found;
+    for (const row of grid) {
+      if (!Array.isArray(row)) continue;
+      for (const cell of row) {
+        if (!cell || typeof cell !== 'object') continue;
+        const isBomb =
+          cell.type === 'bomb' ||
+          cell.isBomb === true ||
+          cell.bomb === true ||
+          typeof cell.bombMovesLeft === 'number' ||
+          typeof cell.bombTimer === 'number';
+        if (!isBomb) continue;
+        const movesLeft =
+          typeof cell.bombMovesLeft === 'number' ? cell.bombMovesLeft :
+          typeof cell.bombTimer === 'number' ? cell.bombTimer :
+          typeof cell.timer === 'number' ? cell.timer :
+          typeof cell.movesLeft === 'number' ? cell.movesLeft :
+          typeof cell.fuse === 'number' ? cell.fuse : null;
+        if (movesLeft !== null) found.push({ movesLeft });
+      }
+    }
+    return found;
+  }, [gameMode, (game as any).grid]);
+
+  // Stubin vid 5, hjärta vid <5 (snabbare vid 3 och 1), explosion vid smäll
+  // Bara i bombläge, bara när spelet pågår, bara om SFX är på
+  useBombSounds(
+    bombs,
+    gameMode === 'bomb' && !game.gameOver && settings.sfxEnabled,
+    blastActive && settings.sfxEnabled,
+  );
 
   useLayoutEffect(() => {
     if (game.gameOver && boardRef.current) {
