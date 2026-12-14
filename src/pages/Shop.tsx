@@ -28,6 +28,10 @@ import moonBg from '@/assets/bg-moon.jpg';
 import forestBg from '@/assets/bg-forest.jpg';
 import spookyCastleBg from '@/assets/bg-spookycastle.jpg';
 
+// Pergament — samma 9-slice som MÅL-boxen i äventyret
+const PARCHMENT_BG = 'url(/nine_slice_knot_square.png)';
+const PARCHMENT_TEXT = '#4a2f1a';
+const PARCHMENT_SUBTEXT = '#6b4a2a';
 
 const bgPreviews: Record<GameBackground, React.ReactNode> = {
   default: <div className="w-full h-full rounded-xl" style={{ background: 'linear-gradient(135deg, hsl(220, 60%, 12%) 0%, hsl(260, 50%, 18%) 50%, hsl(200, 55%, 15%) 100%)' }} />,
@@ -55,11 +59,11 @@ const CLIP_PATHS: Record<BubbleColor, string> = {
 function TilePreviewRow({ children }: { children: React.ReactNode }) {
   return <div className="w-full h-full rounded-xl flex items-center justify-center gap-1 p-2" style={{ background: 'rgba(0,0,0,0.5)' }}>{children}</div>;
 }
-function BubblePreview() { return <TilePreviewRow>{tileColors.map(c => { const s = BUBBLE_COLOR_STYLES[c]; return <div key={c} className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white" style={{ background: `radial-gradient(circle at 35% 30%, ${s.highlight}, ${s.bg})` }}>A</div>; })}</TilePreviewRow>; }
-function RubikPreview() { return <TilePreviewRow>{tileColors.map(c => { const s = BUBBLE_COLOR_STYLES[c]; return <div key={c} className="w-6 h-6 flex items-center justify-center text-[10px] font-bold text-white" style={{ background: s.bg, border: '1.5px solid rgba(0,0,0,0.7)', borderRadius: '2px' }}>A</div>; })}</TilePreviewRow>; }
-function ShapesPreview() { return <TilePreviewRow>{tileColors.map(c => { const s = BUBBLE_COLOR_STYLES[c]; const clip = CLIP_PATHS[c]; const isSquare = c === 'green'; return <div key={c} className="w-6 h-6 flex items-center justify-center relative"><div className="absolute inset-0" style={{ background: `radial-gradient(circle at 35% 30%, ${s.highlight}, ${s.bg})`, clipPath: isSquare ? 'none' : clip, borderRadius: isSquare ? '2px' : '0' }} /><span className="relative text-[10px] font-bold text-white z-10" style={{ textShadow: '0 1px 2px rgba(0,0,0,0.5)' }}>A</span></div>; })}</TilePreviewRow>; }
-function SoapBubblePreview() { return <TilePreviewRow>{tileColors.map(c => { const s = BUBBLE_COLOR_STYLES[c]; return <div key={c} className="w-6 h-6 rounded-full flex items-center justify-center relative" style={{ background: 'radial-gradient(circle at 30% 25%, rgba(255,255,255,0.45), rgba(255,255,255,0.12) 35%, rgba(200,220,255,0.08) 60%, rgba(180,200,255,0.15))', border: '1px solid rgba(255,255,255,0.3)' }}><span className="text-[10px] font-black" style={{ color: s.bg, textShadow: `0 1px 0 ${s.highlight}` }}>A</span></div>; })}</TilePreviewRow>; }
-function SportsPreview() { const balls = ['⚽', '🏑', '🏒', '🎾', '🏀']; return <TilePreviewRow>{balls.map((emoji, i) => <div key={i} className="w-6 h-6 rounded-full flex items-center justify-center relative"><span className="text-sm">{emoji}</span><span className="absolute text-[8px] font-black text-white z-10" style={{ textShadow: '0 1px 2px rgba(0,0,0,0.9)' }}>A</span></div>)}</TilePreviewRow>; }
+function BubblePreview() { return <TilePreviewRow>{tileColors.map(c => { const s = BUBBLE_COLOR_STYLES[c]; return <div key={c} className="w-6 h-6 rounded-full flex items-center justify-center text- font-bold text-white" style={{ background: `radial-gradient(circle at 35% 30%, ${s.highlight}, ${s.bg})` }}>A</div>; })}</TilePreviewRow>; }
+function RubikPreview() { return <TilePreviewRow>{tileColors.map(c => { const s = BUBBLE_COLOR_STYLES[c]; return <div key={c} className="w-6 h-6 flex items-center justify-center text- font-bold text-white" style={{ background: s.bg, border: '1.5px solid rgba(0,0,0,0.7)', borderRadius: '2px' }}>A</div>; })}</TilePreviewRow>; }
+function ShapesPreview() { return <TilePreviewRow>{tileColors.map(c => { const s = BUBBLE_COLOR_STYLES[c]; const clip = CLIP_PATHS[c]; const isSquare = c === 'green'; return <div key={c} className="w-6 h-6 flex items-center justify-center relative"><div className="absolute inset-0" style={{ background: `radial-gradient(circle at 35% 30%, ${s.highlight}, ${s.bg})`, clipPath: isSquare ? 'none' : clip, borderRadius: isSquare ? '2px' : '0' }} /><span className="relative text- font-bold text-white z-10" style={{ textShadow: '0 1px 2px rgba(0,0,0,0.5)' }}>A</span></div>; })}</TilePreviewRow>; }
+function SoapBubblePreview() { return <TilePreviewRow>{tileColors.map(c => { const s = BUBBLE_COLOR_STYLES[c]; return <div key={c} className="w-6 h-6 rounded-full flex items-center justify-center relative" style={{ background: 'radial-gradient(circle at 30% 25%, rgba(255,255,255,0.45), rgba(255,255,255,0.12) 35%, rgba(200,220,255,0.08) 60%, rgba(180,200,255,0.15))', border: '1px solid rgba(255,255,255,0.3)' }}><span className="text- font-black" style={{ color: s.bg, textShadow: `0 1px 0 ${s.highlight}` }}>A</span></div>; })}</TilePreviewRow>; }
+function SportsPreview() { const balls = ['⚽', '🏑', '🏒', '🎾', '🏀']; return <TilePreviewRow>{balls.map((emoji, i) => <div key={i} className="w-6 h-6 rounded-full flex items-center justify-center relative"><span className="text-sm">{emoji}</span><span className="absolute text- font-black text-white z-10" style={{ textShadow: '0 1px 2px rgba(0,0,0,0.9)' }}>A</span></div>)}</TilePreviewRow>; }
 
 const tilePreviews: Record<TileStyle, React.ReactNode> = { bubble: <BubblePreview />, rubik: <RubikPreview />, shapes: <ShapesPreview />, soapbubble: <SoapBubblePreview />, sports: <SportsPreview /> };
 
@@ -130,10 +134,18 @@ const Shop = () => {
   );
 
 const ArrowBtn = ({ direction, disabled, onClick: onArrowClick }: { direction: 'left' | 'right'; disabled: boolean; onClick: () => void }) => (
-  <button 
-    onClick={() => { playClick(); onArrowClick(); }} 
-    disabled={disabled} 
-    className="shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-white shadow-lg disabled:opacity-20 transition-all bg-slate-900/80 backdrop-blur-md border border-white/20 active:scale-90"
+  <button
+    onClick={() => { playClick(); onArrowClick(); }}
+    disabled={disabled}
+    className="shrink-0 w-10 h-10 rounded-full flex items-center justify-center shadow-lg disabled:opacity-20 transition-all active:scale-90"
+    style={{
+      backgroundImage: PARCHMENT_BG,
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
+      color: PARCHMENT_TEXT,
+      border: 'none',
+    }}
   >
     {direction === 'left' ? <ChevronLeft className="w-6 h-6" /> : <ChevronRight className="w-6 h-6" />}
   </button>
@@ -170,11 +182,11 @@ const ArrowBtn = ({ direction, disabled, onClick: onArrowClick }: { direction: '
               <button key={item.id} onClick={() => {
                 if (item.type === 'action') handleWatchAd();
                 else if (item.type === 'navigate' && item.navigateTo) { playClick(); navigate(item.navigateTo); }
-              }} className="relative rounded-2xl overflow-hidden transition-all hover:scale-[1.03] active:scale-[0.97] bg-slate-900/60 backdrop-blur-xl border border-white/10 shadow-2xl" style={{ border: '3px solid rgba(255,255,255,0.1)', background: 'rgba(0,0,0,0.4)' }}>
+              }} className="relative rounded-2xl overflow-hidden transition-all hover:scale-[1.03] active:scale-[0.97] shadow-2xl" style={{ border: 'none', backgroundImage: PARCHMENT_BG, backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat' }}>
                 <div className="aspect-[4/3] flex flex-col items-center justify-center gap-1 p-3">
                   <span className="text-3xl">{item.icon}</span>
-                  <span className="text-white text-sm font-semibold">{item.id === 'watch-ad' ? t.shopWatchAd : item.id === 'adventure-mode' ? t.shopAdventure : item.id === 'daily-challenge' ? (settings.language === 'sv' ? 'Daglig utmaning' : 'Daily challenge') : item.id === 'powerups' ? (settings.language === 'sv' ? 'Powerups' : 'Powerups') : item.name}</span>
-                  <span className="text-white/50 text-[11px] leading-tight text-center">{item.id === 'watch-ad' ? t.shopWatchAdDesc : item.id === 'adventure-mode' ? t.shopAdventureDesc : item.id === 'daily-challenge' ? (settings.language === 'sv' ? 'Ny utmaning varje dag. Tjäna upp till 50 mynt.' : 'A new challenge every day. Earn up to 50 coins.') : item.description}</span>
+                  <span className="text-sm font-semibold" style={{ color: PARCHMENT_TEXT }}>{item.id === 'watch-ad' ? t.shopWatchAd : item.id === 'adventure-mode' ? t.shopAdventure : item.id === 'daily-challenge' ? (settings.language === 'sv' ? 'Daglig utmaning' : 'Daily challenge') : item.id === 'powerups' ? (settings.language === 'sv' ? 'Powerups' : 'Powerups') : item.name}</span>
+                  <span className="text- leading-tight text-center" style={{ color: PARCHMENT_SUBTEXT }}>{item.id === 'watch-ad' ? t.shopWatchAdDesc : item.id === 'adventure-mode' ? t.shopAdventureDesc : item.id === 'daily-challenge' ? (settings.language === 'sv' ? 'Ny utmaning varje dag. Tjäna upp till 50 mynt.' : 'A new challenge every day. Earn up to 50 coins.') : item.description}</span>
                 </div>
               </button>
             ))}
