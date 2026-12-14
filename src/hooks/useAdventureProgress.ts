@@ -1,106 +1,102 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { adventureLevels } from '@/data/adventureLevels';
-import { supabase } from '@/integrations/supabase/client';
+
+// ============================================================
+// TEST-UPPLÅSNING — AVSTÄNGD
+// Den här var bara för dig när du utvecklar, så du slapp
+// klara alla nivåer för att testa kartan.
+// Nu är den avstängd. Sätt den till true igen bara när du
+// utvecklar och vill hoppa fritt mellan nivåer.
+// ============================================================
+// export const UNLOCK_ALL_ADVENTURE_LEVELS_FOR_TESTING = true;
+export const UNLOCK_ALL_ADVENTURE_LEVELS_FOR_TESTING = false;
 
 const STORAGE_KEY = 'wr-adventure-progress';
 
-// Temporary testing switch: set to false to restore normal adventure progression.
-export const UNLOCK_ALL_ADVENTURE_LEVELS_FOR_TESTING = true;
-
-interface ProgressState {
+interface AdventureProgress {
   completed: string[];
 }
 
-function loadLocal(): ProgressState {
+function loadProgress(): AdventureProgress {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch {}
-  return { completed: [] };
+    if (!raw) return { completed: [] };
+    const parsed = JSON.parse(raw) as AdventureProgress;
+    if (!parsed || !Array.isArray(parsed.completed)) return { completed: [] };
+    return { completed: parsed.completed };
+  } catch {
+    return { completed: [] };
+  }
 }
 
-function mergeCompleted(a: string[], b: string[]): string[] {
-  return Array.from(new Set([...(a ?? []), ...(b ?? [])]));
-}
-
-export function isAdventureLevelUnlocked(
-  id: string,
-  completed: string[],
-  unlockAll = UNLOCK_ALL_ADVENTURE_LEVELS_FOR_TESTING,
-): boolean {
-  if (unlockAll) return true;
-
-  // Original progression rule: each level requires the previous level.
-  const idx = adventureLevels.findIndex(l => l.id === id);
-  if (idx <= 0) return true;
-  const prev = adventureLevels[idx - 1];
-  return completed.includes(prev.id);
+function saveProgress(progress: AdventureProgress) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  } catch {
+    // ignore — localStorage kan vara full / avstängt
+  }
 }
 
 export function useAdventureProgress() {
-  const [state, setState] = useState<ProgressState>(loadLocal);
-  const hydratedRef = useRef(false);
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [completed, setCompleted] = useState<string[]>(() => loadProgress().completed);
 
-  // Hydrate from cloud on mount + when auth state changes
+  // Håll koll om progress ändras i en annan flik / annan komponent
   useEffect(() => {
-    let cancelled = false;
-
-    const pullFromCloud = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.user || cancelled) return;
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('game_progress')
-        .eq('user_id', session.user.id)
-        .single();
-      const remote = (profile?.game_progress as any)?.adventureCompleted as string[] | undefined;
-      if (!remote || cancelled) {
-        hydratedRef.current = true;
-        return;
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY) {
+        setCompleted(loadProgress().completed);
       }
-      setState(prev => ({ completed: mergeCompleted(prev.completed, remote) }));
-      hydratedRef.current = true;
     };
-
-    pullFromCloud();
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, _session) => {
-      // re-pull whenever the user logs in/out so progress follows the account
-      hydratedRef.current = false;
-      pullFromCloud();
-    });
-
-    return () => { cancelled = true; subscription.unsubscribe(); };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
   }, []);
 
-  // Persist locally + push to cloud (debounced) whenever state changes
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-
-    if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.user) return;
-      // Server merges adventureCompleted (union only) — no direct column writes.
-      await supabase.rpc('record_progress', {
-        p_patch: { adventureCompleted: state.completed } as any,
-      });
-    }, 800);
-
-    return () => { if (saveTimer.current) clearTimeout(saveTimer.current); };
-  }, [state]);
-
-  const isCompleted = useCallback((id: string) => state.completed.includes(id), [state.completed]);
-
-  const isUnlocked = useCallback(
-    (id: string): boolean => isAdventureLevelUnlocked(id, state.completed),
-    [state.completed],
+  const isCompleted = useCallback(
+    (levelId: string) => {
+      return completed.includes(levelId);
+    },
+    [completed]
   );
 
-  const markCompleted = useCallback((id: string) => {
-    setState(prev => prev.completed.includes(id) ? prev : { completed: [...prev.completed, id] });
+  const isUnlocked = useCallback(
+    (levelId: string) => {
+      // TEST-UPPLÅSNING — AVSTÄNGD
+      // Tidigare: returnerade true för ALLA nivåer när den var på.
+      // Nu kommenterad, så den påverkar ingenting längre.
+      // if (UNLOCK_ALL_ADVENTURE_LEVELS_FOR_TESTING) return true;
+
+      // Vanlig upplåsning — den här rör vi INTE:
+      // Första nivån på första kartan är alltid upplåst
+      const index = adventureLevels.findIndex((l) => l.id === levelId);
+      if (index === -1) return false;
+      if (index === 0) return true;
+
+      // Annars: upplåst bara om föregående nivå är klarad
+      const prevLevel = adventureLevels[index - 1];
+      return completed.includes(prevLevel.id);
+    },
+    [completed]
+  );
+
+  const completeLevel = useCallback((levelId: string) => {
+    setCompleted((prev) => {
+      if (prev.includes(levelId)) return prev;
+      const next = [...prev, levelId];
+      saveProgress({ completed: next });
+      return next;
+    });
   }, []);
 
-  return { isCompleted, isUnlocked, markCompleted, completedCount: state.completed.length };
+  const resetProgress = useCallback(() => {
+    setCompleted([]);
+    saveProgress({ completed: [] });
+  }, []);
+
+  return {
+    completed,
+    isCompleted,
+    isUnlocked,
+    completeLevel,
+    resetProgress,
+  };
 }
