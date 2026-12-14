@@ -19,7 +19,6 @@ interface OnlineStats {
   totalScore: number; bestScore: number; bestWord: string | null; bestWordScore: number;
 }
 
-// FIX: 112% zoom beskär bort det vita i bildens hörn
 const parchmentCard = {
   backgroundImage: 'url(/nine_slice_knot_square.png)',
   backgroundSize: '112% 112%',
@@ -130,12 +129,12 @@ const Statistics = () => {
     if (onlineStats.wins >= 30) unlock('tile-sports');
   }, [onlineStats.wins, unlock]);
 
-  // Vanlig knapp istället för TabsTrigger — ingen shadcn-klass kan måla vitt längre
+  // FIX: vald = ljus, ovald = mörk
   const tabBtn = (tab: 'highscore' | 'online') => ({
     className: 'flex-1 h-full flex items-center justify-center gap-2 font-semibold transition-colors',
     style: {
-      background: activeTab === tab ? 'rgba(74,47,26,0.16)' : 'transparent',
-      boxShadow: activeTab === tab ? 'inset 0 0 0 1px rgba(74,47,26,0.35)' : 'none',
+      background: activeTab === tab ? 'rgba(255,248,220,0.35)' : 'rgba(74,47,26,0.16)',
+      boxShadow: activeTab === tab ? 'inset 0 0 0 1px rgba(255,248,220,0.5)' : 'inset 0 0 0 1px rgba(74,47,26,0.2)',
       color: activeTab === tab ? '#4a2f1a' : '#6b4a2a',
       border: 'none',
       outline: 'none',
@@ -149,7 +148,6 @@ const Statistics = () => {
       <div className="mb-6"><BubbleTitle text={t.statistics} size="md" /></div>
 
       <div className="w-full max-w-sm">
-        {/* Flikar: ett pergament-kort, två vanliga knappar inuti */}
         <div className="rounded-2xl overflow-hidden flex h-12" style={parchmentCard}>
           <button {...tabBtn('highscore')}><Trophy className="w-4 h-4" /> {t.highscore}</button>
           <button {...tabBtn('online')}><Swords className="w-4 h-4" /> {t.online}</button>
