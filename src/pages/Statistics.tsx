@@ -17,34 +17,25 @@ interface OnlineStats {
   totalScore: number; bestScore: number; bestWord: string | null; bestWordScore: number;
 }
 
-const parchmentCard = {
-  backgroundImage: 'url(/nine_slice_knot_square.png)',
-  backgroundSize: '112% 112%',
-  backgroundPosition: 'center',
-  backgroundRepeat: 'no-repeat',
-  border: 'none',
-  boxShadow: '0 4px 16px rgba(0,0,0,0.25)',
-} as const;
-
-const parchmentButton = {
-  backgroundImage: 'url(/nine_slice_knot_square.png)',
-  backgroundSize: '112% 112%',
-  backgroundPosition: 'center',
-  backgroundRepeat: 'no-repeat',
+// RIKTIG 9-slice: ramen via border-image, inte backgroundImage
+// Då klipps aldrig ramen av, oavsett storlek på rutan
+const parchment = {
+  border: '18px solid transparent',
+  borderImageSource: 'url(/nine_slice_knot_square.png)',
+  borderImageSlice: '30 fill',
+  borderImageWidth: '18px',
+  borderImageOutset: '0px',
+  borderImageRepeat: 'round',
   backgroundColor: 'transparent',
-  color: '#4a2f1a',
-  border: 'none',
-  boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
+  boxShadow: '0 4px 16px rgba(0,0,0,0.25)',
+  boxSizing: 'border-box',
 } as const;
 
-// BARA dropdown-listan: 100% så att hela ramen får plats
-const parchmentDropdown = {
-  backgroundImage: 'url(/nine_slice_knot_square.png)',
-  backgroundSize: '100% 100%',
-  backgroundPosition: 'center',
-  backgroundRepeat: 'no-repeat',
-  border: 'none',
-  boxShadow: '0 8px 24px rgba(0,0,0,0.35)',
+const parchmentSmall = {
+  ...parchment,
+  border: '12px solid transparent',
+  borderImageWidth: '12px',
+  boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
 } as const;
 
 const Statistics = () => {
@@ -165,8 +156,8 @@ const Statistics = () => {
         <button
           type="button"
           onClick={() => { playClick(); setOpen(!open); }}
-          className="w-full h-10 px-3 flex items-center justify-between text-left"
-          style={parchmentButton}
+          className="w-full flex items-center justify-between text-left"
+          style={{ ...parchmentSmall, padding: '6px 8px' }}
         >
           <span>{current?.label}</span>
           <ChevronDown className="w-4 h-4 shrink-0" style={{ color: '#6b4a2a' }} />
@@ -174,7 +165,7 @@ const Statistics = () => {
         {open && (
           <>
             <button type="button" aria-label="Stäng" onClick={() => setOpen(false)} className="fixed inset-0 z-40 cursor-default" style={{ background: 'transparent', border: 'none' }} />
-            <div className="absolute left-0 right-0 top-full mt-1 z-50 rounded-2xl px-3 py-4" style={parchmentDropdown}>
+            <div className="absolute left-0 right-0 top-full mt-1 z-50" style={{ ...parchment, padding: '4px' }}>
               {options.map(o => (
                 <button
                   key={o.value}
@@ -204,9 +195,12 @@ const Statistics = () => {
       <div className="mb-6"><BubbleTitle text={t.statistics} size="md" /></div>
 
       <div className="w-full max-w-sm">
-        <div className="rounded-2xl overflow-hidden flex h-12" style={parchmentCard}>
-          <button {...tabBtn('highscore')}><Trophy className="w-4 h-4" /> {t.highscore}</button>
-          <button {...tabBtn('online')}><Swords className="w-4 h-4" /> {t.online}</button>
+        {/* Highscore / Online — ramen sitter på yttre div, inte på knapparna */}
+        <div style={parchmentSmall}>
+          <div className="flex h-12" style={{ margin: '-4px' }}>
+            <button {...tabBtn('highscore')}><Trophy className="w-4 h-4" /> {t.highscore}</button>
+            <button {...tabBtn('online')}><Swords className="w-4 h-4" /> {t.online}</button>
+          </div>
         </div>
 
         {activeTab === 'highscore' && (
@@ -214,7 +208,7 @@ const Statistics = () => {
             <div className="mb-3">
               {renderDropdown(MODE_OPTIONS, selectedMode, setSelectedMode, modeOpen, setModeOpen)}
             </div>
-            <div className="rounded-2xl p-4 space-y-2" style={parchmentCard}>
+            <div style={{ ...parchment, padding: '8px 10px' }}>
               {filtered.length === 0 ? (
                 <p className="text-center py-4" style={{ color: '#6b4a2a' }}>{t.noHighscores}{selectedMode !== 'all' ? ` (${selectedMode})` : ''}. {t.playARound}</p>
               ) : (
@@ -242,11 +236,11 @@ const Statistics = () => {
             </div>
 
             {!user ? (
-              <div className="rounded-2xl p-8 text-center" style={parchmentCard}><p style={{ color: '#6b4a2a' }}>{t.loginForOnline}</p></div>
+              <div className="p-8 text-center" style={parchment}><p style={{ color: '#6b4a2a' }}>{t.loginForOnline}</p></div>
             ) : loadingOnline ? (
-              <div className="rounded-2xl p-8 text-center" style={parchmentCard}><p style={{ color: '#6b4a2a' }}>{t.loading}</p></div>
+              <div className="p-8 text-center" style={parchment}><p style={{ color: '#6b4a2a' }}>{t.loading}</p></div>
             ) : onlineStats.totalMatches === 0 ? (
-              <div className="rounded-2xl p-8 text-center" style={parchmentCard}>
+              <div className="p-8 text-center" style={parchment}>
                 <Swords className="w-12 h-12 mx-auto mb-3" style={{ color: '#8b5a2b' }} />
                 <p style={{ color: '#6b4a2a' }}>{t.noFinishedMatches}{onlineMode !== 'all' ? ` ${t.inThisMode}` : ''}!</p>
               </div>
@@ -266,7 +260,7 @@ const Statistics = () => {
                     <p className="text-white text-2xl font-bold">{onlineStats.draws}</p>
                   </div>
                 </div>
-                <div className="rounded-2xl p-4 space-y-3" style={parchmentCard}>
+                <div className="space-y-3" style={{ ...parchment, padding: '10px' }}>
                   <div className="flex justify-between items-center"><span className="text-sm" style={{ color: '#6b4a2a' }}>{t.matchesPlayed}</span><span className="font-semibold" style={{ color: '#4a2f1a' }}>{onlineStats.totalMatches}</span></div>
                   <div className="flex justify-between items-center"><span className="text-sm" style={{ color: '#6b4a2a' }}>{t.winRate}</span><span className="font-semibold" style={{ color: '#4a2f1a' }}>{winRate}%</span></div>
                   <div className="flex justify-between items-center"><span className="text-sm" style={{ color: '#6b4a2a' }}>{t.totalPoints}</span><span className="font-semibold" style={{ color: '#4a2f1a' }}>{onlineStats.totalScore}</span></div>
