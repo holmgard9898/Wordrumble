@@ -19,7 +19,7 @@ import { InGameMenu } from '@/components/game/InGameMenu';
 import { GameOverOverlay } from '@/components/game/GameOverOverlay';
 import { calculateCoinReward } from '@/utils/coinRewards';
 import { useSavedGame } from '@/hooks/useSavedGame';
-import { Menu, Volume2, VolumeX, Music } from 'lucide-react';
+import { Menu, Volume2, VolumeX, Music, Zap, Bomb, Hash, Target } from 'lucide-react';
 import { TutorialModal } from '@/components/TutorialModal';
 import { getTutorialSteps } from '@/data/tutorials';
 import { useTutorialSeen } from '@/hooks/useTutorialSeen';
@@ -29,6 +29,21 @@ import type { Position } from '@/data/gameConstants';
 
 export type GameMode = 'classic' | 'surge' | 'fiveplus' | 'bomb' | 'oneword';
 
+const MODE_BADGE_CONFIG: Record<GameMode, { icon: string; color: string; border: string } | null> = {
+  classic: null,
+  surge: { icon: 'zap', color: 'rgba(234,179,8,0.2)', border: 'rgba(234,179,8,0.3)' },
+  fiveplus: { icon: 'hash', color: 'rgba(34,211,238,0.2)', border: 'rgba(34,211,238,0.3)' },
+  bomb: { icon: 'bomb', color: 'rgba(239,68,68,0.2)', border: 'rgba(239,68,68,0.3)' },
+  oneword: { icon: 'target', color: 'rgba(16,185,129,0.2)', border: 'rgba(16,185,129,0.3)' },
+};
+
+const BADGE_ICONS: Record<string, React.ReactNode> = {
+  zap: <Zap className="w-4 h-4 text-yellow-400" />,
+  hash: <Hash className="w-4 h-4 text-cyan-400" />,
+  bomb: <Bomb className="w-4 h-4 text-red-400" />,
+  target: <Target className="w-4 h-4 text-emerald-400" />,
+};
+
 const GamePage = () => {
   const { mode = 'classic' } = useParams<{ mode: string }>();
   const navigate = useNavigate();
@@ -36,6 +51,10 @@ const GamePage = () => {
   const bg = useGameBackground();
   const { t } = useTranslation();
   const gameMode = (['classic', 'surge', 'fiveplus', 'bomb', 'oneword'].includes(mode) ? mode : 'classic') as GameMode;
+
+  const MODE_LABELS: Record<GameMode, string> = {
+    classic: t.modeClassic, surge: t.modeSurge, fiveplus: t.modeFiveplus, bomb: t.modeBomb, oneword: t.modeOneword,
+  };
 
   const { isValidWord, loading } = useDictionary(settings.language);
   const game = useGameState(isValidWord, gameMode, settings.language);
@@ -178,6 +197,8 @@ const GamePage = () => {
 
   const handleReset = useCallback(() => { setScoreSaved(false); savedGame.clear(); game.resetGame(); }, [game, savedGame]);
 
+  const badgeConfig = MODE_BADGE_CONFIG[gameMode];
+
   if (loading) {
     return (
       <div className={`min-h-screen flex flex-col items-center justify-center gap-4 ${bg.className}`} style={bg.style}>
@@ -211,23 +232,17 @@ const GamePage = () => {
       <div className="flex flex-col flex-none w-full items-center justify-start min-h-0 px-1 max-w-md md:max-w-lg lg:max-w-2xl" style={{ gap: '0px' }}>
         <>
           <div className="w-full flex flex-col items-center pt-1 pb-0">
-            {/* TITEL + BOMB-IKON (bara bombmode) — titeln är orörd, ikonen tar ingen plats */}
-            <div className="relative inline-flex items-center justify-center">
-              <h1 className="text-3xl tracking-wide" style={{ fontFamily: '"Fredoka One", cursive' }}>
-                <span className="text-yellow-400">Word</span>
-                <span className="text-white/90"> </span>
-                <span className="text-pink-400">Rumble</span>
-              </h1>
-              {gameMode === 'bomb' && (
-                <img
-                  src="/bombicon.png"
-                  alt="Bomb mode"
-                  draggable={false}
-                  className="absolute left-full ml-2 top-1/2 -translate-y-1/2 w-8 h-8 md:w-10 md:h-10 pointer-events-none select-none"
-                />
-              )}
-            </div>
-            {/* Bannern ovanför spelplanen är borttagen — ingen MODE_BADGE här längre */}
+            <h1 className="text-3xl tracking-wide" style={{ fontFamily: '"Fredoka One", cursive' }}>
+              <span className="text-yellow-400">Word</span>
+              <span className="text-white/90"> </span>
+              <span className="text-pink-400">Rumble</span>
+            </h1>
+            {badgeConfig && (
+              <div className="flex items-center justify-center gap-1.5 rounded-lg py-0.5 px-3 mt-1" style={{ background: badgeConfig.color, border: `1px solid ${badgeConfig.border}` }}>
+                {BADGE_ICONS[badgeConfig.icon]}
+                <span className="text- font-semibold uppercase tracking-wider" style={{ color: badgeConfig.border.replace('0.3', '1') }}>{MODE_LABELS[gameMode]}</span>
+              </div>
+            )}
           </div>
 
           <div ref={boardWrapperRef} className="relative flex-none flex items-start justify-center w-full">
