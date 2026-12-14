@@ -17,37 +17,38 @@ interface OnlineStats {
   totalScore: number; bestScore: number; bestWord: string | null; bestWordScore: number;
 }
 
-// EXAKT den gamla koden som såg bra ut
+// SAMMA SOM INSTÄLLNINGAR — border-image, ingen backgroundImage, ingen skugga
 const parchmentCard = {
-  backgroundImage: 'url(/nine_slice_knot_square.png)',
-  backgroundSize: '112% 112%',
-  backgroundPosition: 'center',
-  backgroundRepeat: 'no-repeat',
-  border: 'none',
-  boxShadow: '0 4px 16px rgba(0,0,0,0.25)',
+  border: '18px solid transparent',
+  borderImageSource: 'url(/nine_slice_knot_square.png)',
+  borderImageSlice: '30 fill',
+  borderImageWidth: '18px',
+  borderImageOutset: '-1px',
+  borderImageRepeat: 'round',
+  backgroundColor: 'transparent',
+  boxSizing: 'border-box',
 } as const;
 
 const parchmentButton = {
-  backgroundImage: 'url(/nine_slice_knot_square.png)',
-  backgroundSize: '112% 112%',
-  backgroundPosition: 'center',
-  backgroundRepeat: 'no-repeat',
+  border: '12px solid transparent',
+  borderImageSource: 'url(/nine_slice_knot_square.png)',
+  borderImageSlice: '30 fill',
+  borderImageWidth: '12px',
+  borderImageOutset: '-1px',
+  borderImageRepeat: 'round',
   backgroundColor: 'transparent',
   color: '#4a2f1a',
-  border: 'none',
-  boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
+  boxSizing: 'border-box',
 } as const;
 
-// BARA dropdown-listan: den fixade ramen från bilden där listan såg bra ut
 const parchmentDropdownList = {
   border: '18px solid transparent',
   borderImageSource: 'url(/nine_slice_knot_square.png)',
   borderImageSlice: '30 fill',
   borderImageWidth: '18px',
-  borderImageOutset: '0px',
+  borderImageOutset: '-1px',
   borderImageRepeat: 'round',
   backgroundColor: 'transparent',
-  boxShadow: '0 8px 24px rgba(0,0,0,0.35)',
   boxSizing: 'border-box',
 } as const;
 
@@ -143,7 +144,7 @@ const Statistics = () => {
     if (onlineStats.wins >= 30) unlock('tile-sports');
   }, [onlineStats.wins, unlock]);
 
-  // ENDA ändringen på flikarna: filtret flyttat från vald → ovald
+  // Vald = ljus, ovald = mörk — som innan
   const tabBtn = (tab: 'highscore' | 'online') => ({
     className: 'flex-1 h-full flex items-center justify-center gap-2 font-semibold transition-colors',
     style: {
@@ -157,7 +158,6 @@ const Statistics = () => {
     onClick: () => { playClick(); setActiveTab(tab); },
   });
 
-  // Egen dropdown — ingen shadcn Select, så ingen vit ruta kan komma tillbaka
   const renderDropdown = (
     options: { value: string; label: string }[],
     value: string,
@@ -171,8 +171,8 @@ const Statistics = () => {
         <button
           type="button"
           onClick={() => { playClick(); setOpen(!open); }}
-          className="w-full h-10 px-3 flex items-center justify-between text-left"
-          style={parchmentButton}
+          className="w-full flex items-center justify-between text-left"
+          style={{ ...parchmentButton, padding: '2px 8px' }}
         >
           <span>{current?.label}</span>
           <ChevronDown className="w-4 h-4 shrink-0" style={{ color: '#6b4a2a' }} />
@@ -210,9 +210,12 @@ const Statistics = () => {
       <div className="mb-6"><BubbleTitle text={t.statistics} size="md" /></div>
 
       <div className="w-full max-w-sm">
-        <div className="rounded-2xl overflow-hidden flex h-12" style={parchmentCard}>
-          <button {...tabBtn('highscore')}><Trophy className="w-4 h-4" /> {t.highscore}</button>
-          <button {...tabBtn('online')}><Swords className="w-4 h-4" /> {t.online}</button>
+        {/* INGET rounded-2xl / overflow-hidden här längre — det klippte ramen */}
+        <div style={parchmentCard}>
+          <div className="flex h-12">
+            <button {...tabBtn('highscore')}><Trophy className="w-4 h-4" /> {t.highscore}</button>
+            <button {...tabBtn('online')}><Swords className="w-4 h-4" /> {t.online}</button>
+          </div>
         </div>
 
         {activeTab === 'highscore' && (
@@ -220,7 +223,7 @@ const Statistics = () => {
             <div className="mb-3">
               {renderDropdown(MODE_OPTIONS, selectedMode, setSelectedMode, modeOpen, setModeOpen)}
             </div>
-            <div className="rounded-2xl p-4 space-y-2" style={parchmentCard}>
+            <div style={{ ...parchmentCard, padding: '8px 10px' }}>
               {filtered.length === 0 ? (
                 <p className="text-center py-4" style={{ color: '#6b4a2a' }}>{t.noHighscores}{selectedMode !== 'all' ? ` (${selectedMode})` : ''}. {t.playARound}</p>
               ) : (
@@ -248,11 +251,11 @@ const Statistics = () => {
             </div>
 
             {!user ? (
-              <div className="rounded-2xl p-8 text-center" style={parchmentCard}><p style={{ color: '#6b4a2a' }}>{t.loginForOnline}</p></div>
+              <div className="p-8 text-center" style={parchmentCard}><p style={{ color: '#6b4a2a' }}>{t.loginForOnline}</p></div>
             ) : loadingOnline ? (
-              <div className="rounded-2xl p-8 text-center" style={parchmentCard}><p style={{ color: '#6b4a2a' }}>{t.loading}</p></div>
+              <div className="p-8 text-center" style={parchmentCard}><p style={{ color: '#6b4a2a' }}>{t.loading}</p></div>
             ) : onlineStats.totalMatches === 0 ? (
-              <div className="rounded-2xl p-8 text-center" style={parchmentCard}>
+              <div className="p-8 text-center" style={parchmentCard}>
                 <Swords className="w-12 h-12 mx-auto mb-3" style={{ color: '#8b5a2b' }} />
                 <p style={{ color: '#6b4a2a' }}>{t.noFinishedMatches}{onlineMode !== 'all' ? ` ${t.inThisMode}` : ''}!</p>
               </div>
@@ -272,7 +275,7 @@ const Statistics = () => {
                     <p className="text-white text-2xl font-bold">{onlineStats.draws}</p>
                   </div>
                 </div>
-                <div className="rounded-2xl p-4 space-y-3" style={parchmentCard}>
+                <div style={{ ...parchmentCard, padding: '10px' }}>
                   <div className="flex justify-between items-center"><span className="text-sm" style={{ color: '#6b4a2a' }}>{t.matchesPlayed}</span><span className="font-semibold" style={{ color: '#4a2f1a' }}>{onlineStats.totalMatches}</span></div>
                   <div className="flex justify-between items-center"><span className="text-sm" style={{ color: '#6b4a2a' }}>{t.winRate}</span><span className="font-semibold" style={{ color: '#4a2f1a' }}>{winRate}%</span></div>
                   <div className="flex justify-between items-center"><span className="text-sm" style={{ color: '#6b4a2a' }}>{t.totalPoints}</span><span className="font-semibold" style={{ color: '#4a2f1a' }}>{onlineStats.totalScore}</span></div>
