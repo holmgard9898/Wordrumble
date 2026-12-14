@@ -5,29 +5,55 @@ interface BombState {
 }
 
 // Syntar alla bomb-ljud med Web Audio, inga filer behövs
+// EXTRA FÖRSIKTIG VERSION: kastar aldrig fel, skapar aldrig AudioContext
+// förrän användaren klickat, visar aldrig Lovable-felruta
 export const useBombSounds = (bombs: BombState[], isActive: boolean, onExplosion?: boolean) => {
   const ctxRef = useRef<AudioContext | null>(null);
   const prevMinMovesRef = useRef<number | null>(null);
   const heartbeatTimerRef = useRef<number | null>(null);
+  const userGesturedRef = useRef(false);
 
-  const getCtx = useCallback(() => {
-    if (!ctxRef.current) {
+  // Markera att användaren interagerat — först då får vi skapa ljud
+  useEffect(() => {
+    const mark = () => { userGesturedRef.current = true; };
+    window.addEventListener('pointerdown', mark, { once: true });
+    window.addEventListener('keydown', mark, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', mark);
+      window.removeEventListener('keydown', mark);
+    };
+  }, []);
+
+  const getCtx = useCallback((): AudioContext | null => {
+    try {
+      // Inget ljud innan användaren klickat — annars blockar webbläsaren och Lovable visar felruta
+      if (!userGesturedRef.current) return null;
+      if (ctxRef.current) {
+        if (ctxRef.current.state === 'suspended') {
+          ctxRef.current.resume().catch(() => {});
+        }
+        // Stängd context kan inte återanvändas
+        if (ctxRef.current.state === 'closed') ctxRef.current = null;
+        else return ctxRef.current;
+      }
       const AC = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AC) return null;
       ctxRef.current = new AC();
+      return ctxRef.current;
+    } catch {
+      return null;
     }
-    if (ctxRef.current.state === 'suspended') ctxRef.current.resume();
-    return ctxRef.current;
   }, []);
 
   // 1. STUBIN — knaster / fräs när bomben tänds vid 5 drag
   const playFuse = useCallback(() => {
     try {
       const ctx = getCtx();
+      if (!ctx) return;
       const duration = 0.9;
-      const buffer = ctx.createBuffer(1, ctx.sampleRate * duration, ctx.sampleRate);
+      const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * duration), ctx.sampleRate);
       const data = buffer.getChannelData(0);
       for (let i = 0; i < data.length; i++) {
-        // vitt brus som fade:ar ut = fräsande stubin
         data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) * 0.5;
       }
       const src = ctx.createBufferSource();
@@ -37,15 +63,18 @@ export const useBombSounds = (bombs: BombState[], isActive: boolean, onExplosion
       filter.frequency.value = 3000;
       const gain = ctx.createGain();
       gain.gain.value = 0.25;
-      src.connect(filter).connect(gain).connect(ctx.destination);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
       src.start();
-    } catch { /* ignore */ }
+    } catch { /* tyst — aldrig krascha spelet / visa felruta */ }
   }, [getCtx]);
 
   // 2. HJÄRTA — två dunk: dum-dum
   const playHeartbeat = useCallback(() => {
     try {
       const ctx = getCtx();
+      if (!ctx) return;
       const now = ctx.currentTime;
       [0, 0.18].forEach((offset, idx) => {
         const osc = ctx.createOscillator();
@@ -56,20 +85,21 @@ export const useBombSounds = (bombs: BombState[], isActive: boolean, onExplosion
         gain.gain.setValueAtTime(0, now + offset);
         gain.gain.linearRampToValueAtTime(idx === 0 ? 0.7 : 0.5, now + offset + 0.02);
         gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.15);
-        osc.connect(gain).connect(ctx.destination);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
         osc.start(now + offset);
         osc.stop(now + offset + 0.16);
       });
-    } catch { /* ignore */ }
+    } catch { /* tyst */ }
   }, [getCtx]);
 
   // 3. EXPLOSION — djup boom + brus
   const playExplosion = useCallback(() => {
     try {
       const ctx = getCtx();
+      if (!ctx) return;
       const now = ctx.currentTime;
 
-      // Låg boom
       const osc = ctx.createOscillator();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(120, now);
@@ -77,13 +107,13 @@ export const useBombSounds = (bombs: BombState[], isActive: boolean, onExplosion
       const oscGain = ctx.createGain();
       oscGain.gain.setValueAtTime(0.9, now);
       oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
-      osc.connect(oscGain).connect(ctx.destination);
+      osc.connect(oscGain);
+      oscGain.connect(ctx.destination);
       osc.start(now);
       osc.stop(now + 0.6);
 
-      // Brus-smäll
       const duration = 0.5;
-      const buffer = ctx.createBuffer(1, ctx.sampleRate * duration, ctx.sampleRate);
+      const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * duration), ctx.sampleRate);
       const data = buffer.getChannelData(0);
       for (let i = 0; i < data.length; i++) {
         data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 2);
@@ -95,9 +125,11 @@ export const useBombSounds = (bombs: BombState[], isActive: boolean, onExplosion
       filter.frequency.value = 800;
       const gain = ctx.createGain();
       gain.gain.value = 0.8;
-      src.connect(filter).connect(gain).connect(ctx.destination);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
       src.start(now);
-    } catch { /* ignore */ }
+    } catch { /* tyst */ }
   }, [getCtx]);
 
   // Kolla när en bomb går ner till 5 drag -> spela stubin EN gång
@@ -108,11 +140,9 @@ export const useBombSounds = (bombs: BombState[], isActive: boolean, onExplosion
     }
     const minMoves = Math.min(...bombs.map(b => b.movesLeft));
     const prev = prevMinMovesRef.current;
-    // Gick från över 5 till exakt 5 = tänd stubinen
     if (prev !== null && prev > 5 && minMoves <= 5) {
       playFuse();
     }
-    // Om ny bomb spawna med <= 5 direkt, tänd också
     if (prev === null && minMoves <= 5) {
       playFuse();
     }
@@ -128,12 +158,11 @@ export const useBombSounds = (bombs: BombState[], isActive: boolean, onExplosion
     if (!isActive || bombs.length === 0) return;
 
     const minMoves = Math.min(...bombs.map(b => b.movesLeft));
-    if (minMoves >= 5) return; // inget hjärta vid 5+
+    if (minMoves >= 5) return;
 
-    // 4 drag = 900ms, 3 drag = 650ms, 2 drag = 500ms, 1 drag = 400ms
     const interval = minMoves <= 1 ? 400 : minMoves === 2 ? 500 : minMoves === 3 ? 650 : 900;
 
-    playHeartbeat(); // dunka direkt
+    playHeartbeat();
     heartbeatTimerRef.current = window.setInterval(playHeartbeat, interval);
     return () => {
       if (heartbeatTimerRef.current) window.clearInterval(heartbeatTimerRef.current);
@@ -145,11 +174,10 @@ export const useBombSounds = (bombs: BombState[], isActive: boolean, onExplosion
     if (onExplosion) playExplosion();
   }, [onExplosion, playExplosion]);
 
-  // Städa när spelet stängs
+  // Städa bara timern, stäng ALDRIG AudioContext (det gav "cant load")
   useEffect(() => {
     return () => {
       if (heartbeatTimerRef.current) window.clearInterval(heartbeatTimerRef.current);
-      if (ctxRef.current) ctxRef.current.close().catch(() => {});
     };
   }, []);
 
