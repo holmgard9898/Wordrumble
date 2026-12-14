@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Trophy, Swords } from 'lucide-react';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useHighScores } from '@/hooks/useHighScores';
 import { useSfx } from '@/hooks/useSfx';
@@ -20,9 +19,11 @@ interface OnlineStats {
   totalScore: number; bestScore: number; bestWord: string | null; bestWordScore: number;
 }
 
+// FIX: 112% zoom beskär bort det vita i bildens hörn
 const parchmentCard = {
   backgroundImage: 'url(/nine_slice_knot_square.png)',
-  backgroundSize: '100% 100%',
+  backgroundSize: '112% 112%',
+  backgroundPosition: 'center',
   backgroundRepeat: 'no-repeat',
   border: 'none',
   boxShadow: '0 4px 16px rgba(0,0,0,0.25)',
@@ -30,7 +31,8 @@ const parchmentCard = {
 
 const parchmentButton = {
   backgroundImage: 'url(/nine_slice_knot_square.png)',
-  backgroundSize: '100% 100%',
+  backgroundSize: '112% 112%',
+  backgroundPosition: 'center',
   backgroundRepeat: 'no-repeat',
   backgroundColor: 'transparent',
   color: '#4a2f1a',
@@ -47,6 +49,7 @@ const Statistics = () => {
   const { user } = useAuth();
   const { t } = useTranslation();
   const { unlock } = useUnlocks();
+  const [activeTab, setActiveTab] = useState<'highscore' | 'online'>('highscore');
   const [selectedMode, setSelectedMode] = useState('all');
   const [onlineMode, setOnlineMode] = useState('all');
   const [onlineStats, setOnlineStats] = useState<OnlineStats>({ wins: 0, losses: 0, draws: 0, totalMatches: 0, totalScore: 0, bestScore: 0, bestWord: null, bestWordScore: 0 });
@@ -127,31 +130,33 @@ const Statistics = () => {
     if (onlineStats.wins >= 30) unlock('tile-sports');
   }, [onlineStats.wins, unlock]);
 
+  // Vanlig knapp istället för TabsTrigger — ingen shadcn-klass kan måla vitt längre
+  const tabBtn = (tab: 'highscore' | 'online') => ({
+    className: 'flex-1 h-full flex items-center justify-center gap-2 font-semibold transition-colors',
+    style: {
+      background: activeTab === tab ? 'rgba(74,47,26,0.16)' : 'transparent',
+      boxShadow: activeTab === tab ? 'inset 0 0 0 1px rgba(74,47,26,0.35)' : 'none',
+      color: activeTab === tab ? '#4a2f1a' : '#6b4a2a',
+      border: 'none',
+      outline: 'none',
+      cursor: 'pointer',
+    } as const,
+    onClick: () => { playClick(); setActiveTab(tab); },
+  });
+
   return (
     <div className={`min-h-screen flex flex-col items-center justify-center p-4 ${bg.className}`} style={bg.style}>
       <div className="mb-6"><BubbleTitle text={t.statistics} size="md" /></div>
 
       <div className="w-full max-w-sm">
-        <Tabs defaultValue="highscore" className="w-full">
-          {/* FIX: pergament på yttre wrapper, TabsList helt transparent — inga vita kanter */}
-          <div className="rounded-2xl overflow-hidden" style={parchmentCard}>
-            <TabsList className="w-full h-12 p-0 bg-transparent border-0 shadow-none rounded-none">
-              <TabsTrigger
-                value="highscore"
-                className="flex-1 h-full gap-2 rounded-none bg-transparent shadow-none data-[state=active]:bg-[rgba(74,47,26,0.16)] data-[state=active]:shadow-[inset_0_0_0_1px_rgba(74,47,26,0.35)] data-[state=active]:text-[#4a2f1a] data-[state=inactive]:text-[#6b4a2a]"
-              >
-                <Trophy className="w-4 h-4" /> {t.highscore}
-              </TabsTrigger>
-              <TabsTrigger
-                value="online"
-                className="flex-1 h-full gap-2 rounded-none bg-transparent shadow-none data-[state=active]:bg-[rgba(74,47,26,0.16)] data-[state=active]:shadow-[inset_0_0_0_1px_rgba(74,47,26,0.35)] data-[state=active]:text-[#4a2f1a] data-[state=inactive]:text-[#6b4a2a]"
-              >
-                <Swords className="w-4 h-4" /> {t.online}
-              </TabsTrigger>
-            </TabsList>
-          </div>
+        {/* Flikar: ett pergament-kort, två vanliga knappar inuti */}
+        <div className="rounded-2xl overflow-hidden flex h-12" style={parchmentCard}>
+          <button {...tabBtn('highscore')}><Trophy className="w-4 h-4" /> {t.highscore}</button>
+          <button {...tabBtn('online')}><Swords className="w-4 h-4" /> {t.online}</button>
+        </div>
 
-          <TabsContent value="highscore" className="mt-4">
+        {activeTab === 'highscore' && (
+          <div className="mt-4">
             <div className="mb-3">
               <Select value={selectedMode} onValueChange={setSelectedMode}>
                 <SelectTrigger className="w-full border-0 shadow-none" style={parchmentButton}><SelectValue /></SelectTrigger>
@@ -178,9 +183,11 @@ const Statistics = () => {
                 ))
               )}
             </div>
-          </TabsContent>
+          </div>
+        )}
 
-          <TabsContent value="online" className="mt-4">
+        {activeTab === 'online' && (
+          <div className="mt-4">
             <div className="mb-3">
               <Select value={onlineMode} onValueChange={setOnlineMode}>
                 <SelectTrigger className="w-full border-0 shadow-none" style={parchmentButton}><SelectValue /></SelectTrigger>
@@ -226,8 +233,8 @@ const Statistics = () => {
                 </div>
               </div>
             )}
-          </TabsContent>
-        </Tabs>
+          </div>
+        )}
       </div>
 
       <BackButton onClick={() => { playClick(); navigate('/'); }} icon={<ArrowLeft className="w-4 h-4" />} label={t.mainMenu} className="mt-8" />
