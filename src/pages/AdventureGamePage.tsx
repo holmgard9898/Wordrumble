@@ -486,7 +486,7 @@ const AdventureGamePage = () => {
         </button>
       </div>
 
-      <div className="w-full max-w-md px-3 pb-2">
+      <div className="w-full max-w-md pb-1.5">
         <div className="text-center relative z-10" style={PANEL_GOAL}>
           <div className="px-2 py-1 md:px-4 md:py-1">
           <div className="text-[#6b4c2a] text- font-bold uppercase tracking-wider">{t.adventureGoal}</div>
@@ -515,7 +515,7 @@ const AdventureGamePage = () => {
           )}
           {level.goal.type === 'hidden-word' && (
             <>
-              <div className="flex flex-wrap gap-1 justify-center mt-2">
+              <div className="flex flex-wrap gap-1 justify-center mt-1">
                 {hiddenThematic.map(w => {
                   const found = game.usedWords.some(u => u.word.toLowerCase() === w);
                   return (
@@ -528,24 +528,21 @@ const AdventureGamePage = () => {
                   );
                 })}
               </div>
-              <div className="flex gap-1.5 justify-center mt-2 font-mono">
+              <div className="flex gap-1.5 justify-center mt-1 font-mono">
                 {hiddenWord.split('').map((ch, i) => (
                   <span
                     key={i}
-                    className={`w-7 h-9 flex items-center justify-center rounded-md text-base font-bold border-b-2 ${i < hiddenFoundCount ? 'border-emerald-600 text-emerald-800 bg-emerald-700/20' : 'border-[#3b2410]/40 text-[#3b2410]/40 bg-[#3b2410]/5'}`}
+                    className={`w-6 h-7 md:w-7 md:h-8 flex items-center justify-center rounded-md text-base font-bold border-b-2 ${i < hiddenFoundCount ? 'border-emerald-600 text-emerald-800 bg-emerald-700/20' : 'border-[#3b2410]/40 text-[#3b2410]/40 bg-[#3b2410]/5'}`}
                   >
                     {i < hiddenFoundCount ? ch : '_'}
                   </span>
                 ))}
               </div>
-              <div className="text-[#3b2410]/70 mt-1.5">
-                {hiddenFoundCount} / {hiddenWord.length}
-                {hiddenFoundCount >= hiddenWord.length && (
-                  <span className="block mt-1 text-emerald-800 font-bold animate-pulse">
+              {hiddenFoundCount >= hiddenWord.length && (
+                  <div className="mt-1 text-emerald-800 font-bold animate-pulse">
                     {settings.language === 'sv' ? `Skapa nu ordet ${hiddenWord} på brädet!` : `Now form ${hiddenWord} on the board!`}
-                  </span>
-                )}
-              </div>
+                  </div>
+              )}
             </>
           )}
           {level.goal.type === 'two-hidden-words' && twoHidden && (() => {
