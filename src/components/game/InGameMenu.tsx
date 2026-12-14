@@ -24,16 +24,16 @@ export function InGameMenu({ open, onClose, onBackToMap }: InGameMenuProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-      <div className="rounded-2xl p-6 w-full max-w-xs space-y-5" style={{ background: 'linear-gradient(135deg, hsl(220,40%,18%), hsl(260,35%,22%))' }}>
+      <div role="dialog" aria-modal="true" aria-label={t.pause} className="parchment-popup p-4 w-full max-w-xs space-y-5">
         <div className="flex items-center justify-between">
           <h2 className="text-2xl font-bold text-white">{t.pause}</h2>
-          <button onClick={() => { playClick(); onClose(); }} className="text-white/60 hover:text-white">
+          <button onClick={() => { playClick(); onClose(); }} aria-label={settings.language === 'sv' ? 'Stäng' : 'Close'} className="w-10 h-10 flex items-center justify-center">
             <X className="w-6 h-6" />
           </button>
         </div>
 
         {/* Music */}
-        <div className="rounded-xl p-3 space-y-3" style={{ background: 'rgba(0,0,0,0.3)' }}>
+        <div className="parchment-inset rounded-xl p-3 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Music className={`w-5 h-5 ${settings.musicEnabled ? 'text-blue-400' : 'text-white/40'}`} />
@@ -47,7 +47,7 @@ export function InGameMenu({ open, onClose, onBackToMap }: InGameMenuProps) {
         </div>
 
         {/* SFX */}
-        <div className="rounded-xl p-3 space-y-3" style={{ background: 'rgba(0,0,0,0.3)' }}>
+        <div className="parchment-inset rounded-xl p-3 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Volume2 className={`w-5 h-5 ${settings.sfxEnabled ? 'text-green-400' : 'text-white/40'}`} />

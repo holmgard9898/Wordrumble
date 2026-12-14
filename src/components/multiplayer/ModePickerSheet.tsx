@@ -38,7 +38,7 @@ export function ModePickerSheet({ open, onOpenChange, onSelect, title }: ModePic
   return (
     <>
       <Drawer open={open} onOpenChange={onOpenChange}>
-        <DrawerContent className="bg-[#1a1040] border-purple-500/20">
+        <DrawerContent className="parchment-popup mx-auto w-full max-w-sm">
           <DrawerHeader className="pb-2">
             <DrawerTitle className="text-white text-center">{title ?? t.chooseGameMode}</DrawerTitle>
           </DrawerHeader>
@@ -82,7 +82,7 @@ export function ModePickerSheet({ open, onOpenChange, onSelect, title }: ModePic
       </Drawer>
 
       <Dialog open={!!lockedMode} onOpenChange={(open) => !open && setLockedMode(null)}>
-        <DialogContent className="bg-gray-900/95 border-gray-700 backdrop-blur-xl max-w-xs rounded-2xl">
+        <DialogContent className="parchment-popup max-w-xs">
           <DialogHeader>
             <DialogTitle className="text-white flex items-center gap-2">
               <Lock className="w-5 h-5 text-gray-400" />

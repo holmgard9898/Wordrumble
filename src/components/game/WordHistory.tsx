@@ -17,7 +17,7 @@ export function WordHistory({ open, onOpenChange, words, blockedWords }: WordHis
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-gray-900 border-gray-700 text-white max-w-sm">
+      <DialogContent className="parchment-popup max-w-sm">
         <DialogHeader>
           <DialogTitle>{t.combinedWords} ({words.length})</DialogTitle>
           <DialogDescription className="text-gray-400">
@@ -30,7 +30,7 @@ export function WordHistory({ open, onOpenChange, words, blockedWords }: WordHis
           ) : (
             <div className="space-y-1">
               {words.map((w, i) => (
-                <div key={i} className="flex justify-between items-center px-3 py-2 rounded-lg bg-gray-800/50">
+                <div key={i} className="flex justify-between items-center px-3 py-2 rounded-lg parchment-inset">
                   <span className="font-mono font-bold tracking-wider">{w.word}</span>
                   <span className="text-yellow-400 font-semibold">+{w.score}</span>
                 </div>
@@ -41,7 +41,7 @@ export function WordHistory({ open, onOpenChange, words, blockedWords }: WordHis
                     <p className="text-white/40 text-xs font-semibold uppercase tracking-wider">{t.opponentWords}</p>
                   </div>
                   {blockedWords.map((w, i) => (
-                    <div key={`blocked-${i}`} className="flex justify-between items-center px-3 py-2 rounded-lg bg-red-900/20 border border-red-500/20">
+                    <div key={`blocked-${i}`} className="flex justify-between items-center px-3 py-2 rounded-lg parchment-inset border">
                       <span className="font-mono font-bold tracking-wider text-white/40">{w.word}</span>
                       <span className="text-red-400/60 text-xs">{t.blocked}</span>
                     </div>

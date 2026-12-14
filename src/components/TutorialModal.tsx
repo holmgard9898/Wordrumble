@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
 
@@ -48,13 +48,9 @@ export const TutorialModal: React.FC<Props> = ({ open, steps, onClose }) => {
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && close()}>
-      <DialogContent className="max-w-sm rounded-3xl border-white/10 p-0 overflow-hidden" style={{ background: 'linear-gradient(160deg, rgba(30,40,90,0.98), rgba(15,20,45,0.98))' }}>
-        <button onClick={close} className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80">
-          <X className="w-4 h-4" />
-        </button>
-
+      <DialogContent aria-describedby={undefined} className="parchment-popup max-w-sm p-0">
         <div className="px-6 pt-6 pb-4">
-          <h3 className="text-white text-xl font-bold text-center mb-3">{step.title}</h3>
+          <DialogTitle className="text-xl font-bold text-center mb-3 pr-6">{step.title}</DialogTitle>
           {(step.visual || step.renderVisual) && (
             <div className="my-4 flex items-center justify-center min-h-[110px]">
               {step.renderVisual
@@ -70,7 +66,7 @@ export const TutorialModal: React.FC<Props> = ({ open, steps, onClose }) => {
         {/* Dots */}
         <div className="flex items-center justify-center gap-1.5 pb-3">
           {steps.map((_, idx) => (
-            <span key={idx} className={`h-1.5 rounded-full transition-all ${idx === i ? 'w-6 bg-white' : 'w-1.5 bg-white/30'}`} />
+            <span key={idx} className={`h-1.5 rounded-full transition-all ${idx === i ? 'w-6 bg-parchment-ink' : 'w-1.5 bg-parchment-ink/30'}`} />
           ))}
         </div>
 

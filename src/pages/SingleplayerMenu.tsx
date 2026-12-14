@@ -144,7 +144,7 @@ const SingleplayerMenu = () => {
       </div>
 
       <Dialog open={!!lockedDialog} onOpenChange={(open) => !open && setLockedDialog(null)}>
-        <DialogContent className="bg-gray-900/95 border-gray-700 backdrop-blur-xl max-w-xs rounded-3xl">
+        <DialogContent className="parchment-popup max-w-xs">
           <DialogHeader>
             <DialogTitle className="text-white flex items-center gap-2">
               <Lock className="w-5 h-5 text-gray-400" />

@@ -24,6 +24,11 @@
     --input: 214.3 31.8% 91.4%;
     --ring: 222.2 84% 4.9%;
     --radius: 0.5rem;
+    --parchment: 40 62% 83%;
+    --parchment-ink: 27 57% 20%;
+    --parchment-muted: 28 35% 36%;
+    --parchment-edge: 28 48% 32%;
+    --parchment-light: 43 80% 94%;
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
     --sidebar-primary: 240 5.9% 10%;
@@ -75,6 +80,81 @@
 }
 
 /* Game styles */
+/* Scoped to game dialogs: the rest of the app keeps its own theme. */
+.parchment-popup {
+  --primary: var(--parchment-ink);
+  --primary-foreground: var(--parchment-light);
+  --foreground: var(--parchment-ink);
+  --muted-foreground: var(--parchment-muted);
+  --ring: var(--parchment-edge);
+  color: hsl(var(--parchment-ink)) !important;
+  background: transparent !important;
+  border: 18px solid transparent !important;
+  border-image: url('/nine_slice_knot_square.png') 110 fill / 18px stretch !important;
+  border-radius: 0 !important;
+  box-shadow: 0 16px 36px hsl(var(--parchment-ink) / 0.3) !important;
+  font-family: Georgia, 'Times New Roman', serif;
+  text-shadow: 0 1px 0 hsl(var(--parchment-light) / 0.75), 0 -1px 1px hsl(var(--parchment-edge) / 0.2);
+  max-width: min(24rem, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+.parchment-popup :is(h2, h3, p, span, svg, div) {
+  color: inherit;
+}
+.parchment-popup [class*='text-'] {
+  color: hsl(var(--parchment-ink)) !important;
+}
+.parchment-popup :is(p, [id$='description']) {
+  color: hsl(var(--parchment-muted)) !important;
+}
+.parchment-popup button:not([role='switch']):not(.game-color-choice) {
+  color: hsl(var(--parchment-ink)) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  font-family: inherit;
+  font-weight: 700;
+  text-shadow: inherit;
+  min-height: 40px;
+  transition: opacity 150ms, transform 150ms;
+}
+.parchment-popup button:not([role='switch']):not(.game-color-choice):hover {
+  color: hsl(var(--parchment-edge)) !important;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.parchment-popup button:focus-visible {
+  outline: 2px solid hsl(var(--parchment-edge));
+  outline-offset: 2px;
+}
+.parchment-popup button:disabled { opacity: 0.35; }
+.parchment-popup button:has(> .sr-only) {
+  width: 40px;
+  height: 40px;
+  top: 0;
+  right: 0;
+}
+.parchment-popup .parchment-inset {
+  background: hsl(var(--parchment-ink) / 0.06) !important;
+  border-color: hsl(var(--parchment-edge) / 0.2) !important;
+  box-shadow: none !important;
+}
+.parchment-popup .parchment-option[aria-pressed='true'] {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  outline: 1px solid hsl(var(--parchment-edge));
+}
+.parchment-popup [role='switch'] {
+  background: hsl(var(--parchment-edge) / 0.25);
+}
+.parchment-popup [role='switch'][data-state='checked'] {
+  background: hsl(var(--parchment-ink));
+}
+.parchment-popup [role='switch'] span {
+  background: hsl(var(--parchment-light));
+}
+
 html, body {
   background: hsl(220, 60%, 12%);
 }

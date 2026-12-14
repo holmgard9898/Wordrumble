@@ -764,7 +764,7 @@ const AdventureGamePage = () => {
       })()}
 
       <Dialog open={showSuccess} onOpenChange={() => {}}>
-        <DialogContent className="max-w-xs rounded-2xl border-emerald-500/30" style={{ background: 'linear-gradient(135deg, rgba(20,80,40,0.95), rgba(10,40,20,0.95))' }}>
+        <DialogContent className="parchment-popup max-w-xs">
           <DialogHeader>
             <DialogTitle className="text-white text-center text-2xl flex items-center justify-center gap-2">
               {level.finalCelebration
@@ -797,7 +797,7 @@ const AdventureGamePage = () => {
       </Dialog>
 
       <Dialog open={game.gameOver && !showSuccess && !watchingAd} onOpenChange={() => {}}>
-        <DialogContent className="max-w-xs rounded-2xl border-red-500/30" style={{ background: 'linear-gradient(135deg, rgba(80,20,20,0.95), rgba(40,10,10,0.95))' }}>
+        <DialogContent className="parchment-popup max-w-xs">
           <DialogHeader>
             <DialogTitle className="text-white text-center text-2xl">💥 {t.adventureGameOver}</DialogTitle>
             <DialogDescription className="text-white/80 text-center pt-2">{t.score}: {game.score}</DialogDescription>
@@ -828,7 +828,7 @@ const AdventureGamePage = () => {
       </Dialog>
 
       <Dialog open={!!laserTarget} onOpenChange={(open) => { if (!open) cancelLaserDialog(); }}>
-        <DialogContent className="max-w-sm rounded-2xl border-emerald-500/30" style={{ background: 'linear-gradient(135deg, rgba(15,30,55,0.97), rgba(8,18,35,0.97))' }}>
+        <DialogContent className="parchment-popup max-w-sm">
           <DialogHeader>
             <DialogTitle className="text-white text-center text-xl flex items-center justify-center gap-2">
               <Zap className="w-5 h-5 text-emerald-400" />
@@ -841,12 +841,12 @@ const AdventureGamePage = () => {
 
           {laserTarget && (
             <div className="flex items-center justify-center gap-3 py-3">
-              <div className="w-14 h-14 rounded-full flex items-center justify-center text-2xl font-black text-white"
+              <div className="parchment-inset w-14 h-14 rounded-full flex items-center justify-center text-2xl font-black text-white"
                    style={{ background: 'rgba(255,255,255,0.1)', border: '2px solid rgba(255,255,255,0.3)' }}>
                 {laserTarget.letter}
               </div>
               <span className="text-white/80 text-2xl">→</span>
-              <div className="w-14 h-14 rounded-full flex items-center justify-center text-2xl font-black text-white"
+              <div className="parchment-inset w-14 h-14 rounded-full flex items-center justify-center text-2xl font-black text-white"
                    style={{ background: 'hsl(140, 65%, 42%)', border: '2px solid hsl(140,90%,60%)', boxShadow: '0 0 14px hsl(140,90%,55%)' }}>
                 {laserNewLetter || '?'}
               </div>
@@ -860,7 +860,7 @@ const AdventureGamePage = () => {
                 <button
                   key={letter}
                   onClick={() => setLaserNewLetter(letter)}
-                  className={`aspect-square rounded-md font-bold text-sm transition-all ${selected ? 'bg-emerald-500 text-white scale-110 shadow-[0_0_10px_hsl(140,90%,50%)]' : 'bg-white/10 text-white hover:bg-white/20'}`}
+                  aria-pressed={selected} className="parchment-option aspect-square rounded-md font-bold text-sm transition-all"
                 >
                   {letter}
                 </button>
@@ -881,7 +881,7 @@ const AdventureGamePage = () => {
       </Dialog>
 
       <Dialog open={!!swapTarget} onOpenChange={(open) => { if (!open) { setSwapTarget(null); } }}>
-        <DialogContent className="max-w-sm rounded-2xl border-purple-500/30" style={{ background: 'linear-gradient(135deg, rgba(40,15,55,0.97), rgba(20,8,35,0.97))' }}>
+        <DialogContent className="parchment-popup max-w-sm">
           <DialogHeader>
             <DialogTitle className="text-white text-center text-xl">
               {swapArming === 'color'
@@ -901,7 +901,7 @@ const AdventureGamePage = () => {
                 const styles = { red: 'hsl(0,75%,50%)', green: 'hsl(140,65%,42%)', blue: 'hsl(210,80%,52%)', yellow: 'hsl(45,90%,52%)', pink: 'hsl(330,75%,58%)' }[c];
                 const sel = swapNewColor === c;
                 return (
-                  <button key={c} onClick={() => setSwapNewColor(c)} className={`aspect-square rounded-full transition-all ${sel ? 'scale-110 ring-4 ring-white' : 'opacity-80'}`} style={{ background: styles, boxShadow: sel ? `0 0 14px ${styles}` : '0 2px 4px rgba(0,0,0,0.3)' }} />
+                  <button key={c} onClick={() => setSwapNewColor(c)} className={`game-color-choice aspect-square rounded-full transition-all ${sel ? 'scale-110 ring-4 ring-white' : 'opacity-80'}`} style={{ background: styles, boxShadow: sel ? `0 0 14px ${styles}` : '0 2px 4px rgba(0,0,0,0.3)' }} />
                 );
               })}
             </div>
@@ -910,7 +910,7 @@ const AdventureGamePage = () => {
               {alphabet.map(letter => {
                 const selected = swapNewLetter === letter;
                 return (
-                  <button key={letter} onClick={() => setSwapNewLetter(letter)} className={`aspect-square rounded-md font-bold text-sm transition-all ${selected ? 'bg-purple-500 text-white scale-110 shadow-[0_0_10px_hsl(280,90%,60%)]' : 'bg-white/10 text-white hover:bg-white/20'}`}>
+                  <button key={letter} onClick={() => setSwapNewLetter(letter)} aria-pressed={selected} className="parchment-option aspect-square rounded-md font-bold text-sm transition-all">
                     {letter}
                   </button>
                 );

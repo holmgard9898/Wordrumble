@@ -287,11 +287,7 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
       )}
 
       {showContent && (
-        <div className="relative z-10 flex flex-col items-center gap-4 p-8 md:p-12 rounded-3xl animate-scale-in max-w-sm w-full mx-4" style={{
-          background: isBomb ? 'linear-gradient(135deg, rgba(120,20,20,0.95), rgba(60,10,10,0.95))' : 'linear-gradient(135deg, rgba(30,60,120,0.95), rgba(20,30,80,0.95))',
-          border: `2px solid ${isBomb ? 'rgba(255,100,50,0.4)' : 'rgba(100,180,255,0.3)'}`,
-          boxShadow: isBomb ? '0 0 60px rgba(255,80,0,0.3), 0 20px 40px rgba(0,0,0,0.5)' : '0 0 60px rgba(100,150,255,0.2), 0 20px 40px rgba(0,0,0,0.5)',
-        }}>
+        <div role="dialog" aria-modal="true" aria-label={isBomb ? t.gameOver : t.finalResult} className="parchment-popup relative z-10 flex flex-col items-center gap-4 p-5 md:p-8 animate-scale-in max-w-sm w-full mx-4">
           <div className="text-5xl mb-2">{isBomb ? '💥' : '🏆'}</div>
           <h2 className="text-2xl md:text-3xl font-bold text-white text-center">
             {isBomb ? t.gameOver : isOneWord ? t.bestWordTitle : t.finalResult}
@@ -301,14 +297,14 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
             <div className="text-white/60 text-sm">{t.points}</div>
           </div>
           {isOneWord && bestWord && (
-            <div className="rounded-xl px-4 py-2 text-center" style={{ background: 'rgba(16,185,129,0.2)', border: '1px solid rgba(16,185,129,0.4)' }}>
+            <div className="parchment-inset rounded-xl px-4 py-2 text-center" style={{ background: 'rgba(16,185,129,0.2)', border: '1px solid rgba(16,185,129,0.4)' }}>
               <div className="text-xs text-emerald-300/70 uppercase tracking-wider">{t.theBestWord}</div>
               <div className="text-xl font-bold text-emerald-300 tracking-widest">{bestWord}</div>
             </div>
           )}
           <div className="text-white/70 text-sm">{wordsFound} {t.wordsFound}</div>
           {coinReward && coinReward.total > 0 && (
-            <div className={`w-full rounded-xl px-4 py-3 transition-all duration-500 ${showCoins ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`} style={{
+            <div className={`parchment-inset w-full rounded-xl px-4 py-3 transition-all duration-500 ${showCoins ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`} style={{
               background: 'linear-gradient(135deg, rgba(234,179,8,0.2), rgba(234,179,8,0.05))',
               border: '1px solid rgba(234,179,8,0.3)',
             }}>

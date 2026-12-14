@@ -14,6 +14,12 @@ export default {
     },
     extend: {
       colors: {
+        parchment: {
+          DEFAULT: 'hsl(var(--parchment))',
+          ink: 'hsl(var(--parchment-ink))',
+          muted: 'hsl(var(--parchment-muted))',
+          edge: 'hsl(var(--parchment-edge))',
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

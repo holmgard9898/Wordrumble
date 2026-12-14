@@ -233,7 +233,7 @@ const DailyChallengePage = () => {
       {/* Custom result overlay */}
       {isOver && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(8px)' }}>
-          <div className="max-w-xs w-full rounded-3xl p-6 text-center" style={{ background: 'rgba(15,23,42,0.95)', border: '1px solid rgba(255,255,255,0.12)' }}>
+          <div role="dialog" aria-modal="true" aria-label={sv ? 'Resultat' : 'Results'} className="parchment-popup max-w-xs w-full p-5 text-center">
             <div className="text-3xl mb-1">{earnedStars > 0 ? '🏆' : '💥'}</div>
             <h2 className="text-white text-xl font-bold mb-1">
               {earnedStars > 0 ? (sv ? 'Bra jobbat!' : 'Well done!') : (sv ? 'Försök igen' : 'Try again')}
