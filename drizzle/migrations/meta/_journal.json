@@ -8,6 +8,13 @@
       "when": 1791790893474,
       "tag": "0000_protect_profile_economy_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797295847554,
+      "tag": "0001_lock_match_insert_fields",
+      "breakpoints": true
     }
   ]
 }

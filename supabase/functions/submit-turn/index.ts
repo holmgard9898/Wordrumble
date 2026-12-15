@@ -19,6 +19,39 @@ function getPhaseConfig(mode: string) {
   return { phases: 2, moves: [60, 60], sharedWords: false };
 }
 
+const MAX_WORDS_PER_TURN = 200;
+const MAX_LETTER_VALUE = 10 * 3; // highest letter value with an x3 bubble
+
+function maxWordScore(len: number): number {
+  const letters = len * MAX_LETTER_VALUE;
+  if (len <= 3) return letters;
+  if (len <= 7) return letters + 3 * (len - 3);
+  if (len === 8) return (letters + 12) * 2;
+  if (len === 9) return (letters + 12) * 3;
+  return (letters + 12) * 4;
+}
+
+function validateWords(input: unknown[]): { word: string; score: number }[] | null {
+  if (input.length > MAX_WORDS_PER_TURN) return null;
+  const out: { word: string; score: number }[] = [];
+  const seen = new Set<string>();
+  for (const w of input) {
+    if (!w || typeof w !== "object") return null;
+    const word = (w as any).word;
+    const score = (w as any).score;
+    if (typeof word !== "string" || typeof score !== "number") return null;
+    if (!Number.isInteger(score) || score < 0) return null;
+    const letters = word.replace(/^🚀/u, "");
+    if (!/^[\p{L}]{1,10}$/u.test(letters)) return null;
+    const key = word.toLowerCase();
+    if (!word.startsWith("🚀") && seen.has(key)) return null;
+    seen.add(key);
+    if (score > maxWordScore(letters.length)) return null;
+    out.push({ word, score });
+  }
+  return out;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -49,14 +82,28 @@ Deno.serve(async (req) => {
     }
 
     const body = await req.json();
-    const { match_id, score, words, best_word, best_word_score, final_grid } = body;
+    const { match_id, words: rawWords, best_word, final_grid } = body;
 
-    if (!match_id || score === undefined) {
+    if (!match_id || typeof match_id !== "string" || !Array.isArray(rawWords ?? [])) {
       return new Response(JSON.stringify({ error: "Missing fields" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    // Score is derived on the server from the played words, each capped at the
+    // highest score its length could possibly earn on the board.
+    const validated = validateWords(rawWords ?? []);
+    if (!validated) {
+      return new Response(JSON.stringify({ error: "Invalid words" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const words = validated;
+    const score = words.reduce((s, w) => s + w.score, 0);
+    const best = words.reduce((b, w) => (w.score > b.score ? w : b), { word: "", score: 0 });
+    const best_word_score = best.score;
 
     const admin = createClient(supabaseUrl, serviceKey);
 
@@ -98,7 +145,7 @@ Deno.serve(async (req) => {
       phase: currentPhase,
       score,
       words: words || [],
-      best_word: best_word || null,
+      best_word: best.word || (typeof best_word === "string" ? best_word.slice(0, 20) : null),
       best_word_score: best_word_score || 0,
       final_grid: final_grid || null,
     };
