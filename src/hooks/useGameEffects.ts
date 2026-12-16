@@ -4,7 +4,7 @@ import { useSettings } from '@/contexts/SettingsContext';
 import { BUBBLE_COLOR_STYLES, type BubbleColor, type Position } from '@/data/gameConstants';
 
 // Audio files live in /public/audio/voice/ and are served from site root.
-const COMBO_VOICES = ['/audio/voice/excellent.mp3', '/audio/voice/amazing.mp3', '/audio/voice/incredible.mp3'];
+const COMBO_VOICES = ['./audio/voice/excellent.mp3', './audio/voice/amazing.mp3', './audio/voice/incredible.mp3'];
 
 type WordEvent = {
   id: number;
