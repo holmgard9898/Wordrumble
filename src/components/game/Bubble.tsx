@@ -30,11 +30,11 @@ const CLIP_PATHS: Record<BubbleColor, string> = {
 
 /** Cover-art style bubble images. Put the PNG files in public/ with these exact names. */
 const BUBBLE_IMAGES: Record<BubbleColor, string> = {
-  red: '/bubble_red.png',
-  yellow: '/bubble_yellow.png',
-  blue: '/bubble_blue.png',
-  green: '/bubble_green.png',
-  pink: '/bubble_pink.png',
+  red: './bubble_red.png',
+  yellow: './bubble_yellow.png',
+  blue: './bubble_blue.png',
+  green: './bubble_green.png',
+  pink: './bubble_pink.png',
 };
 
 function BombBadge({ bomb, color }: { bomb: number; color: string }) {
