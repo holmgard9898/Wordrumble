@@ -26,7 +26,7 @@ interface ModeData {
 const LockOverlay = () => (
   <div className="absolute inset-0 z-20 pointer-events-none flex items-center justify-center">
     <img
-      src="/lock.png"
+      src="./lock.png"
       alt="Låst"
       className="w-12 h-12 object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.55)]"
     />
@@ -149,7 +149,7 @@ const SingleplayerMenu = () => {
         <DialogContent className="parchment-popup max-w-xs">
           <DialogHeader>
             <DialogTitle className="text-white flex items-center gap-2">
-              <img src="/lock.png" alt="" className="w-5 h-5 object-contain" />
+              <img src="./lock.png" alt="" className="w-5 h-5 object-contain" />
               {lockedMode?.name ?? t.locked}
             </DialogTitle>
             <DialogDescription className="text-white/70">{t.modeLocked}</DialogDescription>
