@@ -102,6 +102,8 @@ const MultiplayerGamePage = () => {
   const [showWords, setShowWords] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
   const [gameStarted, setGameStarted] = useState(false);
+   const getProgressKey = (m: MatchData) =>
+    `wr-turn-${m.id}-r${m.current_round}-p${m.current_phase || 1}`;
 
   useBackgroundMusic(gameStarted && !showMenu);
 
@@ -204,10 +206,37 @@ const MultiplayerGamePage = () => {
     const blockedWords = match.shared_used_words || [];
     const maxMoves = getMovesForPhase(match.mode, currentPhase);
 
+        try {
+      const raw = localStorage.getItem(getProgressKey(match));
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (saved && Array.isArray(saved.grid) && saved.grid.length > 0) {
+          game.startFromState(saved.grid, saved.movesLeft, blockedWords);
+          game.restoreSavedGame(saved);
+          setGameStarted(true);
+          return;
+        }
+      }
+    } catch {}
     game.startFromState(grid, maxMoves, blockedWords);
     setGameStarted(true);
   }, [match, user, dictLoading, gameStarted]);
 
+  useEffect(() => {
+    if (!match || !user || !gameStarted) return;
+    if (match.current_turn !== user.id) return;
+    if (game.gameOver) return;
+    try {
+      localStorage.setItem(getProgressKey(match), JSON.stringify({
+        grid: game.grid,
+        movesLeft: game.movesLeft,
+        score: game.score,
+        usedWords: game.usedWords,
+        movesUsed: game.movesUsed,
+        freeMovesRemaining: game.freeMovesRemaining,
+      }));
+    } catch {}
+  }, [game.grid, game.movesLeft, game.score, game.usedWords, game.movesUsed, game.freeMovesRemaining, gameStarted, match, user]);
   useEffect(() => {
     if (game.lastFoundWord) playWordFound();
   }, [game.lastFoundWord, playWordFound]);
@@ -245,6 +274,7 @@ const MultiplayerGamePage = () => {
       if (error) throw error;
 
       setMatch(data.match as MatchData);
+      try { localStorage.removeItem(getProgressKey(match)); } catch {}
       setGameStarted(false);
       playGameOver();
     } catch (err: any) {
