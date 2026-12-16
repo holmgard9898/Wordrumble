@@ -97,7 +97,7 @@ const PowerupShop = () => {
                 disabled={!canAfford || buying}
                 className="gap-1 shrink-0"
                 style={{
-                  backgroundImage: 'url(/nine_slice_knot_square.png)',
+                  backgroundImage: 'url(./nine_slice_knot_square.png)',
                   backgroundSize: '100% 100%',
                   backgroundRepeat: 'no-repeat',
                   backgroundColor: 'transparent',
