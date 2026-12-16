@@ -41,4 +41,4 @@ We will delete your profile, matches, and chat messages connected to your accoun
 
 ## Contact
 
-If you have questions about this policy or want your data deleted, contact us at: [SÄTT IN MEJL DU KOMMER IN PÅ HÄR]
+If you have questions about this policy or want your data deleted, contact us at: gustav.holmgard@gmail.com
