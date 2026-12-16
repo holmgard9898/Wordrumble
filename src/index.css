@@ -90,7 +90,7 @@
   color: hsl(var(--parchment-ink)) !important;
   background: transparent !important;
   border: 18px solid transparent !important;
-  border-image: url('/nine_slice_knot_square.png') 110 fill / 18px stretch !important;
+  border-image: url('./nine_slice_knot_square.png') 110 fill / 18px stretch !important;
   border-radius: 0 !important;
   box-shadow: 0 16px 36px hsl(var(--parchment-ink) / 0.3) !important;
   font-family: Georgia, 'Times New Roman', serif;
