@@ -16,6 +16,19 @@ import { useSettings } from '@/contexts/SettingsContext';
 import { BubbleTitle } from '@/components/BubbleTitle';
 import { BackButton } from '@/components/MenuButton';
 
+// SAMMA SOM INSTÄLLNINGAR - border-image, ingen backgroundImage, ingen skugga
+const parchmentCard = {
+  border: '18px solid transparent',
+  borderImageSource: 'url(./nine_slice_knot_square.png)',
+  borderImageSlice: '30 fill',
+  borderImageWidth: '18px',
+  borderImageOutset: '-1px',
+  borderImageRepeat: 'round',
+  backgroundColor: 'transparent',
+  boxSizing: 'border-box',
+} as const;
+
+
 const MultiplayerMenu = () => {
   useMenuMusic();
   const navigate = useNavigate();
@@ -142,17 +155,17 @@ const MultiplayerMenu = () => {
       ) : (
         <>
           <div className="w-full max-w-md space-y-3 mb-6">
-            <p className="text-white/50 text-xs font-semibold uppercase tracking-wider">{t.challenge}</p>
-            <button onClick={handleRandomClick} className="w-full rounded-3xl p-4 flex items-center gap-4 transition-all hover:scale-[1.01] active:scale-[0.98] backdrop-blur-2xl shadow-lg" style={{ background: 'rgba(30,18,60,0.85)', border: '1px solid rgba(168,85,247,0.45)' }}>
+            <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: '#4a2f1a' }}>{t.challenge}</p>
+            <button onClick={handleRandomClick} className="w-full rounded-3xl p-4 flex items-center gap-4 transition-all hover:scale-[1.01] active:scale-[0.98] backdrop-blur-2xl shadow-lg" style={{ background: 'rgba(30,18,60,0.97)', border: '1px solid rgba(168,85,247,0.6)', }}>
               <Shuffle className="w-6 h-6 text-purple-300" />
               <div className="text-left"><div className="text-white font-bold text-base">{t.randomOpponent}</div><div className="text-white/70 text-xs">{t.meetRandomPlayer}</div></div>
             </button>
-            <button onClick={() => { playClick(); setFriendDrawerOpen(true); }} className="w-full rounded-3xl p-4 flex items-center gap-4 transition-all hover:scale-[1.01] active:scale-[0.98] relative backdrop-blur-2xl shadow-lg" style={{ background: 'rgba(30,18,60,0.85)', border: '1px solid rgba(168,85,247,0.45)' }}>
+            <button onClick={() => { playClick(); setFriendDrawerOpen(true); }} className="w-full rounded-3xl p-4 flex items-center gap-4 transition-all hover:scale-[1.01] active:scale-[0.98] relative backdrop-blur-2xl shadow-lg" style={{ background: 'rgba(30,18,60,0.97)', border: '1px solid rgba(168,85,247,0.6)', }}>
               <Users className="w-6 h-6 text-purple-300" />
               <div className="text-left flex-1"><div className="text-white font-bold text-base">{t.friend}</div><div className="text-white/70 text-xs">{t.challengeFriend}</div></div>
               {pendingRequestCount > 0 && <span className="flex items-center gap-1 px-2 py-1 rounded-full bg-red-500 text-white text-xs font-bold animate-pulse"><Bell className="w-3 h-3" /> {pendingRequestCount}</span>}
             </button>
-            <button onClick={() => { playClick(); toast.info(t.comingSoon + '!'); }} className="w-full rounded-3xl p-4 flex items-center gap-4 transition-all hover:scale-[1.01] active:scale-[0.98] opacity-70 backdrop-blur-2xl shadow-lg" style={{ background: 'rgba(30,18,60,0.85)', border: '1px solid rgba(168,85,247,0.45)' }}>
+            <button onClick={() => { playClick(); toast.info(t.comingSoon + '!'); }} className="w-full rounded-3xl p-4 flex items-center gap-4 transition-all hover:scale-[1.01] active:scale-[0.98] opacity-70 backdrop-blur-2xl shadow-lg" style={{ background: 'rgba(30,18,60,0.97)', border: '1px solid rgba(168,85,247,0.6)', }}>
               <Bot className="w-6 h-6 text-purple-300" />
               <div className="text-left"><div className="text-white font-bold text-base">{t.computer}</div><div className="text-white/70 text-xs">{t.playVsAI}</div></div>
             </button>

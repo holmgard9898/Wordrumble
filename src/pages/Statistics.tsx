@@ -262,17 +262,17 @@ const Statistics = () => {
             ) : (
               <div className="space-y-3">
                 <div className="flex gap-2">
-                  <div className="flex-1 rounded-xl p-3 text-center backdrop-blur-2xl shadow-lg" style={{ background: 'rgba(15,55,30,0.88)', border: '1px solid rgba(34,197,94,0.5)' }}>
-                    <p className="text-green-300 text-xs font-semibold">{t.wins}</p>
-                    <p className="text-white text-2xl font-bold">{onlineStats.wins}</p>
+                  <div className="flex-1 rounded-xl p-3 text-center" style={{ ...parchmentCard, padding: '12px' }}>
+                    <p className="text-xs font-semibold" style={{ color: '#15803d' }}>{t.wins}</p>
+                    <p className="text-2xl font-bold" style={{ color: '#4a2f1a' }}>{onlineStats.wins}</p>
                   </div>
-                  <div className="flex-1 rounded-xl p-3 text-center backdrop-blur-2xl shadow-lg" style={{ background: 'rgba(60,15,15,0.88)', border: '1px solid rgba(239,68,68,0.5)' }}>
-                    <p className="text-red-300 text-xs font-semibold">{t.losses}</p>
-                    <p className="text-white text-2xl font-bold">{onlineStats.losses}</p>
+                  <div className="flex-1 rounded-xl p-3 text-center" style={{ ...parchmentCard, padding: '12px' }}>
+                    <p className="text-xs font-semibold" style={{ color: '#dc2626' }}>{t.losses}</p>
+                    <p className="text-2xl font-bold" style={{ color: '#4a2f1a' }}>{onlineStats.losses}</p>
                   </div>
-                  <div className="flex-1 rounded-xl p-3 text-center backdrop-blur-2xl shadow-lg" style={{ background: 'rgba(20,18,40,0.9)', border: '1px solid rgba(255,255,255,0.25)' }}>
-                    <p className="text-white/80 text-xs font-semibold">{t.draws}</p>
-                    <p className="text-white text-2xl font-bold">{onlineStats.draws}</p>
+                  <div className="flex-1 rounded-xl p-3 text-center" style={{ ...parchmentCard, padding: '12px' }}>
+                    <p className="text-xs font-semibold" style={{ color: '#6b4a2a' }}>{t.draws}</p>
+                    <p className="text-2xl font-bold" style={{ color: '#4a2f1a' }}>{onlineStats.draws}</p>
                   </div>
                 </div>
                 <div style={{ ...parchmentCard, padding: '10px' }}>

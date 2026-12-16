@@ -303,7 +303,7 @@ export function FriendSearch({ onChallenge }: FriendSearchProps) {
           {/* Pending sent */}
           {pendingSent.length > 0 && (
             <div>
-              <p className="text-white/50 text-xs font-semibold uppercase mb-2">Skickade förfrågningar</p>
+              <p className="text-xs font-semibold uppercase mb-2" style={{ color: '#6b4a2a' }}>Skickade förfrågningar</p>
               {pendingSent.map((f) => {
                 const profile = getFriendProfile(f);
                 return (
@@ -316,9 +316,9 @@ export function FriendSearch({ onChallenge }: FriendSearchProps) {
                       <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/50 font-bold text-sm">
                         {profile?.display_name?.charAt(0)?.toUpperCase() || '?'}
                       </div>
-                      <span className="text-white/60 text-sm">{profile?.display_name || 'Okänd'}</span>
+                      <span className="text-sm" style={{ color: '#4a2f1a' }}>{profile?.display_name || 'Okänd'}</span>
                     </div>
-                    <span className="text-white/30 text-xs">Väntar...</span>
+                    <span className="text-xs" style={{ color: '#8a6a4a' }}>Väntar...</span>
                   </div>
                 );
               })}

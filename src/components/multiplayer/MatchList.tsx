@@ -7,6 +7,19 @@ import { Clock, Swords, ChevronRight, Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 
+// SAMMA SOM INSTÄLLNINGAR - border-image, ingen backgroundImage, ingen skugga
+const parchmentCard = {
+  border: '18px solid transparent',
+  borderImageSource: 'url(./nine_slice_knot_square.png)',
+  borderImageSlice: '30 fill',
+  borderImageWidth: '18px',
+  borderImageOutset: '-1px',
+  borderImageRepeat: 'round',
+  backgroundColor: 'transparent',
+  boxSizing: 'border-box',
+} as const;
+
+
 interface MatchRow {
   id: string; mode: string; status: string; current_turn: string | null;
   current_round: number; total_rounds: number; player1_id: string; player2_id: string | null;
@@ -141,12 +154,12 @@ export function MatchList() {
 
       {otherMatches.length > 0 && (
         <>
-          <p className="text-white/50 text-xs font-semibold uppercase tracking-wider mb-2">{t.activeMatches} ({otherMatches.length})</p>
+          <p className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: '#4a2f1a' }}>{t.activeMatches} ({otherMatches.length})</p>
           {otherMatches.map((match) => {
             const myTurn = isMyTurn(match);
             const sent = isSentInvitation(match);
             return (
-              <button key={match.id} onClick={() => navigate(`/match/${match.id}`)} className="w-full rounded-xl p-4 text-left transition-all hover:scale-[1.01] active:scale-[0.99] backdrop-blur-2xl shadow-lg" style={{ background: myTurn ? 'rgba(15,55,30,0.88)' : sent ? 'rgba(60,40,5,0.85)' : 'rgba(20,18,40,0.88)', border: `1px solid ${myTurn ? 'rgba(34,197,94,0.5)' : sent ? 'rgba(234,179,8,0.45)' : 'rgba(255,255,255,0.18)'}` }}>
+              <button key={match.id} onClick={() => navigate(`/match/${match.id}`)} className="w-full rounded-xl p-4 text-left transition-all hover:scale-[1.01] active:scale-[0.99] backdrop-blur-2xl shadow-lg" style={{ background: myTurn ? 'rgba(15,55,30,0.97)' : sent ? 'rgba(60,40,5,0.97)' : 'rgba(20,18,40,0.97)', border: `1px solid ${myTurn ? 'rgba(34,197,94,0.65)' : sent ? 'rgba(234,179,8,0.6)' : 'rgba(255,255,255,0.3)'}`, }}>
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">

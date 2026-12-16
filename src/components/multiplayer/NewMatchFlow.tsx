@@ -7,6 +7,19 @@ import { Timer, Zap, Star, Trophy, Loader2, X } from 'lucide-react';
 import { useSfx } from '@/hooks/useSfx';
 import { toast } from 'sonner';
 
+// SAMMA SOM INSTÄLLNINGAR - border-image, ingen backgroundImage, ingen skugga
+const parchmentCard = {
+  border: '18px solid transparent',
+  borderImageSource: 'url(./nine_slice_knot_square.png)',
+  borderImageSlice: '30 fill',
+  borderImageWidth: '18px',
+  borderImageOutset: '-1px',
+  borderImageRepeat: 'round',
+  backgroundColor: 'transparent',
+  boxSizing: 'border-box',
+} as const;
+
+
 type MatchMode = 'classic' | 'surge' | 'fiveplus' | 'oneword';
 
 interface NewMatchFlowProps {
@@ -131,8 +144,8 @@ export function NewMatchFlow({ challengeFriend, onCancel }: NewMatchFlowProps) {
     return (
       <div className="w-full max-w-md text-center py-8">
         <Loader2 className="w-10 h-10 text-purple-400 animate-spin mx-auto mb-4" />
-        <p className="text-white text-lg font-semibold mb-1">Söker motståndare...</p>
-        <p className="text-white/40 text-sm mb-4">
+        <p className="text-lg font-semibold mb-1" style={{ color: '#4a2f1a' }}>Söker motståndare...</p>
+        <p className="text-sm mb-4" style={{ color: '#6b4a2a' }}>
           {MODES.find(m => m.id === queuedMode)?.label || queuedMode}
         </p>
         <Button
@@ -149,7 +162,7 @@ export function NewMatchFlow({ challengeFriend, onCancel }: NewMatchFlowProps) {
   return (
     <div className="w-full max-w-md">
       <div className="flex items-center justify-between mb-4">
-        <p className="text-white/70 text-sm font-semibold">
+        <p className="text-sm font-semibold" style={{ color: '#4a2f1a' }}>
           {challengeFriend ? `Utmana ${challengeFriend.name}` : 'Välj spelläge'}
         </p>
         <Button
@@ -175,15 +188,14 @@ export function NewMatchFlow({ challengeFriend, onCancel }: NewMatchFlowProps) {
             }}
             className="w-full rounded-xl p-4 text-left transition-all hover:scale-[1.01] active:scale-[0.98]"
             style={{
-              background: `rgba(${mode.color},0.15)`,
-              border: `1px solid rgba(${mode.color},0.3)`,
+              ...parchmentCard,
             }}
           >
             <div className="flex items-center gap-3">
               <mode.icon className="w-5 h-5" style={{ color: `rgb(${mode.color})` }} />
               <div>
-                <span className="text-white font-semibold">{mode.label}</span>
-                <div className="text-white/50 text-xs">{mode.desc}</div>
+                <span className="font-semibold" style={{ color: '#4a2f1a' }}>{mode.label}</span>
+                <div className="text-xs" style={{ color: '#6b4a2a' }}>{mode.desc}</div>
               </div>
             </div>
           </button>
