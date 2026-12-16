@@ -35,7 +35,7 @@ const PANEL_GOAL: React.CSSProperties = {
   borderStyle: 'solid',
   borderWidth: '14px',
   borderColor: 'transparent',
-  borderImageSource: 'url(/nine_slice_knot_square.png)',
+  borderImageSource: 'url(./nine_slice_knot_square.png)',
   borderImageSlice: '110 fill',
   borderImageWidth: '14px',
   borderImageRepeat: 'stretch',
