@@ -12,7 +12,7 @@ export function useMenuMusic() {
     }
 
     if (!audioRef.current) {
-      const audio = new Audio('/music/background.mp3');
+      const audio = new Audio('./music/background.mp3');
       audio.loop = true;
       audioRef.current = audio;
     }
