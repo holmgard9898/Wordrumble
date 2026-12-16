@@ -50,21 +50,30 @@ const AuthPage = () => {
   };
 
   const handleGoogleAuth = async () => {
-    playClick();
-    const result = await lovable.auth.signInWithOAuth('google', { redirect_uri: window.location.origin });
-    if (result.error) { toast.error(t.googleLoginFailed); return; }
-    if (result.redirected) return;
-    navigate('/challenge');
-  };
+  playClick();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'auth-callback.html',
+      skipBrowserRedirect: true,
+    },
+  });
+  if (error) toast.error(error.message || 'Google-inloggning misslyckades');
+  if (data?.url) window.open(data.url, '_blank', 'noopener,noreferrer');
+};
 
   const handleFacebookAuth = async () => {
-    playClick();
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'facebook',
-      options: { redirectTo: window.location.origin + '/challenge' },
-    });
-    if (error) toast.error(error.message || 'Facebook-inloggning misslyckades');
-  };
+  playClick();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: 'facebook',
+    options: {
+      redirectTo: window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'auth-callback.html',
+      skipBrowserRedirect: true,
+    },
+  });
+  if (error) toast.error(error.message || 'Facebook-inloggning misslyckades');
+  if (data?.url) window.open(data.url, '_blank', 'noopener,noreferrer');
+};
 
   return (
     <div className={`min-h-screen flex flex-col items-center justify-center p-4 ${bg.className}`} style={bg.style}>
