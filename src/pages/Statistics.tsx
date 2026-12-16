@@ -20,7 +20,7 @@ interface OnlineStats {
 // SAMMA SOM INSTÄLLNINGAR — border-image, ingen backgroundImage, ingen skugga
 const parchmentCard = {
   border: '18px solid transparent',
-  borderImageSource: 'url(/nine_slice_knot_square.png)',
+  borderImageSource: 'url(./nine_slice_knot_square.png)',
   borderImageSlice: '30 fill',
   borderImageWidth: '18px',
   borderImageOutset: '-1px',
@@ -31,7 +31,7 @@ const parchmentCard = {
 
 const parchmentButton = {
   border: '12px solid transparent',
-  borderImageSource: 'url(/nine_slice_knot_square.png)',
+  borderImageSource: 'url(./nine_slice_knot_square.png)',
   borderImageSlice: '30 fill',
   borderImageWidth: '12px',
   borderImageOutset: '-1px',
@@ -43,7 +43,7 @@ const parchmentButton = {
 
 const parchmentDropdownList = {
   border: '18px solid transparent',
-  borderImageSource: 'url(/nine_slice_knot_square.png)',
+  borderImageSource: 'url(./nine_slice_knot_square.png)',
   borderImageSlice: '30 fill',
   borderImageWidth: '18px',
   borderImageOutset: '-1px',
