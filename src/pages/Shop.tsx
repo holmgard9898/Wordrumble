@@ -30,7 +30,7 @@ import forestBg from '@/assets/bg-forest.jpg';
 import spookyCastleBg from '@/assets/bg-spookycastle.jpg';
 
 // Pergament — samma 9-slice som MÅL-boxen i äventyret (bara för fyrkantiga knappar)
-const PARCHMENT_BG = 'url(/nine_slice_knot_square.png)';
+const PARCHMENT_BG = 'url(./nine_slice_knot_square.png)';
 const PARCHMENT_TEXT = '#4a2f1a';
 const PARCHMENT_SUBTEXT = '#6b4a2a';
 
@@ -152,7 +152,7 @@ const ArrowBtn = ({ direction, disabled, onClick: onArrowClick }: { direction: '
     disabled={disabled}
     className="shrink-0 w-10 h-10 flex items-center justify-center shadow-lg disabled:opacity-20 transition-all active:scale-90"
     style={{
-      backgroundImage: 'url(/circlepergament.png)',
+      backgroundImage: 'url(./circlepergament.png)',
       backgroundSize: '100% 100%',
       backgroundPosition: 'center',
       backgroundRepeat: 'no-repeat',
