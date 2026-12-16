@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes, useParams } from "react-router-dom";
+import { HashRouter, Route, Routes, useParams } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -36,29 +36,43 @@ const App = () => (
       <SettingsProvider>
         <Toaster />
         <Sonner />
-        <BrowserRouter>
+        <HashRouter>
           <RouteSeo />
-          <Routes>
-            <Route path="/" element={<MainMenu />} />
-            <Route path="/play" element={<SingleplayerMenu />} />
-            <Route path="/challenge" element={<MultiplayerMenu />} />
-            <Route path="/match/:matchId" element={<MultiplayerGamePage />} />
-            <Route path="/game/:mode" element={<GamePage />} />
-            <Route path="/settings" element={<SettingsPage />} />
-            <Route path="/statistics" element={<Statistics />} />
-            <Route path="/shop" element={<Shop />} />
-            <Route path="/shop/powerups" element={<PowerupShop />} />
-            <Route path="/daily" element={<DailyChallengePage />} />
-            <Route path="/auth" element={<AuthPage />} />
-            <Route path="/privacy" element={<PrivacyPage />} />
-            <Route path="/info" element={<InfoPage />} />
-            <Route path="/adventure" element={<AdventureMap />} />
-            <Route path="/adventure/map/2" element={<AdventureMap mapNumber={2} />} />
-            <Route path="/adventure/map/3" element={<AdventureMap mapNumber={3} />} />
-            <Route path="/adventure/:levelId" element={<AdventureLevelRoute />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
+          {/* Spel-skal: får aldrig bli större än fönstret det ligger i.
+              Sidor scrollar INNE i skalet, aldrig utanför det. */}
+          <div
+            style={{
+              width: "100%",
+              height: "100dvh",
+              maxHeight: "100dvh",
+              margin: "0 auto",
+              overflowX: "hidden",
+              overflowY: "auto",
+              position: "relative",
+            }}
+          >
+            <Routes>
+              <Route path="/" element={<MainMenu />} />
+              <Route path="/play" element={<SingleplayerMenu />} />
+              <Route path="/challenge" element={<MultiplayerMenu />} />
+              <Route path="/match/:matchId" element={<MultiplayerGamePage />} />
+              <Route path="/game/:mode" element={<GamePage />} />
+              <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/statistics" element={<Statistics />} />
+              <Route path="/shop" element={<Shop />} />
+              <Route path="/shop/powerups" element={<PowerupShop />} />
+              <Route path="/daily" element={<DailyChallengePage />} />
+              <Route path="/auth" element={<AuthPage />} />
+              <Route path="/privacy" element={<PrivacyPage />} />
+              <Route path="/info" element={<InfoPage />} />
+              <Route path="/adventure" element={<AdventureMap />} />
+              <Route path="/adventure/map/2" element={<AdventureMap mapNumber={2} />} />
+              <Route path="/adventure/map/3" element={<AdventureMap mapNumber={3} />} />
+              <Route path="/adventure/:levelId" element={<AdventureLevelRoute />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </div>
+        </HashRouter>
       </SettingsProvider>
     </TooltipProvider>
   </QueryClientProvider>
