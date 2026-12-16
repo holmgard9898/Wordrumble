@@ -7,7 +7,7 @@ export function useBackgroundMusic(playing: boolean) {
 
   useEffect(() => {
     if (!audioRef.current) {
-      const audio = new Audio('/music/background.mp3');
+      const audio = new Audio('./music/background.mp3');
       audio.loop = true;
       audioRef.current = audio;
     }
