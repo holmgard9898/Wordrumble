@@ -128,7 +128,7 @@ const AdventureMap = ({ mapNumber = 1 }: Props) => {
               {unlocked ? (
                 <div className="w-14 h-14 relative flex items-center justify-center text-2xl">
                   <img
-                    src={completed ? '/completedlevel.png' : '/currentlevel.png'}
+                    src={completed ? './completedlevel.png' : './currentlevel.png'}
                     alt={`Nivå ${lvl.number}`}
                     className="absolute inset-0 w-14 h-14 object-contain"
                     style={{ filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.4))' }}
@@ -143,7 +143,7 @@ const AdventureMap = ({ mapNumber = 1 }: Props) => {
               ) : (
                 <div className="w-14 h-14 relative flex items-center justify-center">
                   <img
-                    src="/lockedlevel.png"
+                    src="./lockedlevel.png"
                     alt={`Nivå ${lvl.number} låst`}
                     className="absolute inset-0 w-14 h-14 object-contain"
                     style={{ filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.4))' }}
