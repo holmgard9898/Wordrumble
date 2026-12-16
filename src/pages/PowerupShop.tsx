@@ -80,7 +80,7 @@ const PowerupShop = () => {
           const owned = inventory[p.id] ?? 0;
           const canAfford = coins >= POWERUP_COST;
           return (
-            <div key={p.id} className="rounded-2xl p-4 flex items-center gap-4" style={{ backgroundImage: 'url(/nine_slice_knot_square.png)', backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat', border: 'none', boxShadow: '0 4px 16px rgba(0,0,0,0.25)' }}>
+            <div key={p.id} className="rounded-2xl p-4 flex items-center gap-4" style={{ backgroundImage: 'url(./nine_slice_knot_square.png)', backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat', border: 'none', boxShadow: '0 4px 16px rgba(0,0,0,0.25)' }}>
               <div className="w-14 h-14 flex items-center justify-center text-4xl shrink-0" style={{ background: 'transparent' }}>
                 {p.emoji}
               </div>
