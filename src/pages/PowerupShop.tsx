@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Coins, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -37,14 +38,26 @@ const PowerupShop = () => {
   const { settings } = useSettings();
   const { inventory, add } = usePowerupInventory();
   const lang = settings.language;
+  const purchaseLock = useRef(false);
+  const [buying, setBuying] = useState(false);
 
-  const buy = (id: PowerupId) => {
+  const buy = async (id: PowerupId) => {
+    if (purchaseLock.current) return;
+    purchaseLock.current = true;
+    setBuying(true);
     playClick();
-    if (spendCoins(POWERUP_COST)) {
-      add(id, 1);
-      toast.success(lang === 'sv' ? 'Powerup köpt!' : 'Powerup purchased!');
-    } else {
-      toast.error(lang === 'sv' ? 'För få mynt' : 'Not enough coins');
+    try {
+      if (await spendCoins(POWERUP_COST)) {
+        add(id, 1);
+        toast.success(lang === 'sv' ? 'Powerup köpt!' : 'Powerup purchased!');
+      } else {
+        toast.error(lang === 'sv' ? 'För få mynt' : 'Not enough coins');
+      }
+    } catch {
+      toast.error(lang === 'sv' ? 'Köpet kunde inte genomföras. Försök igen.' : 'Purchase could not be completed. Try again.');
+    } finally {
+      purchaseLock.current = false;
+      setBuying(false);
     }
   };
 
@@ -80,7 +93,8 @@ const PowerupShop = () => {
               </div>
               <Button
                 onClick={() => buy(p.id)}
-                disabled={!canAfford}
+                aria-label={`${lang === 'sv' ? 'Köp' : 'Buy'} ${lang === 'sv' ? p.nameSv : p.nameEn}`}
+                disabled={!canAfford || buying}
                 className="gap-1 shrink-0"
                 style={{
                   backgroundImage: 'url(/nine_slice_knot_square.png)',

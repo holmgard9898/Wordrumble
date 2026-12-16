@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Coins, Check, ChevronLeft, ChevronRight, Lock, Video, HelpCircle } from 'lucide-react';
@@ -85,6 +86,9 @@ const Shop = () => {
   const { t } = useTranslation();
   const [infoItem, setInfoItem] = useState<{ name: string; description: string; method: UnlockMethod; cost?: number; itemId: string } | null>(null);
 
+  const purchaseLock = useRef(false);
+  const [buying, setBuying] = useState(false);
+
   const VISIBLE = 3;
   const [bgStart, setBgStart] = useState(() => { const idx = bgShopItems.findIndex(o => o.bgId === settings.background); return Math.max(0, Math.min(idx, bgShopItems.length - VISIBLE)); });
   const canLeft = bgStart > 0; const canRight = bgStart + VISIBLE < bgShopItems.length;
@@ -116,10 +120,19 @@ const Shop = () => {
     else setInfoItem({ name: itemNames[item.id] || item.name, description: item.unlockDescription, method: item.unlockMethod, cost: item.cost, itemId: item.id });
   };
 
-  const handleUnlock = () => {
-    if (!infoItem) return;
-    if (infoItem.method === 'coins' && infoItem.cost) { if (spendCoins(infoItem.cost)) { unlock(infoItem.itemId); setInfoItem(null); } }
-    else if (infoItem.method === 'ad') { unlock(infoItem.itemId); setInfoItem(null); }
+  const handleUnlock = async () => {
+    if (!infoItem || purchaseLock.current) return;
+    const item = infoItem;
+    purchaseLock.current = true;
+    setBuying(true);
+    try {
+      if (item.method === 'coins' && item.cost) {
+        if (await spendCoins(item.cost)) { unlock(item.itemId); setInfoItem(null); }
+        else toast.error(settings.language === 'sv' ? 'För få mynt' : 'Not enough coins');
+      } else if (item.method === 'ad') { unlock(item.itemId); setInfoItem(null); }
+    } catch {
+      toast.error(settings.language === 'sv' ? 'Köpet kunde inte genomföras. Försök igen.' : 'Purchase could not be completed. Try again.');
+    } finally { purchaseLock.current = false; setBuying(false); }
   };
 
   const handleWatchAd = () => { playClick(); addCoins(10); };
@@ -205,7 +218,7 @@ const ArrowBtn = ({ direction, disabled, onClick: onArrowClick }: { direction: '
           </DialogHeader>
           <div className="flex flex-col gap-2 mt-2">
             {infoItem?.method === 'coins' && (
-              <Button onClick={handleUnlock} disabled={coins < (infoItem.cost ?? 0)} className="w-full gap-2" style={{ background: coins >= (infoItem.cost ?? 0) ? 'rgba(139,92,246,0.8)' : 'rgba(100,100,100,0.5)' }}>
+              <Button onClick={handleUnlock} disabled={buying || coins < (infoItem.cost ?? 0)} className="w-full gap-2" style={{ background: coins >= (infoItem.cost ?? 0) ? 'rgba(139,92,246,0.8)' : 'rgba(100,100,100,0.5)' }}>
                 <Coins className="w-4 h-4 text-yellow-400" /> {t.buyFor} {infoItem.cost} coins
               </Button>
             )}

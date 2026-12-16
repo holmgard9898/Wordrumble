@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useParams } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -21,6 +21,12 @@ import AdventureMap from "./pages/AdventureMap";
 import AdventureGamePage from "./pages/AdventureGamePage";
 import InfoPage from "./pages/InfoPage";
 import { RouteSeo } from "./components/RouteSeo";
+
+// A new level must never render with the previous level's score or save effects.
+export const AdventureLevelRoute = () => {
+  const { levelId } = useParams();
+  return <AdventureGamePage key={levelId} />;
+};
 
 const queryClient = new QueryClient();
 
@@ -49,7 +55,7 @@ const App = () => (
             <Route path="/adventure" element={<AdventureMap />} />
             <Route path="/adventure/map/2" element={<AdventureMap mapNumber={2} />} />
             <Route path="/adventure/map/3" element={<AdventureMap mapNumber={3} />} />
-            <Route path="/adventure/:levelId" element={<AdventureGamePage />} />
+            <Route path="/adventure/:levelId" element={<AdventureLevelRoute />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

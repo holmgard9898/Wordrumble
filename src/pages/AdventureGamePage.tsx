@@ -206,7 +206,7 @@ const AdventureGamePage = () => {
   }, [loading, levelId, settings.language]);
 
   useEffect(() => {
-    if (loading || game.gameOver || showSuccess) return;
+    if (loading || !ready || game.gameOver || showSuccess) return;
     if (game.movesUsed === 0 && game.usedWords.length === 0) return;
     savedGame.save({
       grid: game.grid,
@@ -216,7 +216,7 @@ const AdventureGamePage = () => {
       movesUsed: game.movesUsed,
       freeMovesRemaining: game.freeMovesRemaining,
     });
-  }, [loading, game.gameOver, showSuccess, game.grid, game.movesLeft, game.score, game.usedWords, game.movesUsed, game.freeMovesRemaining, savedGame]);
+  }, [loading, ready, game.gameOver, showSuccess, game.grid, game.movesLeft, game.score, game.usedWords, game.movesUsed, game.freeMovesRemaining, savedGame]);
 
   useEffect(() => {
     if (showSuccess || game.gameOver) savedGame.clear();
