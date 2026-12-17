@@ -1,4 +1,4 @@
---# Word Rumble
+# Word Rumble
 
 Word Rumble is a free word game. Play solo, challenge friends in Battle Mode, and climb the leaderboard.
 
