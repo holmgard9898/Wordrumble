@@ -21,8 +21,23 @@ import AdventureMap from "./pages/AdventureMap";
 import AdventureGamePage from "./pages/AdventureGamePage";
 import InfoPage from "./pages/InfoPage";
 import { RouteSeo } from "./components/RouteSeo";
+import { supabase } from "./integrations/supabase/client";
 
 const queryClient = new QueryClient();
+
+
+// wr_access_token_fix: fånga #access_token innan HashRouter tror att det är en sida
+if (typeof window !== "undefined" && window.location.hash.includes("access_token")) {
+  const _params = new URLSearchParams(window.location.hash.replace(/^#\/?/, ""));
+  const _at = _params.get("access_token");
+  const _rt = _params.get("refresh_token");
+  if (_at && _rt) {
+    supabase.auth.setSession({ access_token: _at, refresh_token: _rt });
+    window.location.hash = "#/";
+  } else {
+    window.location.hash = "#/";
+  }
+}
 
 const App = () => (
   <QueryClientProvider client={queryClient}>

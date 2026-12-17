@@ -51,6 +51,7 @@ const AuthPage = () => {
 
   const handleGoogleAuth = async () => {
   playClick();
+  localStorage.setItem("wr_return_url", window.location.href);
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: {
@@ -64,6 +65,7 @@ const AuthPage = () => {
 
   const handleFacebookAuth = async () => {
   playClick();
+  localStorage.setItem("wr_return_url", window.location.href);
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'facebook',
     options: {
