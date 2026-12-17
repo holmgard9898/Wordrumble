@@ -1,0 +1,10 @@
+{
+  "instant_games": {
+    "platforms": [
+      "WEB",
+      "MOBILE"
+    ],
+    "orientation": "PORTRAIT",
+    "navigation_menu_version": "NAV_FLOATING"
+  }
+}
