@@ -1,6 +1,6 @@
---# Word Rumble - Privacy Policy
+# Word Rumble - Privacy Policy
 
-Last updated: December 16, 2026
+Last updated: December 17, 2026
 
 Word Rumble is a free-to-play web word game. This Privacy Policy explains what data is collected when you play Word Rumble and log in to Battle Mode.
 
@@ -10,7 +10,7 @@ If you play without logging in, we do not collect personal information.
 
 If you log in to Battle Mode, we store:
 - Display name you choose
-- Email address, only if your login provider shares it (Google, 【entity-Facebook¦canonical_name=Facebook】, or email login). 【entity-Facebook¦canonical_name=Facebook】 accounts without an email can still play.
+- Email address, only if your login provider shares it (Google, Facebook, or email login). Facebook accounts without an email can still play.
 - User ID
 - Game data: matches, moves, scores, progress, and chat messages in matches you join
 
@@ -41,4 +41,4 @@ We will delete your profile, matches, and chat messages connected to your accoun
 
 ## Contact
 
-If you have questions about this policy or want your data deleted, contact us at: gustav.holmgard@gmail.com
+If you have questions about this policy or want your data deleted, contact us at: info@wordrumble.se
