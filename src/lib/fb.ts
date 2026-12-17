@@ -36,3 +36,36 @@ export async function initFacebookInstant(): Promise<void> {
     console.warn("[WordRumble FB] init misslyckades, startar anda", e);
   }
 }
+
+// Placement ID from Audience Network / Monetization Manager.
+// Set VITE_FB_REWARDED_PLACEMENT_ID in .env when created.
+const REWARDED_PLACEMENT_ID = (import.meta.env.VITE_FB_REWARDED_PLACEMENT_ID as string) || '';
+
+let preloadedAd: any = null;
+
+export async function preloadRewardedAd(): Promise<void> {
+  if (!isFacebookInstant() || !REWARDED_PLACEMENT_ID || preloadedAd) return;
+  try {
+    const fb = (window as any).FBInstant;
+    preloadedAd = await fb.getRewardedVideoAsync(REWARDED_PLACEMENT_ID);
+    await preloadedAd.loadAsync();
+  } catch {
+    preloadedAd = null;
+  }
+}
+
+export async function showRewardedAd(): Promise<boolean> {
+  if (!isFacebookInstant() || !REWARDED_PLACEMENT_ID) return false;
+  try {
+    if (!preloadedAd) await preloadRewardedAd();
+    if (!preloadedAd) return false;
+    const ad = preloadedAd;
+    preloadedAd = null;
+    await ad.showAsync();
+    preloadRewardedAd();
+    return true;
+  } catch {
+    preloadedAd = null;
+    return false;
+  }
+}

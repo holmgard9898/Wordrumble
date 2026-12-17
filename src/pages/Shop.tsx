@@ -10,6 +10,7 @@ import { useMenuMusic } from '@/hooks/useMenuMusic';
 import { useCoins } from '@/hooks/useCoins';
 import { useUnlocks } from '@/hooks/useUnlocks';
 import { useTranslation } from '@/hooks/useTranslation';
+import { showRewardedAd } from '@/lib/fb';
 import { bgShopItems, tileShopItems, miscShopItems, type UnlockMethod } from '@/data/shopData';
 import { BUBBLE_COLOR_STYLES, type BubbleColor } from '@/data/gameConstants';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -129,13 +130,13 @@ const Shop = () => {
       if (item.method === 'coins' && item.cost) {
         if (await spendCoins(item.cost)) { unlock(item.itemId); setInfoItem(null); }
         else toast.error(settings.language === 'sv' ? 'För få mynt' : 'Not enough coins');
-      } else if (item.method === 'ad') { unlock(item.itemId); setInfoItem(null); }
+      } else if (item.method === 'ad') { if (await showRewardedAd()) { unlock(item.itemId); setInfoItem(null); } else toast.error(settings.language === 'sv' ? 'Reklam är inte tillgänglig här' : 'Ads are not available here'); }
     } catch {
       toast.error(settings.language === 'sv' ? 'Köpet kunde inte genomföras. Försök igen.' : 'Purchase could not be completed. Try again.');
     } finally { purchaseLock.current = false; setBuying(false); }
   };
 
-  const handleWatchAd = () => { playClick(); addCoins(10); };
+  const handleWatchAd = async () => { playClick(); if (await showRewardedAd()) addCoins(10); else toast.error(settings.language === 'sv' ? 'Reklam är inte tillgänglig här' : 'Ads are not available here'); };
 
   const renderCard = (opt: { id: string; name: string; preview: React.ReactNode }, isActive: boolean, locked: boolean, unlockMethod: UnlockMethod, onSelect: () => void) => (
     <button key={opt.id} onClick={onSelect} className="relative rounded-2xl overflow-hidden transition-all hover:scale-[1.03] active:scale-[0.97] flex-1" style={{ border: isActive ? '3px solid rgba(139,92,246,0.8)' : '3px solid rgba(255,255,255,0.1)', boxShadow: isActive ? '0 0 20px rgba(139,92,246,0.3)' : 'none' }}>
