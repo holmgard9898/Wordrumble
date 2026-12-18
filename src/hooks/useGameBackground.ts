@@ -12,6 +12,10 @@ import storybookBg from '@/assets/bg-storybook.jpg';
 import moonBg from '@/assets/bg-moon.jpg';
 import forestBg from '@/assets/bg-forest.jpg';
 import spookyCastleBg from '@/assets/bg-spookycastle.jpg';
+import christmasBg from '@/assets/bg-christmas.jpg';
+
+
+
 
 const BG_IMAGES: Partial<Record<GameBackground, string>> = {
   storybook: storybookBg,
@@ -27,6 +31,7 @@ const BG_IMAGES: Partial<Record<GameBackground, string>> = {
   moon: moonBg,
   forest: forestBg,
   spookycastle: spookyCastleBg,
+  christmas: christmasBg,
 };
 
 /**
