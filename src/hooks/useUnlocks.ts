@@ -8,6 +8,7 @@ const DEFAULT_UNLOCKS = new Set([
   'bg-storybook',
   'tile-bubble',
   'tile-shapes',
+  'bg-christmas',
 ]);
 
 export function useUnlocks() {
