@@ -34,6 +34,8 @@ export const bgShopItems: BgShopItem[] = [
   { id: 'bg-cave', bgId: 'cave', name: 'Cave', unlockMethod: 'achievement', unlockDescription: 'Reach the first cave level in Adventure Mode.' },
   { id: 'bg-moon', bgId: 'moon', name: 'Moon', unlockMethod: 'achievement', unlockDescription: 'Reach the Moon Landing level in Adventure Mode.' },
   { id: 'bg-forest', bgId: 'forest', name: 'Forest', unlockMethod: 'achievement', unlockDescription: 'Combine a secret word to unlock.' },
+  { id: 'bg-christmas', bgId: 'christmas', name: 'Christmas', unlockMethod: 'free', unlockDescription: 'Unlocked from the start!' },
+
 ];
 
 export const tileShopItems: TileShopItem[] = [
