@@ -29,6 +29,7 @@ import storybookBg from '@/assets/bg-storybook.jpg';
 import moonBg from '@/assets/bg-moon.jpg';
 import forestBg from '@/assets/bg-forest.jpg';
 import spookyCastleBg from '@/assets/bg-spookycastle.jpg';
+import christmasBg from '@/assets/bg-christmas.jpg';
 
 // Pergament — samma 9-slice som MÅL-boxen i äventyret (bara för fyrkantiga knappar)
 const PARCHMENT_BG = 'url(./nine_slice_knot_square.png)';
@@ -50,6 +51,7 @@ const bgPreviews: Record<GameBackground, React.ReactNode> = {
   moon: <img src={moonBg} alt="Moon" className="w-full h-full object-cover rounded-xl" loading="lazy" />,
   forest: <img src={forestBg} alt="Forest" className="w-full h-full object-cover rounded-xl" loading="lazy" />,
   spookycastle: <img src={spookyCastleBg} alt="Spooky Castle" className="w-full h-full object-cover rounded-xl" loading="lazy" />,
+  christmas: <img src={christmasBg} alt="Christmas" className="w-full h-full object-cover rounded-xl" loading="lazy" />,
 };
 
 const tileColors: BubbleColor[] = ['red', 'green', 'blue', 'yellow', 'pink'];
@@ -107,6 +109,7 @@ const Shop = () => {
     'bg-shipwreck': t.shopShipwreck, 'bg-city': t.shopCity, 'bg-underwater': t.shopUnderwater, 'bg-cave': t.shopCave,
     'bg-forest': t.shopForest,
     'tile-bubble': t.shopBubbles, 'tile-rubik': 'Rubik', 'tile-shapes': t.shopShapes, 'tile-soapbubble': t.shopSoapBubbles, 'tile-sports': t.shopSport,
+    'bg-christmas': t.shopChristmas,
   };
 
   const handleBgClick = (item: typeof bgShopItems[0]) => {
