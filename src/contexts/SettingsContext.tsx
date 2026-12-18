@@ -16,7 +16,7 @@ function detectBrowserLanguage(): GameLanguage {
 
 export type GameBackground =
   | 'default' | 'storybook' | 'clouds' | 'wood' | 'space' | 'volcano' | 'beach'
-  | 'underwater' | 'shipwreck' | 'cave' | 'city' | 'moon' | 'forest' | 'spookycastle';
+  | 'underwater' | 'shipwreck' | 'cave' | 'city' | 'moon' | 'forest' | 'spookycastle' | 'christmas' ;
 export type TileStyle = 'bubble' | 'rubik' | 'shapes' | 'soapbubble' | 'sports';
 
 interface Settings {
