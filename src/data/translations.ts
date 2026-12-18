@@ -768,6 +768,8 @@ const translations = {
   shopUnderwater: { en: 'Underwater', sv: 'Under Havet', de: 'Unter Wasser', es: 'Bajo el Agua', fr: 'Sous la Mer', it: 'Sott\'acqua', pt: 'Submarino', nl: 'Onderwater', no: 'Under Vann', da: 'Under Vand', fi: 'Veden alla' },
   shopCave: { en: 'Cave', sv: 'Grotta', de: 'Höhle', es: 'Cueva', fr: 'Grotte', it: 'Grotta', pt: 'Caverna', nl: 'Grot', no: 'Hule', da: 'Hule', fi: 'Luola' },
   shopAdventureDesc: { en: 'Embark on a treasure-map journey!', sv: 'Ge dig ut på en skattkarteresa!', de: 'Begib dich auf eine Schatzkartenreise!', es: '¡Embárcate en un viaje del mapa del tesoro!', fr: 'Partez pour un voyage de carte au trésor !', it: 'Parti per un viaggio sulla mappa del tesoro!', pt: 'Embarque numa jornada do mapa do tesouro!', nl: 'Ga op een schatkaartreis!', no: 'Dra på en skattekartreise!', da: 'Tag på en skattekortrejse!', fi: 'Lähde aarrekarttamatkalle!' },
+  shopChristmas: { en: 'Christmas', sv: 'Julmys', de: 'Weihnachten', es: 'Navidad', fr: 'Noël', it: 'Natale', pt: 'Natal', nl: 'Kerstmis', no: 'Jul', da: 'Jul', fi: 'Joulu' },
+
 
   // ─── Adventure ───
   adventureTitle: { en: 'Adventure', sv: 'Äventyr', de: 'Abenteuer', es: 'Aventura', fr: 'Aventure', it: 'Avventura', pt: 'Aventura', nl: 'Avontuur', no: 'Eventyr', da: 'Eventyr', fi: 'Seikkailu' },
