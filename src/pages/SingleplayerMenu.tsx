@@ -23,11 +23,11 @@ interface ModeData {
   infoKey: 'infoClassic' | 'infoSurge' | 'infoFiveplus' | 'infoOneword' | 'infoBomb';
 }
 
-const LockOverlay = () => (
+const LockOverlay = ({ label }: { label?: string }) => (
   <div className="absolute inset-0 z-20 pointer-events-none flex items-center justify-center">
     <img
       src="./lock.png"
-      alt="Låst"
+      alt={label || "Spelläget är låst"}
       className="w-12 h-12 object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.55)]"
     />
   </div>
