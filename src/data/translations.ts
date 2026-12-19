@@ -792,31 +792,6 @@ const translations = {
   adventurePlayAgain: { en: 'Play again', sv: 'Spela igen', de: 'Nochmal spielen', es: 'Jugar de nuevo', fr: 'Rejouer', it: 'Gioca ancora', pt: 'Jogar de novo', nl: 'Opnieuw spelen', no: 'Spill igjen', da: 'Spil igen', fi: 'Pelaa uudelleen' },
   adventureCongrats: { en: 'Congratulations!', sv: 'Grattis!', de: 'Glückwunsch!', es: '¡Felicidades!', fr: 'Félicitations !', it: 'Congratulazioni!', pt: 'Parabéns!', nl: 'Gefeliciteerd!', no: 'Gratulerer!', da: 'Tillykke!', fi: 'Onnittelut!' },
   adventureLoading: { en: 'Loading...', sv: 'Laddar...', de: 'Lädt...', es: 'Cargando...', fr: 'Chargement...', it: 'Caricamento...', pt: 'Carregando...', nl: 'Laden...', no: 'Laster...', da: 'Indlæser...', fi: 'Ladataan...' },
-} as const;
-
-type TranslationKey = keyof typeof translations;
-
-export type Translations = { [K in TranslationKey]: string };
-
-export function getTranslations(lang: GameLanguage): Translations {
-  const result: Record<string, any> = {};
-  for (const key of Object.keys(translations) as TranslationKey[]) {
-    const val = translations[key];
-    if (Array.isArray((val as any).en)) {
-      result[key] = (val as any)[lang] ?? (val as any).en;
-    } else {
-      result[key] = (val as any)[lang] ?? (val as any).en;
-    }
-  }
-  return result as Translations;
-}
-
-// For array-type translations (mode info)
-type ArrayTranslationKey = 'infoClassic' | 'infoSurge' | 'infoFiveplus' | 'infoOneword' | 'infoBomb';
-
-export function getTranslationArray(lang: GameLanguage, key: ArrayTranslationKey): string[] {
-  const val = translations[key] as any;
-  return val[lang] ?? val.en;
 
   // ─── Magpie Tutorial ───
   tutWelcome: {
@@ -996,6 +971,29 @@ export function getTranslationArray(lang: GameLanguage, key: ArrayTranslationKey
     no: 'Juster lydeffekter, musikk, bakgrunn og spillspråk her.',
     da: 'Juster lydeffekter, musik, baggrund og spilsprog her.',
     fi: 'Määritä täällä äänitehosteet, musiikki, tausta ja pelikieli.'
-  },
+  },} as const;
 
+type TranslationKey = keyof typeof translations;
+
+export type Translations = { [K in TranslationKey]: string };
+
+export function getTranslations(lang: GameLanguage): Translations {
+  const result: Record<string, any> = {};
+  for (const key of Object.keys(translations) as TranslationKey[]) {
+    const val = translations[key];
+    if (Array.isArray((val as any).en)) {
+      result[key] = (val as any)[lang] ?? (val as any).en;
+    } else {
+      result[key] = (val as any)[lang] ?? (val as any).en;
+    }
+  }
+  return result as Translations;
+}
+
+// For array-type translations (mode info)
+type ArrayTranslationKey = 'infoClassic' | 'infoSurge' | 'infoFiveplus' | 'infoOneword' | 'infoBomb';
+
+export function getTranslationArray(lang: GameLanguage, key: ArrayTranslationKey): string[] {
+  const val = translations[key] as any;
+  return val[lang] ?? val.en;
 }
