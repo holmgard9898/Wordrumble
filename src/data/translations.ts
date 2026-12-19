@@ -817,4 +817,185 @@ type ArrayTranslationKey = 'infoClassic' | 'infoSurge' | 'infoFiveplus' | 'infoO
 export function getTranslationArray(lang: GameLanguage, key: ArrayTranslationKey): string[] {
   const val = translations[key] as any;
   return val[lang] ?? val.en;
+
+  // ─── Magpie Tutorial ───
+  tutWelcome: {
+    en: 'Bubbles must share the same color to form a word! Swipe the red letter down to complete the word.',
+    sv: 'Bokstäverna måste ha samma färg för att bilda ett ord! Svep ner den röda bokstaven så ordet blir komplett.',
+    de: 'Buchstaben müssen dieselbe Farbe haben! Wische den roten Buchstaben nach unten, um das Wort zu bilden.',
+    es: '¡Las letras deben tener el mismo color! Desliza la letra roja hacia abajo para completar la palabra.',
+    fr: 'Les lettres doivent être de la même couleur ! Glissez la lettre rouge vers le bas pour former le mot.',
+    it: 'Le lettere devono avere lo stesso colore! Scorri la lettera rossa verso il basso per formare la parola.',
+    pt: 'As letras devem ter a mesma cor! Deslize a letra vermelha para baixo para completar a palavra.',
+    nl: 'Letters moeten dezelfde kleur hebben! Veeg de rode letter omlaag om het woord compleet te maken.',
+    no: 'Bokstavene må ha samme farge for å danne et ord! Sveip den røde bokstaven ned for å fullføre ordet.',
+    da: 'Bogstaverne skal have samme farve for at danne et ord! Stryg det røde bogstav ned for at fuldføre ordet.',
+    fi: 'Kirjainten on oltava samanvärisiä sanan muodostamiseksi! Pyyhkäise punainen kirjain alas.'
+  },
+  tutSwipeHint: {
+    en: 'Swipe down to slide the letter into place!',
+    sv: 'Svep nedåt för att flytta bokstaven på plats!',
+    de: 'Wische nach unten, um den Buchstaben zu bewegen!',
+    es: '¡Desliza hacia abajo para mover la letra a su lugar!',
+    fr: 'Glissez vers le bas pour mettre la lettre en place !',
+    it: 'Scorri verso il basso per spostare la lettera!',
+    pt: 'Deslize para baixo para colocar a letra no lugar!',
+    nl: 'Veeg omlaag om de letter op zijn plek te schuiven!',
+    no: 'Sveip nedover for å flytte bokstaven på plass!',
+    da: 'Stryg ned for at flytte bogstavet på plads!',
+    fi: 'Pyyhkäise alas siirtääksesi kirjaimen paikalleen!'
+  },
+  tutWordFormed: {
+    en: 'Great job! You earned points, and used words cannot be formed again in this match.',
+    sv: 'Snyggt jobbat! Du fick poäng, och redan använda ord kan inte bildas igen i samma match.',
+    de: 'Toll gemacht! Du hast Punkte erzielt, und benutzte Wörter zählen nicht noch einmal.',
+    es: '¡Bien hecho! Ganaste puntos, y las palabras ya usadas no se pueden repetir en la partida.',
+    fr: 'Bravo ! Vous avez marqué des points, et les mots déjà utilisés ne peuvent plus être reformés.',
+    it: 'Ottimo lavoro! Hai ottenuto punti, e le parole già usate non possono essere ripetute.',
+    pt: 'Muito bem! Você ganhou pontos, e palavras já usadas não podem ser formadas novamente.',
+    nl: 'Goed gedaan! Je verdiende punten, en gebruikte woorden kunnen niet opnieuw worden gemaakt.',
+    no: 'Flott jobba! Du fikk poeng, og brukte ord kan ikke dannes på nytt i samme kamp.',
+    da: 'Godt klaret! Du fik point, og brugte ord kan ikke dannes igen i samme kamp.',
+    fi: 'Hienoa työtä! Sait pisteitä, eikä samoja sanoja voi muodostaa uudelleen tässä ottelussa.'
+  },
+  tutMovesExplain: {
+    en: 'Here are your remaining moves. Every swipe costs a move, but popping words is free!',
+    sv: 'Här ser du dina kvarvarande drag. Varje svep kostar ett drag, men att poppa ord är gratis!',
+    de: 'Hier siehst du deine verbleibenden Züge. Jeder Wisch kostet einen Zug, Wörter platzen ist gratis!',
+    es: 'Aquí ves tus movimientos restantes. ¡Mover cuesta un turno, pero explotar palabras es gratis!',
+    fr: 'Voici vos coups restants. Chaque glissement coûte un coup, mais éclater un mot est gratuit !',
+    it: 'Qui vedi le tue mosse rimaste. Ogni scorrimento costa una mossa, ma scoppiare parole è gratis!',
+    pt: 'Aqui estão seus movimentos restantes. Mover gasta uma jogada, mas estourar palavras é grátis!',
+    nl: 'Hier zie je je resterende zetten. Elke veeg kost een zet, maar woorden wegspelen is gratis!',
+    no: 'Her ser du gjenværende trekk. Hvert sveip koster ett trekk, men å poppe ord er gratis!',
+    da: 'Her ser du dine resterende træk. Hvert stryg koster et træk, men at poppe ord er gratis!',
+    fi: 'Tässä näet jäljellä olevat siirrot. Jokainen pyyhkäisy kuluttaa siirron, mutta sanat ovat ilmaisia!'
+  },
+  tutScoreExplain: {
+    en: 'Your total score. Longer words and color combos award generous bonus points!',
+    sv: 'Din totala poäng. Längre ord och färgkombinationer ger rejäla bonuspoäng!',
+    de: 'Dein Gesamtpunktestand. Längere Wörter und Farbkombos bringen riesige Boni!',
+    es: 'Tu puntuación total. ¡Palabras más largas y combos otorgan grandes bonificaciones!',
+    fr: 'Votre score total. Les mots plus longs et les combos accordent de gros bonus !',
+    it: 'Il tuo punteggio totale. Parole più lunghe e combo danno generosi punti bonus!',
+    pt: 'Sua pontuação total. Palavras mais longas e combos dão grandes bônus de pontos!',
+    nl: 'Je totale score. Langere woorden en kleurencombo\'s leveren flinke bonussen op!',
+    no: 'Din totale poengsum. Lengre ord og fargekombinasjoner gir store bonuspoeng!',
+    da: 'Din samlede score. Længere ord og farvekombinationer giver flotte bonuspoint!',
+    fi: 'Kokonaispisteesi. Pitemmät sanat ja väriyhdistelmät tuovat muhkeita bonuspisteitä!'
+  },
+  tutWordsBtnExplain: {
+    en: 'Tap here at any time to inspect all the words you have found so far.',
+    sv: 'Tryck här när som helst för att se alla ord du har hittat under matchen.',
+    de: 'Tippe hier, um jederzeit alle bisher gefundenen Wörter anzusehen.',
+    es: 'Toca aquí en cualquier momento para ver todas las palabras que has encontrado.',
+    fr: 'Appuyez ici à tout moment pour voir tous les mots trouvés durant la partie.',
+    it: 'Tocca qui in qualsiasi momento per vedere tutte le parole trovate finora.',
+    pt: 'Toque aqui a qualquer momento para ver todas as palavras encontradas.',
+    nl: 'Tik hier om op elk moment alle gevonden woorden van de ronde te bekijken.',
+    no: 'Trykk her når som helst for å se alle ordene du har funnet så langt.',
+    da: 'Tryk her når som helst for at se alle ord, du har fundet i runden.',
+    fi: 'Napauta tätä milloin tahansa nähdäksesi kaikki tähän mennessä löydetyt sanat.'
+  },
+  tutPlayOn: {
+    en: 'Now you know the basics! Play on and see how high a score you can reach!',
+    sv: 'Nu kan du grunderna! Spela vidare och se hur hög poäng du kan nå!',
+    de: 'Jetzt kennst du die Grundlagen! Spiele weiter und hole den Highscore!',
+    es: '¡Ya conoces lo básico! ¡Sigue jugando y consigue la puntuación más alta!',
+    fr: 'Vous connaissez les bases ! Continuez et obtenez le meilleur score possible !',
+    it: 'Ora conosci le basi! Continua a giocare e raggiungi il punteggio più alto!',
+    pt: 'Agora você conhece o básico! Continue jogando e faça a maior pontuação!',
+    nl: 'Nu ken je de basis! Speel verder en haal een zo hoog mogelijke score!',
+    no: 'Nå kan du det grunnleggende! Spill videre og få en så høy poengsum som mulig!',
+    da: 'Nu kan du det grundlæggende! Spil videre og få den højest mulige score!',
+    fi: 'Nyt osaat perusteet! Pelaa eteenpäin ja katso kuinka korkeat pisteet saat!'
+  },
+  tutNext: {
+    en: 'Next', sv: 'Nästa', de: 'Weiter', es: 'Siguiente', fr: 'Suivant', it: 'Avanti', pt: 'Avançar', nl: 'Volgende', no: 'Neste', da: 'Næste', fi: 'Seuraava'
+  },
+  tutGotIt: {
+    en: 'Got it!', sv: 'Uppfattat!', de: 'Verstanden!', es: '¡Entendido!', fr: 'Compris !', it: 'Capito!', pt: 'Entendi!', nl: 'Begrepen!', no: 'Forstått!', da: 'Forstået!', fi: 'Selvä!'
+  },
+  tutSkip: {
+    en: 'Skip', sv: 'Hoppa över', de: 'Überspringen', es: 'Omitir', fr: 'Passer', it: 'Salta', pt: 'Pular', nl: 'Overslaan', no: 'Hopp over', da: 'Spring over', fi: 'Ohita'
+  },
+  tutGameOverScore: {
+    en: 'Here is your final score and the words you found in your first match!',
+    sv: 'Här ser du din slutpoäng och orden du hittade under din första match!',
+    de: 'Hier ist dein Endpunktestand und die Wörter deiner ersten Partie!',
+    es: '¡Aquí está tu puntuación final y las palabras encontradas en tu primera partida!',
+    fr: 'Voici votre score final et les mots trouvés lors de votre première partie !',
+    it: 'Ecco il tuo punteggio finale e le parole trovate nella tua prima partita!',
+    pt: 'Aqui está sua pontuação final e as palavras encontradas na sua primeira partida!',
+    nl: 'Hier is je eindscore en de woorden die je in je eerste ronde hebt gevonden!',
+    no: 'Her er din endelige poengsum og ordene du fant i din første kamp!',
+    da: 'Her er din endelige score og de ord, du fandt i din første kamp!',
+    fi: 'Tässä on loppupisteesi ja ensimmäisessä pelissäsi löytämäsi sanat!'
+  },
+  tutGameOverCoins: {
+    en: 'You earned coins from your score and word lengths. Use them in the shop!',
+    sv: 'Du tjänade mynt från din poäng och långa ord. Använd dem i butiken!',
+    de: 'Du hast Münzen für deine Punkte und Wortlängen verdient. Nutze sie im Shop!',
+    es: '¡Ganaste monedas por tus puntos y palabras largas. ¡Úsalas en la tienda!',
+    fr: 'Vous avez gagné des pièces grâce à votre score et vos mots longs. Utilisez-les dans la boutique !',
+    it: 'Hai guadagnato monete dai tuoi punti e dalla lunghezza delle parole. Usale nel negozio!',
+    pt: 'Você ganhou moedas pelos seus pontos e palavras longas. Use-as na loja!',
+    nl: 'Je hebt munten verdiend met je score en woordlengtes. Gebruik ze in de winkel!',
+    no: 'Du tjente mynter basert på poeng og ordlengde. Bruk dem i butikken!',
+    da: 'Du tjente mønter fra din score og ordlængder. Brug dem i butikken!',
+    fi: 'Ansaitsit kolikoita pisteistäsi ja sanojen pituuksista. Käytä niitä kaupassa!'
+  },
+  tutGameOverButtons: {
+    en: 'Tap New Game to play again immediately, or Main Menu to explore more.',
+    sv: 'Tryck på Nytt spel för att köra direkt igen, eller Huvudmeny för att utforska mer.',
+    de: 'Tippe auf Neues Spiel für eine neue Runde oder Hauptmenü für mehr.',
+    es: 'Toca Nueva partida para jugar de nuevo, o Menú principal para explorar más.',
+    fr: 'Appuyez sur Nouvelle partie pour rejouer, ou Menu principal pour explorer.',
+    it: 'Tocca Nuova partita per rigiocare subito, oppure Menu principale per esplorare.',
+    pt: 'Toque em Novo jogo para jogar de novo, ou Menu principal para explorar.',
+    nl: 'Tik op Nieuw spel om meteen weer te spelen, of Hoofdmenu om meer te ontdekken.',
+    no: 'Trykk på Nytt spill for å spille igjen, eller Hovedmeny for å utforske mer.',
+    da: 'Tryk på Nyt spil for at spille igen med det samme, eller Hovedmenu for at udforske mere.',
+    fi: 'Paina Uusi peli pelataksesi heti uudelleen, tai Päävalikko tutkiaksesi lisää.'
+  },
+  tutMenuModes: {
+    en: 'Here you find Classic, Word Surge, Bomb Mode and more singleplayer modes!',
+    sv: 'Här hittar du Classic, Word Surge, Bomb Mode och fler roliga spellägen!',
+    de: 'Hier findest du Classic, Word Surge, Bombenmodus und weitere Spielmodi!',
+    es: '¡Aquí encuentras Clásico, Word Surge, Modo Bomba y más modos de juego!',
+    fr: 'Ici vous trouverez Classique, Word Surge, Mode Bombe et d\'autres modes !',
+    it: 'Qui trovi Classico, Word Surge, Modalità Bomba e altre modalità di gioco!',
+    pt: 'Aqui você encontra Clássico, Word Surge, Modo Bomba e outros modos!',
+    nl: 'Hier vind je Klassiek, Word Surge, Bommodus en meer leuke speelmodi!',
+    no: 'Her finner du Classic, Word Surge, Bombemodus og flere spillmoduser!',
+    da: 'Her finder du Classic, Word Surge, Bombetilstand og flere spiltilstande!',
+    fi: 'Täältä löydät Classic-, Word Surge-, Pommitilan ja muita pelitiloja!'
+  },
+  tutMenuShop: {
+    en: 'Visit the shop to unlock beautiful backgrounds and bubble themes with your coins.',
+    sv: 'Besök butiken för att låsa upp fina bakgrunder och bubbelstilar med dina mynt.',
+    de: 'Besuche den Shop, um neue Hintergründe und Blasenstile freizuschalten.',
+    es: 'Visita la tienda para desbloquear fondos y estilos de burbujas con tus monedas.',
+    fr: 'Visitez la boutique pour débloquer des fonds et des styles de bulles avec vos pièces.',
+    it: 'Visita il negozio per sbloccare sfondi e stili di bolle con le tue monete.',
+    pt: 'Visite a loja para desbloquear fundos e estilos de bolhas com suas moedas.',
+    nl: 'Bezoek de winkel om mooie achtergronden en bubbelstijlen vrij te spelen.',
+    no: 'Besøk butikken for å låse opp nye bakgrunner og boblestiler med myntene dine.',
+    da: 'Besøg butikken for at låse op for flotte baggrunde og boblestile med dine mønter.',
+    fi: 'Käy kaupassa avaamassa upeita taustoja ja kuplatyylejä kolikoillasi.'
+  },
+  tutMenuSettings: {
+    en: 'Configure sound effects, music, your background and game language here.',
+    sv: 'Här ställer du in ljudeffekter, musik, bakgrund och vilket språk du vill spela på.',
+    de: 'Hier stellst du Soundeffekte, Musik, Hintergrund und deine Spielsprache ein.',
+    es: 'Configura efectos de sonido, música, fondo y el idioma de juego aquí.',
+    fr: 'Configurez les effets sonores, la musique, le fond et la langue du jeu ici.',
+    it: 'Configura effetti sonori, musica, sfondo e lingua di gioco qui.',
+    pt: 'Configure efeitos sonoros, música, fundo e o idioma do jogo aqui.',
+    nl: 'Pas hier geluidseffecten, muziek, achtergrond en de speltaal aan.',
+    no: 'Juster lydeffekter, musikk, bakgrunn og spillspråk her.',
+    da: 'Juster lydeffekter, musik, baggrund og spilsprog her.',
+    fi: 'Määritä täällä äänitehosteet, musiikki, tausta ja pelikieli.'
+  },
+
 }
