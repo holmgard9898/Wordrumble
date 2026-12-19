@@ -131,7 +131,7 @@ export function GameInfo({
           style={{ background: 'transparent', borderColor: 'rgba(34,197,94,0.45)', margin: '8px 0' }}>
           <span className="text-base">🛡</span>
           <span className="text-sm md:text-base font-bold text-green-300">
-            {freeMovesRemaining} fri{freeMovesRemaining === 1 ? 'tt' : 'a'} drag
+                  {freeMovesRemaining} {freeMovesRemaining === 1 ? t.freeMove : t.freeMoves}
           </span>
         </div>
       )}
