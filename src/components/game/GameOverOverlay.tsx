@@ -209,8 +209,7 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
                 animation: `wr-blast 520ms cubic-bezier(0.2,0.7,0.3,1) ${bombIdx * 60}ms both`,
                 willChange: 'transform, opacity',
               }} />
-              {/* RING - thin glowing ring growing from the blast point.
-                  This is the visual that in Step 2 will push the bubbles. */}
+              {/* RING - thin glowing ring growing from the blast point. */}
               <div className="absolute rounded-full" style={{
                 left: 0, top: 0, width: 520, height: 520, transform: 'translate(-50%,-50%)',
                 border: '3px solid rgba(255,200,80,0.9)',
@@ -230,14 +229,12 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
                   willChange: 'transform, opacity',
                 }} />
               ))}
-              {/* FRAGMENTS - the exploded bubble itself, flying out from center.
-                  Thin glowing outline + glow inward until gone. */}
+              {/* FRAGMENTS - the exploded bubble itself, flying out from center. */}
               {fragmentsByBomb[bombIdx]?.map((f) => (
                 <div key={f.id} className="absolute" style={{
                   left: 0, top: 0, width: f.size, height: f.size,
                   background: f.color,
                   clipPath: f.shape,
-                  // Thin glowing outline around each fragment
                   filter: 'drop-shadow(0 0 3px rgba(255,170,0,0.95)) drop-shadow(0 0 6px rgba(255,110,0,0.6))',
                   boxShadow: '0 0 8px rgba(255,170,0,0.8)',
                   ['--dx' as any]: `${f.dx}px`,
@@ -253,51 +250,41 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
       )}
 
       {showContent && (
-        <div className="relative z-10 flex flex-col items-center gap-4 p-8 md:p-12 rounded-3xl animate-scale-in max-w-sm w-full mx-4" style={{
-          background: isBomb ? 'linear-gradient(135deg, rgba(120,20,20,0.95), rgba(60,10,10,0.95))' : 'linear-gradient(135deg, rgba(30,60,120,0.95), rgba(20,30,80,0.95))',
-          border: `2px solid ${isBomb ? 'rgba(255,100,50,0.4)' : 'rgba(100,180,255,0.3)'}`,
-          boxShadow: isBomb ? '0 0 60px rgba(255,80,0,0.3), 0 20px 40px rgba(0,0,0,0.5)' : '0 0 60px rgba(100,150,255,0.2), 0 20px 40px rgba(0,0,0,0.5)',
-        }}>
+        <div role="dialog" aria-modal="true" aria-label={isBomb ? t.gameOver : t.finalResult} className="parchment-popup relative z-10 flex flex-col items-center gap-4 p-5 md:p-8 animate-scale-in max-w-sm w-full mx-4">
           <div className="text-5xl mb-2">{isBomb ? '💥' : '🏆'}</div>
-          <h2 className="text-2xl md:text-3xl font-bold text-white text-center">
+          <h2 className="text-2xl md:text-3xl font-bold text-center">
             {isBomb ? t.gameOver : isOneWord ? t.bestWordTitle : t.finalResult}
           </h2>
           <div className="flex flex-col items-center gap-1">
-            <div className="text-5xl md:text-6xl font-bold text-white">{score}</div>
-            <div className="text-white/60 text-sm">{t.points}</div>
+            <div className="text-5xl md:text-6xl font-bold">{score}</div>
+            <div className="text-sm opacity-70">{t.points}</div>
           </div>
           {isOneWord && bestWord && (
-            <div className="rounded-xl px-4 py-2 text-center" style={{ background: 'rgba(16,185,129,0.2)', border: '1px solid rgba(16,185,129,0.4)' }}>
-              <div className="text-xs text-emerald-300/70 uppercase tracking-wider">{t.theBestWord}</div>
-              <div className="text-xl font-bold text-emerald-300 tracking-widest">{bestWord}</div>
+            <div className="parchment-inset rounded-xl px-4 py-2 text-center">
+              <div className="text-xs uppercase tracking-wider opacity-70">{t.theBestWord}</div>
+              <div className="text-xl font-bold tracking-widest">{bestWord}</div>
             </div>
           )}
-          <div className="text-white/70 text-sm">{wordsFound} {t.wordsFound}</div>
+          <div className="text-sm opacity-70">{wordsFound} {t.wordsFound}</div>
           {coinReward && coinReward.total > 0 && (
-            <div className={`w-full rounded-xl px-4 py-3 transition-all duration-500 ${showCoins ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`} style={{
-              background: 'linear-gradient(135deg, rgba(234,179,8,0.2), rgba(234,179,8,0.05))',
-              border: '1px solid rgba(234,179,8,0.3)',
-            }}>
+            <div className={`parchment-inset w-full rounded-xl px-4 py-3 transition-all duration-500 ${showCoins ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
               <div className="flex items-center justify-center gap-2 mb-2">
-                <Coins className="w-5 h-5 text-yellow-400" />
-                <span className="text-xl font-bold text-yellow-400">+{coinReward.total.toFixed(2)} coins</span>
+                <Coins className="w-5 h-5 text-amber-600" />
+                <span className="text-xl font-bold text-amber-700">+{coinReward.total.toFixed(2)} coins</span>
               </div>
-              <div className="space-y-0.5">
-                {coinReward.base > 0 && (<div className="flex justify-between text-xs text-white/50"><span>{t.scoreBonus}</span><span>+{coinReward.base.toFixed(2)}</span></div>)}
-                {coinReward.lengthBonus > 0 && (<div className="flex justify-between text-xs text-white/50"><span>{t.longWords}</span><span>+{coinReward.lengthBonus}</span></div>)}
-                {coinReward.superWordBonus > 0 && (<div className="flex justify-between text-xs text-white/50"><span>{t.superWord}</span><span>+{coinReward.superWordBonus.toFixed(2)}</span></div>)}
-                {coinReward.enduranceBonus > 0 && (<div className="flex justify-between text-xs text-white/50"><span>{t.endurance}</span><span>+{coinReward.enduranceBonus.toFixed(2)}</span></div>)}
+              <div className="space-y-0.5 opacity-80">
+                {coinReward.base > 0 && (<div className="flex justify-between text-xs"><span>{t.scoreBonus}</span><span>+{coinReward.base.toFixed(2)}</span></div>)}
+                {coinReward.lengthBonus > 0 && (<div className="flex justify-between text-xs"><span>{t.longWords}</span><span>+{coinReward.lengthBonus}</span></div>)}
+                {coinReward.superWordBonus > 0 && (<div className="flex justify-between text-xs"><span>{t.superWord}</span><span>+{coinReward.superWordBonus.toFixed(2)}</span></div>)}
+                {coinReward.enduranceBonus > 0 && (<div className="flex justify-between text-xs"><span>{t.endurance}</span><span>+{coinReward.enduranceBonus.toFixed(2)}</span></div>)}
               </div>
             </div>
           )}
           <div className="flex gap-3 mt-4 w-full">
-            <Button onClick={onRestart} className="flex-1 gap-2" variant="outline" style={{ borderColor: 'rgba(255,255,255,0.2)', color: '#fff', background: 'rgba(255,255,255,0.1)' }}>
+            <Button onClick={onRestart} className="flex-1 gap-2" variant="ghost">
               <RotateCcw className="w-4 h-4" /> {t.newGame}
             </Button>
-            <Button onClick={() => navigate('/')} className="flex-1 gap-2" style={{
-              background: isBomb ? 'linear-gradient(135deg, hsl(0, 70%, 45%), hsl(0, 60%, 35%))' : 'linear-gradient(135deg, hsl(210, 70%, 50%), hsl(210, 60%, 40%))',
-              color: '#fff',
-            }}>
+            <Button onClick={() => navigate('/')} className="flex-1 gap-2" variant="ghost">
               <Home className="w-4 h-4" /> {t.mainMenu}
             </Button>
           </div>
