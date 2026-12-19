@@ -1,2 +1,7 @@
 theme: minima
-title: Word Rumble
+title: Word Rumble – Gratis ordspel online
+description: Spela Word Rumble gratis i webbläsaren. Ett snabbt ordspel där du hittar ord mot klockan, utmanar vänner i Battle Mode och klättrar på topplistan. Ingen nedladdning behövs.
+url: https://wordrumble.se
+lang: sv
+plugins:
+    - jekyll-seo-tag
