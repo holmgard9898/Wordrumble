@@ -1,4 +1,12 @@
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { RotateCcw, List, Zap, Bomb, Hash, Target, Shield } from 'lucide-react';
 import type { GameMode } from '@/pages/GamePage';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -50,12 +58,108 @@ const PANEL_BUTTON: React.CSSProperties = {
 
 const PARCHMENT_TEXT = '#3b2410';
 
-function PanelBox({ children, className = '', variant = 'stats', tutorialTarget }: { children: React.ReactNode; className?: string; variant?: 'stats' | 'button'; tutorialTarget?: 'score' | 'moves' }) {
+function PanelBox({
+  children,
+  className = '',
+  variant = 'stats',
+  tutorialTarget,
+  onClick,
+  ariaLabel,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  variant?: 'stats' | 'button';
+  tutorialTarget?: 'score' | 'moves';
+  onClick?: () => void;
+  ariaLabel?: string;
+}) {
+  const style: React.CSSProperties = {
+    ...(variant === 'button' ? PANEL_BUTTON : PANEL_STATS),
+    position: 'relative',
+    zIndex: 1,
+  };
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        data-tutorial-target={tutorialTarget}
+        onClick={onClick}
+        onPointerDown={(e) => e.stopPropagation()}
+        aria-label={ariaLabel}
+        className={`${className} cursor-pointer appearance-none text-center transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600/60`}
+        style={style}
+      >
+        {children}
+      </button>
+    );
+  }
+
   return (
-    <div data-tutorial-target={tutorialTarget} className={className} style={{ ...(variant === 'button' ? PANEL_BUTTON : PANEL_STATS), position: 'relative', zIndex: 1 }}>
+    <div
+      data-tutorial-target={tutorialTarget}
+      className={className}
+      style={style}
+    >
       {children}
     </div>
   );
+}
+
+function getBonusRows(mode: GameMode, isSv: boolean): string[] {
+  if (mode === 'surge') {
+    return isSv
+      ? [
+          '5–6 bokstäver: +10 drag',
+          '7–9 bokstäver: +25 drag',
+          '10+ bokstäver: +50 drag',
+          '10–14 poäng: +10 drag',
+          '15+ poäng: +25 drag',
+        ]
+      : [
+          '5–6 letters: +10 moves',
+          '7–9 letters: +25 moves',
+          '10+ letters: +50 moves',
+          '10–14 points: +10 moves',
+          '15+ points: +25 moves',
+        ];
+  }
+
+  if (mode === 'bomb') {
+    return isSv
+      ? [
+          'X2-bubbla: bokstavspoäng ×2',
+          'X3-bubbla: bokstavspoäng ×3',
+          '+5-bubbla: 5 fria drag',
+          'Ingen bombtick under fria drag',
+        ]
+      : [
+          'X2 bubble: letter points ×2',
+          'X3 bubble: letter points ×3',
+          '+5 bubble: 5 free moves',
+          'Bomb timers pause during free moves',
+        ];
+  }
+
+  return isSv
+    ? [
+        '4 bokstäver: +3 poäng',
+        '5 bokstäver: +6 poäng',
+        '6 bokstäver: +9 poäng',
+        '7 bokstäver: +12 poäng',
+        '8 bokstäver: 2x bokstavspoäng',
+        '9 bokstäver: 3x bokstavspoäng',
+        '10+ bokstäver: 4x bokstavspoäng',
+      ]
+    : [
+        '4 letters: +3 points',
+        '5 letters: +6 points',
+        '6 letters: +9 points',
+        '7 letters: +12 points',
+        '8 letters: 2x letter points',
+        '9 letters: 3x letter points',
+        '10+ letters: 4x letter points',
+      ];
 }
 
 export function GameInfo({
@@ -63,9 +167,12 @@ export function GameInfo({
   onResetGame, onShowWords, usedWordsCount, blockedWordsCount = 0, mode,
   bestWordScore = 0, bestWord, hideBadge = false, freeMovesRemaining = 0,
 }: GameInfoProps) {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
+  const [showBonusInfo, setShowBonusInfo] = useState(false);
+
   const isBomb = mode === 'bomb';
   const isOneWord = mode === 'oneword';
+  const isSv = lang === 'sv';
 
   const MODE_BADGE: Record<GameMode, { icon: React.ReactNode; label: string } | null> = {
     classic: null,
@@ -78,6 +185,25 @@ export function GameInfo({
   const badge = MODE_BADGE[mode];
   const statsBoxClass = "flex-1 text-center";
   const statsInnerClass = "py-1 px-2 md:py-1 md:px-4 text-center";
+  const bonusRows = getBonusRows(mode, isSv);
+
+  const bonusTitle = isSv
+    ? mode === 'surge'
+      ? 'Surge-bonusar'
+      : mode === 'bomb'
+        ? 'Bomb-bonusar'
+        : 'Poängbonusar'
+    : mode === 'surge'
+      ? 'Surge bonuses'
+      : mode === 'bomb'
+        ? 'Bomb bonuses'
+        : 'Score bonuses';
+
+  const bonusDescription = isSv
+    ? 'Poäng- och dragbonusar för det aktiva spelläget.'
+    : 'Score and move bonuses for the active game mode.';
+
+  const bonusCloseLabel = isSv ? 'Stäng' : 'Close';
 
   return (
     <div className="flex flex-col w-full px-0 md:px-0 gap-1.5 md:gap-2">
@@ -91,7 +217,12 @@ export function GameInfo({
       <div className="flex gap-1.5 md:gap-3">
         {isOneWord ? (
           <>
-            <PanelBox className={statsBoxClass} tutorialTarget="score">
+            <PanelBox
+              className={statsBoxClass}
+              tutorialTarget="score"
+              onClick={() => setShowBonusInfo(true)}
+              ariaLabel={bonusTitle}
+            >
               <div className={statsInnerClass}>
                 <div className="text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.bestWord}</div>
                 <div className="text-3xl md:text-3xl font-bold" style={{ color: '#1a6b3a' }}>{bestWordScore}</div>
@@ -107,7 +238,12 @@ export function GameInfo({
           </>
         ) : (
           <>
-            <PanelBox className={statsBoxClass} tutorialTarget="score">
+            <PanelBox
+              className={statsBoxClass}
+              tutorialTarget="score"
+              onClick={() => setShowBonusInfo(true)}
+              ariaLabel={bonusTitle}
+            >
               <div className={`${statsInnerClass} ${isBomb && freeMovesRemaining > 0 ? 'relative' : ''}`}>
                 {isBomb && freeMovesRemaining > 0 && (
                   <div
@@ -163,6 +299,34 @@ export function GameInfo({
           </Button>
         </PanelBox>
       </div>
+
+      <Dialog open={showBonusInfo} onOpenChange={setShowBonusInfo}>
+        <DialogContent className="max-w-sm p-5" aria-describedby={undefined}>
+          <DialogHeader>
+            <DialogTitle className="text-center text-lg">{bonusTitle}</DialogTitle>
+            <DialogDescription className="sr-only">{bonusDescription}</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-1.5 py-1">
+            {bonusRows.map((row) => (
+              <div
+                key={row}
+                className="text-sm font-semibold text-center"
+                style={{ color: PARCHMENT_TEXT }}
+              >
+                {row}
+              </div>
+            ))}
+          </div>
+          <Button
+            type="button"
+            onClick={() => setShowBonusInfo(false)}
+            variant="ghost"
+            className="w-full"
+          >
+            {bonusCloseLabel}
+          </Button>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
