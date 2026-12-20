@@ -215,10 +215,10 @@ const ArrowBtn = ({ direction, disabled, onClick: onArrowClick }: { direction: '
       <BackButton onClick={() => { playClick(); navigate('/'); }} icon={<ArrowLeft className="w-4 h-4" />} label={t.mainMenu} className="mt-8" />
 
       <Dialog open={!!infoItem} onOpenChange={(open) => !open && setInfoItem(null)}>
-        <DialogContent className="max-w-xs rounded-2xl border-white/10" style={{ background: 'rgba(15,23,42,0.95)', backdropFilter: 'blur(20px)' }}>
+        <DialogContent className="parchment-popup max-w-xs p-5" aria-describedby={undefined}>
           <DialogHeader>
-            <DialogTitle className="text-white text-center text-lg">{infoItem?.name}</DialogTitle>
-            <DialogDescription className="text-white/70 text-center text-sm pt-2">{infoItem?.description}</DialogDescription>
+            <DialogTitle className="text-center text-lg">{infoItem?.name}</DialogTitle>
+            <DialogDescription className="text-center text-sm pt-2">{infoItem?.description}</DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-2 mt-2">
             {infoItem?.method === 'coins' && (
