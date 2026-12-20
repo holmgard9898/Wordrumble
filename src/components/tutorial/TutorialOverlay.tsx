@@ -55,34 +55,41 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
       )}
 
       {/* Pratbubblan står vid sidan av skatan och pekar mot dess öppna näbb. */}
-      <div className="absolute bottom-1 right-1 z-50 pointer-events-auto flex items-start gap-1 select-none">
-        <div className="relative z-10 mt-3 max-w-[240px] sm:max-w-[280px]">
+      <div className="absolute bottom-1 right-1 z-50 pointer-events-auto flex items-end gap-1 select-none">
+        <div className="relative z-10 max-w-[240px] sm:max-w-[280px]">
           <div
             aria-hidden="true"
-            className="absolute top-0 right-[-25px] z-0 h-5 w-[26px]"
+            className="absolute bottom-8 sm:bottom-10 right-[-25px] z-0 h-5 w-[26px]"
             style={{
-              background: '#6b3518',
+              background: '#cfdeec',
               clipPath: 'polygon(0 0, 100% 50%, 0 100%)',
             }}
           />
           <div
             aria-hidden="true"
-            className="absolute top-[2px] right-[-21px] z-[1] h-4 w-[22px]"
+            className="absolute bottom-[34px] sm:bottom-[44px] right-[-21px] z-[1] h-4 w-[22px]"
             style={{
-              background: "url('/texture_parchment.png') center / cover",
+              background: 'linear-gradient(145deg, #fff 0%, #f8fbff 100%)',
               clipPath: 'polygon(0 0, 100% 50%, 0 100%)',
             }}
           />
-          <div className="parchment-popup relative z-10 p-3 shadow-2xl animate-scale-in text-stone-900">
+          <div
+            className="relative z-10 rounded-[18px] border px-4 py-3 text-slate-800 animate-scale-in"
+            style={{
+              background: 'linear-gradient(145deg, #fff 0%, #f8fbff 100%)',
+              borderColor: '#cfdeec',
+              boxShadow: '0 12px 30px rgba(20, 45, 70, 0.2)',
+            }}
+          >
             <p className="text-xs sm:text-sm font-semibold leading-relaxed mb-2">
               {getStepText()}
             </p>
 
-            <div className="flex items-center justify-between gap-2 pt-1 border-t border-amber-900/20">
+            <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-300/70">
               {onSkip && (
                 <button
                   onClick={onSkip}
-                  className="text-[11px] text-amber-900/70 hover:text-amber-950 font-medium underline px-1 py-0.5"
+                  className="text-[11px] text-slate-500 hover:text-slate-800 font-medium underline px-1 py-0.5"
                 >
                   {t.tutSkip}
                 </button>
@@ -90,7 +97,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
               <Button
                 onClick={onNext}
                 size="sm"
-                className="ml-auto bg-amber-800 hover:bg-amber-900 text-amber-50 text-xs px-3 h-6 rounded-lg font-bold shadow-sm"
+                className="ml-auto bg-sky-700 hover:bg-sky-800 text-white text-xs px-3 h-6 rounded-lg font-bold shadow-sm"
               >
                 {step === 'words_btn' ? t.tutGotIt : t.tutNext}
               </Button>
@@ -98,7 +105,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
           </div>
         </div>
 
-        <div className="relative z-20 mt-3 w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 animate-bounce-gentle">
+        <div className="relative z-20 w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 animate-bounce-gentle">
           <img
             src="./mascot_magpie_left.png"
             alt="Word Rumble Maskot"
