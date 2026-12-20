@@ -48,11 +48,12 @@ export function createTutorialGrid(
     })
   );
 
-  // Placera målordet på rad 5, kolumn 2, 3 och 4
+  // Placera målordet på vänstra planhalvan: rad 5, kolumn 1, 2 och 3
   const targetRow = 5;
-  const col1 = 2;
-  const col2 = 3;
-  const col3 = 4;
+  const col1 = 1;
+  const col2 = 2;
+  const col3 = 3;
+
 
   // Vänster bokstav (RÖD)
   grid[targetRow][col1] = {
