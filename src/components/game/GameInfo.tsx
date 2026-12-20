@@ -92,7 +92,7 @@ export function GameInfo({
       <div className="flex gap-1.5 md:gap-3">
         {isOneWord ? (
           <>
-            <PanelBox className={statsBoxClass}>
+            <PanelBox className={statsBoxClass} tutorialTarget="score">
               <div className={statsInnerClass}>
                 <div className="text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.bestWord}</div>
                 <div className="text-3xl md:text-3xl font-bold" style={{ color: '#1a6b3a' }}>{bestWordScore}</div>

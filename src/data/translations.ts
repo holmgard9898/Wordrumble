@@ -891,6 +891,84 @@ const translations = {
   tutGotIt: {
     en: 'Got it!', sv: 'Uppfattat!', de: 'Verstanden!', es: '¡Entendido!', fr: 'Compris !', it: 'Capito!', pt: 'Entendi!', nl: 'Begrepen!', no: 'Forstått!', da: 'Forstået!', fi: 'Selvä!'
   },
+  tutSurgeIntro: {
+    en: 'Word Surge: You have 50 moves. Long or high-scoring words earn extra moves, so keep the chain going!',
+    sv: 'Word Surge: Du har 50 drag. Långa ord och ord med höga poäng ger extra drag – håll igång kedjan!',
+    de: 'Word Surge: Du hast 50 Züge. Lange oder punktreiche Wörter bringen Extrazüge – halte die Kette am Laufen!',
+    es: 'Word Surge: Tienes 50 movimientos. Las palabras largas o de muchos puntos dan movimientos extra. ¡Sigue la cadena!',
+    fr: 'Word Surge : vous avez 50 coups. Les mots longs ou très rentables donnent des coups bonus. Continuez la chaîne !',
+    it: 'Word Surge: hai 50 mosse. Le parole lunghe o con molti punti danno mosse extra: continua la catena!',
+    pt: 'Word Surge: você tem 50 jogadas. Palavras longas ou de muitos pontos dão jogadas extras. Mantenha a sequência!',
+    nl: 'Word Surge: je hebt 50 zetten. Lange woorden of woorden met veel punten geven extra zetten. Houd de reeks gaande!',
+    no: 'Word Surge: Du har 50 trekk. Lange ord eller ord med høy poengsum gir ekstratrekk – hold kjeden i gang!',
+    da: 'Word Surge: Du har 50 træk. Lange ord eller ord med mange point giver ekstra træk – hold kæden i gang!',
+    fi: 'Word Surge: Sinulla on 50 siirtoa. Pitkät tai paljon pisteitä tuovat sanat antavat lisäsiirtoja – jatka ketjua!'
+  },
+  tutFiveplusIntro: {
+    en: 'You have 100 moves, but only words with 5 or more letters count. The board has just 3 colors, so look for long combinations!',
+    sv: 'Du har 100 drag, men bara ord med minst 5 bokstäver räknas. Brädet har bara 3 färger, så leta efter långa kombinationer!',
+    de: 'Du hast 100 Züge, aber nur Wörter mit mindestens 5 Buchstaben zählen. Das Spielfeld hat nur 3 Farben – suche nach langen Kombinationen!',
+    es: 'Tienes 100 movimientos, pero solo cuentan las palabras de 5 letras o más. El tablero tiene solo 3 colores: ¡busca combinaciones largas!',
+    fr: 'Vous avez 100 coups, mais seuls les mots de 5 lettres ou plus comptent. Le plateau n’a que 3 couleurs : cherchez de longues combinaisons !',
+    it: 'Hai 100 mosse, ma contano solo le parole di almeno 5 lettere. Il tabellone ha solo 3 colori: cerca combinazioni lunghe!',
+    pt: 'Você tem 100 jogadas, mas só contam palavras com 5 letras ou mais. O tabuleiro tem apenas 3 cores: procure combinações longas!',
+    nl: 'Je hebt 100 zetten, maar alleen woorden van 5 letters of langer tellen. Het bord heeft maar 3 kleuren, dus zoek lange combinaties!',
+    no: 'Du har 100 trekk, men bare ord med minst 5 bokstaver teller. Brettet har bare 3 farger – se etter lange kombinasjoner!',
+    da: 'Du har 100 træk, men kun ord på mindst 5 bogstaver tæller. Brættet har kun 3 farver – led efter lange kombinationer!',
+    fi: 'Sinulla on 100 siirtoa, mutta vain vähintään 5-kirjaimiset sanat lasketaan. Laudalla on vain 3 väriä – etsi pitkiä yhdistelmiä!'
+  },
+  tutOnewordIntro: {
+    en: 'You have 60 moves, but only your highest-scoring word counts toward your final score. Make it a great one!',
+    sv: 'Du har 60 drag, men bara ditt poängmässigt bästa ord räknas i slutresultatet. Satsa på ett riktigt bra ord!',
+    de: 'Du hast 60 Züge, aber nur dein punktbestes Wort zählt für das Endergebnis. Bilde ein großartiges Wort!',
+    es: 'Tienes 60 movimientos, pero solo cuenta tu palabra con más puntos. ¡Forma una palabra increíble!',
+    fr: 'Vous avez 60 coups, mais seul votre mot le mieux noté compte au score final. Visez le mot parfait !',
+    it: 'Hai 60 mosse, ma nel punteggio finale conta solo la parola con più punti. Punta a una parola fantastica!',
+    pt: 'Você tem 60 jogadas, mas só sua palavra com mais pontos conta no resultado final. Capriche!',
+    nl: 'Je hebt 60 zetten, maar alleen je woord met de hoogste score telt. Maak er een geweldig woord van!',
+    no: 'Du har 60 trekk, men bare ordet med høyest poengsum teller til slutt. Gå for et skikkelig bra ord!',
+    da: 'Du har 60 træk, men kun dit ord med flest point tæller til sidst. Gå efter et rigtig godt ord!',
+    fi: 'Sinulla on 60 siirtoa, mutta vain parhaan pistemäärän sanasi lasketaan lopputulokseen. Tee siitä mahtava!'
+  },
+  tutBombIntro: {
+    en: 'There is no move limit here. The game ends if a bomb explodes! Defuse it by making a word that includes its letter.',
+    sv: 'Här finns ingen draggräns. Spelet tar slut om en bomb exploderar! Desarmera den genom att bilda ett ord med bombens bokstav.',
+    de: 'Hier gibt es kein Zuglimit. Das Spiel endet, wenn eine Bombe explodiert! Entschärfe sie mit einem Wort, das ihren Buchstaben enthält.',
+    es: 'No hay límite de movimientos. ¡La partida termina si explota una bomba! Desactívala formando una palabra con su letra.',
+    fr: 'Aucune limite de coups. La partie se termine si une bombe explose ! Désamorcez-la en formant un mot avec sa lettre.',
+    it: 'Non c’è limite di mosse. La partita finisce se esplode una bomba! Disinnescala formando una parola con la sua lettera.',
+    pt: 'Não há limite de jogadas. O jogo acaba se uma bomba explodir! Desarme-a formando uma palavra com a letra dela.',
+    nl: 'Er is geen zetlimiet. Het spel eindigt als een bom ontploft! Ontmantel hem met een woord waarin de letter zit.',
+    no: 'Det er ingen trekkgrense. Spillet slutter hvis en bombe eksploderer! Desarmer den ved å lage et ord med bombebokstaven.',
+    da: 'Der er ingen trækgrænse. Spillet slutter, hvis en bombe eksploderer! Desarm den med et ord, der indeholder bombens bogstav.',
+    fi: 'Siirtorajaa ei ole. Peli päättyy, jos pommi räjähtää! Pura pommi muodostamalla sana, jossa on sen kirjain.'
+  },
+  tutMultipliersIntro: {
+    en: 'X2 and X3 multiply the value of their letter when you use it in a word. This applies to both multiplier bubbles!',
+    sv: 'X2 och X3 multiplicerar bokstavens värde när du använder den i ett ord. Det gäller båda multiplikatorerna!',
+    de: 'X2 und X3 vervielfachen den Wert ihres Buchstabens, wenn du ihn in einem Wort verwendest. Das gilt für beide!',
+    es: 'X2 y X3 multiplican el valor de su letra al usarla en una palabra. ¡Esto se aplica a ambos!',
+    fr: 'X2 et X3 multiplient la valeur de leur lettre lorsqu’elle forme un mot. Cela vaut pour les deux bonus !',
+    it: 'X2 e X3 moltiplicano il valore della lettera quando la usi in una parola. Vale per entrambi!',
+    pt: 'X2 e X3 multiplicam o valor da letra quando ela é usada em uma palavra. Isso vale para os dois!',
+    nl: 'X2 en X3 vermenigvuldigen de waarde van hun letter als je die in een woord gebruikt. Dat geldt voor beide!',
+    no: 'X2 og X3 ganger verdien av bokstaven når du bruker den i et ord. Dette gjelder begge!',
+    da: 'X2 og X3 ganger bogstavets værdi, når du bruger det i et ord. Det gælder begge!',
+    fi: 'X2 ja X3 kertovat kirjaimen arvon, kun käytät sitä sanassa. Tämä koskee molempia!'
+  },
+  tutFreeMovesIntro: {
+    en: 'The +5 bubble gives you five free moves when you use its letter in a word. Bomb timers do not tick during free moves!',
+    sv: 'Bubblan +5 ger dig fem fria drag när du använder dess bokstav i ett ord. Bombernas timer räknar inte ner under fria drag!',
+    de: 'Die +5-Blase gibt dir fünf freie Züge, wenn du ihren Buchstaben in einem Wort verwendest. Bomben-Timer pausieren dabei!',
+    es: 'La burbuja +5 te da cinco movimientos gratis al usar su letra en una palabra. ¡Los temporizadores de bombas no avanzan!',
+    fr: 'La bulle +5 offre cinq coups gratuits si sa lettre est utilisée dans un mot. Les minuteurs des bombes sont alors en pause !',
+    it: 'La bolla +5 ti dà cinque mosse gratis se usi la sua lettera in una parola. I timer delle bombe non avanzano!',
+    pt: 'A bolha +5 dá cinco jogadas grátis se você usar a letra dela em uma palavra. Os cronômetros das bombas ficam parados!',
+    nl: 'De +5-bubbel geeft vijf gratis zetten als je de letter in een woord gebruikt. Bommen tellen dan niet af!',
+    no: '+5-boblen gir deg fem gratistrekk når du bruker bokstaven i et ord. Bombetimerne går ikke under gratistrekk!',
+    da: '+5-boblen giver fem gratis træk, når du bruger bogstavet i et ord. Bombetimerne tæller ikke ned imens!',
+    fi: '+5-kupla antaa viisi ilmaista siirtoa, kun käytät sen kirjainta sanassa. Pommien ajastimet eivät kulu niiden aikana!'
+  },
   tutSkip: {
     en: 'Skip', sv: 'Hoppa över', de: 'Überspringen', es: 'Omitir', fr: 'Passer', it: 'Salta', pt: 'Pular', nl: 'Overslaan', no: 'Hopp over', da: 'Spring over', fi: 'Ohita'
   },

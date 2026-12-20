@@ -13,12 +13,14 @@ export type TutorialStep =
 
 interface TutorialOverlayProps {
   step: TutorialStep;
+  message?: string;
   onNext: () => void;
   onSkip?: () => void;
 }
 
 export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
   step,
+  message,
   onNext,
   onSkip,
 }) => {
@@ -27,6 +29,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
   if (step === 'complete') return null;
 
   const getStepText = () => {
+    if (message) return message;
     switch (step) {
       case 'welcome':
         return t.tutWelcome;
@@ -51,7 +54,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
     <>
       {/* Mörk bakgrund vid förklarande steg – stängs av under själva svepet */}
       {!isInteractiveSwipe && (
-        <div className="fixed inset-0 bg-black/40 z-40 pointer-events-auto" onClick={onNext} />
+        <div className="fixed inset-0 bg-black/40 z-40 pointer-events-auto" />
       )}
 
       {/* Pratbubblan står vid sidan av skatan och pekar mot dess öppna näbb. */}

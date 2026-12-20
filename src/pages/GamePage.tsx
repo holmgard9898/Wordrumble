@@ -24,6 +24,7 @@ import { Menu, Volume2, VolumeX, Music } from 'lucide-react';
 import { useGameEffects } from '@/hooks/useGameEffects';
 import { LightningOverlay } from '@/components/game/LightningOverlay';
 import { createTutorialGrid } from '@/data/tutorialGrid';
+import { hasSeenModeTutorial, markModeTutorialSeen, type ModeTutorialTopic } from '@/data/tutorialProgress';
 import { TutorialOverlay, type TutorialStep } from '@/components/tutorial/TutorialOverlay';
 import { AnimatedHand } from '@/components/tutorial/AnimatedHand';
 import type { Position } from '@/data/gameConstants';
@@ -75,6 +76,21 @@ const GamePage = () => {
   }, [gameMode]);
   const [isTutorial, setIsTutorial] = useState(isFirstTimeClassic);
   const [tutStep, setTutStep] = useState<TutorialStep>('welcome');
+  const [modeTutorial, setModeTutorial] = useState<ModeTutorialTopic | null>(() =>
+    gameMode !== 'classic' && !hasSeenModeTutorial(gameMode, 'intro') ? 'intro' : null,
+  );
+  const lastTutorialModeRef = useRef(gameMode);
+  useEffect(() => {
+    if (lastTutorialModeRef.current === gameMode) return;
+    lastTutorialModeRef.current = gameMode;
+    setIsTutorial(gameMode === 'classic' && !localStorage.getItem('wr_tutorial_completed'));
+    setTutStep('welcome');
+    setTutorialTargetDragged(false);
+    setModeTutorial(
+      gameMode !== 'classic' && !hasSeenModeTutorial(gameMode, 'intro') ? 'intro' : null,
+    );
+  }, [gameMode]);
+
   const tutorialSwipeRow = game.grid[3]?.[2]?.color === 'red' ? 3 : 4;
   const handleGameSwipe = game.handleSwipe;
 
@@ -106,26 +122,66 @@ const GamePage = () => {
     handleGameSwipe(row, col, direction);
   }, [handleGameSwipe, isTutorial, tutStep, tutorialSwipeRow]);
 
-  useLayoutEffect(() => {
-    const targetName: Partial<Record<TutorialStep, string>> = {
-      moves_explain: 'moves',
-      score_explain: 'score',
-      words_btn: 'words',
+  const modeTutorialCell = useMemo<Position | null>(() => {
+    if (!modeTutorial || modeTutorial === 'intro') {
+      if (modeTutorial !== 'intro' || gameMode !== 'bomb') return null;
+      for (let row = 0; row < game.grid.length; row++) {
+        const col = game.grid[row].findIndex((bubble) => bubble.bomb !== undefined);
+        if (col >= 0) return { row, col };
+      }
+      return null;
+    }
+
+    const matchesTopic = (powerup: string | undefined) => {
+      if (modeTutorial === 'multipliers') return powerup === 'x2' || powerup === 'x3';
+      if (modeTutorial === 'freeMoves') return powerup === 'free5';
+      return false;
     };
-    const targetId = targetName[tutStep];
+    for (let row = 0; row < game.grid.length; row++) {
+      const col = game.grid[row].findIndex((bubble) => matchesTopic(bubble.powerup));
+      if (col >= 0) return { row, col };
+    }
+    return null;
+  }, [modeTutorial, gameMode, game.grid]);
+
+  const modeTutorialUiTarget =
+    modeTutorial === 'intro'
+      ? gameMode === 'surge' ? 'moves'
+        : gameMode === 'oneword' ? 'score'
+          : gameMode === 'fiveplus' ? 'board'
+            : null
+      : null;
+  const classicTutorialUiTarget: Partial<Record<TutorialStep, string>> = {
+    moves_explain: 'moves',
+    score_explain: 'score',
+    words_btn: 'words',
+  };
+  const tutorialUiTarget = modeTutorial
+    ? modeTutorialUiTarget
+    : isTutorial ? classicTutorialUiTarget[tutStep] : null;
+
+  useLayoutEffect(() => {
     const container = boardWrapperRef.current;
-    const target = targetId
-      ? document.querySelector<HTMLElement>(`[data-tutorial-target="${targetId}"]`)
+    const target = tutorialUiTarget && tutorialUiTarget !== 'board'
+      ? document.querySelector<HTMLElement>(`[data-tutorial-target="${tutorialUiTarget}"]`)
       : null;
 
-    if (!isTutorial || !container || !target) {
+    if ((!isTutorial && !modeTutorial) || !container) {
       setTutorialTargetHand(null);
       return;
     }
 
     const updateTargetPosition = () => {
       const containerRect = container.getBoundingClientRect();
-      const targetRect = target.getBoundingClientRect();
+      const targetRect = modeTutorialCell
+        ? getCellRect(modeTutorialCell.row, modeTutorialCell.col)
+        : target && target !== container
+          ? target.getBoundingClientRect()
+          : tutorialUiTarget === 'board' ? containerRect : null;
+      if (!targetRect) {
+        setTutorialTargetHand(null);
+        return;
+      }
       setTutorialTargetHand({
         x: targetRect.left - containerRect.left + targetRect.width / 2,
         y: targetRect.top - containerRect.top + targetRect.height / 2,
@@ -135,14 +191,26 @@ const GamePage = () => {
     updateTargetPosition();
     const observer = new ResizeObserver(updateTargetPosition);
     observer.observe(container);
-    observer.observe(target);
+    if (target && target !== container) observer.observe(target);
     window.addEventListener('resize', updateTargetPosition);
 
     return () => {
       observer.disconnect();
       window.removeEventListener('resize', updateTargetPosition);
     };
-  }, [isTutorial, tutStep]);
+  }, [isTutorial, modeTutorial, tutorialUiTarget, modeTutorialCell, getCellRect]);
+
+  useEffect(() => {
+    if (loading || gameMode !== 'bomb' || isTutorial || modeTutorial || game.gameOver) return;
+    const grid = game.grid;
+    const hasBomb = grid.some((row) => row.some((bubble) => bubble.bomb !== undefined));
+    const hasMultiplier = grid.some((row) => row.some((bubble) => bubble.powerup === 'x2' || bubble.powerup === 'x3'));
+    const hasFreeMoves = grid.some((row) => row.some((bubble) => bubble.powerup === 'free5'));
+
+    if (!hasSeenModeTutorial('bomb', 'bomb') && hasBomb) setModeTutorial('bomb');
+    else if (!hasSeenModeTutorial('bomb', 'multipliers') && hasMultiplier) setModeTutorial('multipliers');
+    else if (!hasSeenModeTutorial('bomb', 'freeMoves') && hasFreeMoves) setModeTutorial('freeMoves');
+  }, [loading, gameMode, isTutorial, modeTutorial, game.gameOver, game.grid]);
 
   // Byt steg så fort spelaren har bildat ordet
   useEffect(() => {
@@ -169,6 +237,24 @@ const GamePage = () => {
     localStorage.setItem('wr_tutorial_completed', 'true');
     setIsTutorial(false);
   }, []);
+
+  const handleModeTutorialDismiss = useCallback(() => {
+    if (!modeTutorial) return;
+    markModeTutorialSeen(gameMode, modeTutorial);
+    if (gameMode === 'bomb' && modeTutorial === 'intro') {
+      markModeTutorialSeen(gameMode, 'bomb');
+    }
+    setModeTutorial(null);
+  }, [gameMode, modeTutorial]);
+
+  const modeTutorialMessage = modeTutorial === 'intro'
+    ? gameMode === 'surge' ? t.tutSurgeIntro
+      : gameMode === 'fiveplus' ? t.tutFiveplusIntro
+        : gameMode === 'oneword' ? t.tutOnewordIntro
+          : gameMode === 'bomb' ? t.tutBombIntro : undefined
+    : modeTutorial === 'bomb' ? t.tutBombIntro
+      : modeTutorial === 'multipliers' ? t.tutMultipliersIntro
+        : modeTutorial === 'freeMoves' ? t.tutFreeMovesIntro : undefined;
 
   useBackgroundMusic(!game.gameOver && !showMenu);
 
@@ -244,7 +330,7 @@ const GamePage = () => {
     if (loading) return;
     setScoreSaved(false);
      const saved = savedGame.load();
-    if (isTutorial) {
+    if (gameMode === 'classic' && !localStorage.getItem('wr_tutorial_completed')) {
       game.startFromState(createTutorialGrid(settings.language), 50);
     } else if (saved && saved.movesLeft > 0 && saved.usedWords) {
       game.restoreSavedGame({
@@ -366,13 +452,18 @@ const GamePage = () => {
             {/* Bannern ovanför spelplanen är borttagen — ingen MODE_BADGE här längre */}
           </div>
 
-          <div ref={boardWrapperRef} className="relative flex-none flex items-start justify-center w-full">
+          <div ref={boardWrapperRef} data-tutorial-target="board" className="relative flex-none flex items-start justify-center w-full">
             <GameBoard
               ref={boardRef}
               grid={game.grid}
               selectedBubble={game.selectedBubble}
               poppingCells={game.poppingCells}
-              tutorialTarget={isTutorial && tutStep === 'swipe_hint' && !tutorialTargetDragged ? { row: tutorialSwipeRow, col: 2 } : null}
+              tutorialTarget={
+                modeTutorialCell
+                ?? (isTutorial && tutStep === 'swipe_hint' && !tutorialTargetDragged
+                  ? { row: tutorialSwipeRow, col: 2 }
+                  : null)
+              }
               onBubbleClick={handleBubbleClick}
               onSwipe={handleTutorialSwipe}
               bonusPopups={game.bonusPopups}
@@ -387,13 +478,14 @@ const GamePage = () => {
             {tutorialTargetHand && (
               <AnimatedHand from={tutorialTargetHand} to={tutorialTargetHand} pointing />
             )}
-            {isTutorial && tutStep !== 'complete' && (
-        <TutorialOverlay
-          step={tutStep}
-          onNext={handleTutNext}
-          onSkip={handleTutSkip}
-        />
-      )}
+            {((isTutorial && tutStep !== 'complete') || modeTutorial) && (
+              <TutorialOverlay
+                step={isTutorial ? tutStep : 'welcome'}
+                message={modeTutorialMessage}
+                onNext={modeTutorial ? handleModeTutorialDismiss : handleTutNext}
+                onSkip={modeTutorial ? undefined : handleTutSkip}
+              />
+            )}
           </div>
 
           {/* Bräde → POÄNG: vanligt positivt gap. 8px = 8px, kan inte överlappa. */}
