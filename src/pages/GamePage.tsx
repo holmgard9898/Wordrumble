@@ -75,6 +75,59 @@ const GamePage = () => {
   const { seen: tutorialSeen, markSeen: markTutorialSeen } = useTutorialSeen(`mode-${gameMode}`);
   const { seen: genericSwipeSeen, markSeen: markGenericSwipeSeen } = useTutorialSeen('generic-swipe');
   const [showTutorial, setShowTutorial] = useState(!tutorialSeen);
+    const isFirstTimeClassic = useMemo(() => {
+    return gameMode === 'classic' && !localStorage.getItem('wr_tutorial_completed');
+  }, [gameMode]);
+  const [isTutorial, setIsTutorial] = useState(isFirstTimeClassic);
+  const [tutStep, setTutStep] = useState<TutorialStep>('welcome');
+
+  // Beräkna handsvepets start och slut (följer det röda A:et nedåt)
+  const handCoords = useMemo(() => {
+    if (!isTutorial || tutStep !== 'swipe_hint') return null;
+    const container = boardWrapperRef.current?.getBoundingClientRect();
+    if (!container) return null;
+    const row = game.grid[3]?.[3]?.color === 'red' ? 3 : 4;
+    const rFrom = getCellRect(row, 3);
+    const rTo = getCellRect(row + 1, 3);
+    if (!rFrom || !rTo) return null;
+    return {
+      from: {
+        x: rFrom.left - container.left + rFrom.width / 2,
+        y: rFrom.top - container.top + rFrom.height / 2,
+      },
+      to: {
+        x: rTo.left - container.left + rTo.width / 2,
+        y: rTo.top - container.top + rTo.height / 2,
+      },
+    };
+  }, [isTutorial, tutStep, game.grid, getCellRect]);
+
+  // Byt steg så fort spelaren har bildat ordet
+  useEffect(() => {
+    if (isTutorial && tutStep === 'swipe_hint' && game.usedWords.length > 0) {
+      setTutStep('word_formed');
+    }
+  }, [isTutorial, tutStep, game.usedWords.length]);
+
+  const handleTutNext = useCallback(() => {
+    if (tutStep === 'welcome') setTutStep('swipe_hint');
+    else if (tutStep === 'swipe_hint') setTutStep('word_formed');
+    else if (tutStep === 'word_formed') setTutStep('moves_explain');
+    else if (tutStep === 'moves_explain') setTutStep('score_explain');
+    else if (tutStep === 'score_explain') setTutStep('words_btn');
+    else if (tutStep === 'words_btn') {
+      setTutStep('complete');
+      localStorage.setItem('wr_tutorial_completed', 'true');
+      setIsTutorial(false);
+    }
+  }, [tutStep]);
+
+  const handleTutSkip = useCallback(() => {
+    setTutStep('complete');
+    localStorage.setItem('wr_tutorial_completed', 'true');
+    setIsTutorial(false);
+  }, []);
+
   useEffect(() => { setShowTutorial(!tutorialSeen); }, [tutorialSeen, gameMode]);
 
   useBackgroundMusic(!game.gameOver && !showMenu);
@@ -150,8 +203,22 @@ const GamePage = () => {
   useEffect(() => {
     if (loading) return;
     setScoreSaved(false);
-    const saved = savedGame.load();
-    if (saved && saved.movesLeft > 0 && saved.usedWords) {
+     const saved = savedGame.load();
+    if (isTutorial) {
+      game.startFromState(createTutorialGrid(settings.language, LETTER_VALUES), 50);
+    } else if (saved && saved.movesLeft > 0 && saved.usedWords) {
+      game.restoreSavedGame({
+        grid: saved.grid,
+        movesLeft: saved.movesLeft,
+        score: saved.score,
+        usedWords: saved.usedWords,
+        movesUsed: saved.movesUsed,
+        freeMovesRemaining: saved.freeMovesRemaining,
+      });
+    } else {
+      game.resetGame();
+    }
+
       game.restoreSavedGame({
         grid: saved.grid,
         movesLeft: saved.movesLeft,
@@ -285,6 +352,10 @@ const GamePage = () => {
               blastActive={blastActive}
             />
             <LightningOverlay event={lightning} getCellRect={getCellRect} containerEl={boardWrapperRef.current} />
+                        {handCoords && (
+              <AnimatedHand from={handCoords.from} to={handCoords.to} duration={1200} />
+            )}
+
           </div>
 
           {/* Bräde → POÄNG: vanligt positivt gap. 8px = 8px, kan inte överlappa. */}
@@ -307,15 +378,24 @@ const GamePage = () => {
       </div>
 
       <WordHistory open={showWords} onOpenChange={setShowWords} words={game.usedWords} />
-      <InGameMenu open={showMenu} onClose={() => setShowMenu(false)} />
-      <TutorialModal
-        open={showTutorial}
+          <TutorialModal
+        open={!isTutorial && showTutorial}
         steps={getTutorialSteps(gameMode, settings.language, { includeGenericSwipe: gameMode === 'classic' && !genericSwipeSeen })}
         onClose={() => { markTutorialSeen(); if (gameMode === 'classic') markGenericSwipeSeen(); setShowTutorial(false); }}
+      />
+
       />
       {game.gameOver && (
         <GameOverOverlay score={finalScore} wordsFound={game.usedWords.length} mode={gameMode} onRestart={handleReset} bestWord={game.bestWord} bestWordScore={game.bestWordScore} coinReward={coinReward} explosionPx={explosionPx} explosionPxList={explosionPxList} />
       )}
+            {isTutorial && tutStep !== 'complete' && (
+        <TutorialOverlay
+          step={tutStep}
+          onNext={handleTutNext}
+          onSkip={handleTutSkip}
+        />
+      )}
+
     </div>
   );
 };
