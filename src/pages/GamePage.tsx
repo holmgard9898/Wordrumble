@@ -60,6 +60,7 @@ const GamePage = () => {
   const explosionPx = explosionPxList[0] ?? null;
   const boardRef = useRef<GameBoardHandle | null>(null);
   const boardWrapperRef = useRef<HTMLDivElement | null>(null);
+  const [tutorialTargetHand, setTutorialTargetHand] = useState<{ x: number; y: number } | null>(null);
   const lastExplosionPxByKeyRef = useRef<Map<string, { x: number; y: number }>>(new Map());
   const getCellRect = useCallback((row: number, col: number) => boardRef.current?.getCellRect(row, col) ?? null, []);
   const { lightning } = useGameEffects({
@@ -94,6 +95,44 @@ const GamePage = () => {
       },
     };
   }, [isTutorial, tutStep, game.grid, getCellRect]);
+
+  useLayoutEffect(() => {
+    const targetName: Partial<Record<TutorialStep, string>> = {
+      moves_explain: 'moves',
+      score_explain: 'score',
+      words_btn: 'words',
+    };
+    const targetId = targetName[tutStep];
+    const container = boardWrapperRef.current;
+    const target = targetId
+      ? document.querySelector<HTMLElement>(`[data-tutorial-target="${targetId}"]`)
+      : null;
+
+    if (!isTutorial || !container || !target) {
+      setTutorialTargetHand(null);
+      return;
+    }
+
+    const updateTargetPosition = () => {
+      const containerRect = container.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+      setTutorialTargetHand({
+        x: targetRect.left - containerRect.left + targetRect.width / 2,
+        y: targetRect.top - containerRect.top + targetRect.height / 2,
+      });
+    };
+
+    updateTargetPosition();
+    const observer = new ResizeObserver(updateTargetPosition);
+    observer.observe(container);
+    observer.observe(target);
+    window.addEventListener('resize', updateTargetPosition);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', updateTargetPosition);
+    };
+  }, [isTutorial, tutStep]);
 
   // Byt steg så fort spelaren har bildat ordet
   useEffect(() => {
@@ -333,6 +372,9 @@ const GamePage = () => {
             <LightningOverlay event={lightning} getCellRect={getCellRect} containerEl={boardWrapperRef.current} />
                         {handCoords && (
               <AnimatedHand from={handCoords.from} to={handCoords.to} duration={1200} />
+            )}
+            {tutorialTargetHand && (
+              <AnimatedHand from={tutorialTargetHand} to={tutorialTargetHand} pointing />
             )}
             {isTutorial && tutStep !== 'complete' && (
         <TutorialOverlay

@@ -51,9 +51,9 @@ const PANEL_BUTTON: React.CSSProperties = {
 
 const PARCHMENT_TEXT = '#3b2410';
 
-function PanelBox({ children, className = '', variant = 'stats' }: { children: React.ReactNode; className?: string; variant?: 'stats' | 'button' }) {
+function PanelBox({ children, className = '', variant = 'stats', tutorialTarget }: { children: React.ReactNode; className?: string; variant?: 'stats' | 'button'; tutorialTarget?: 'score' | 'moves' }) {
   return (
-    <div className={className} style={{ ...(variant === 'button' ? PANEL_BUTTON : PANEL_STATS), position: 'relative', zIndex: 1 }}>
+    <div data-tutorial-target={tutorialTarget} className={className} style={{ ...(variant === 'button' ? PANEL_BUTTON : PANEL_STATS), position: 'relative', zIndex: 1 }}>
       {children}
     </div>
   );
@@ -108,14 +108,14 @@ export function GameInfo({
           </>
         ) : (
           <>
-            <PanelBox className={statsBoxClass}>
+            <PanelBox className={statsBoxClass} tutorialTarget="score">
               <div className={statsInnerClass}>
                 <div className="text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.score}</div>
                 <div className="text-3xl md:text-3xl font-bold" style={{ color: PARCHMENT_TEXT }}>{score}</div>
               </div>
             </PanelBox>
             {!isBomb && (
-              <PanelBox className={statsBoxClass}>
+              <PanelBox className={statsBoxClass} tutorialTarget="moves">
                 <div className={statsInnerClass}>
                   <div className="text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.movesLeft}</div>
                   <div className="text-3xl md:text-3xl font-bold" style={{ color: movesLeft <= 10 ? '#8a1a1a' : PARCHMENT_TEXT }}>{movesLeft}</div>
@@ -146,6 +146,7 @@ export function GameInfo({
       <div className="flex gap-1.5 md:gap-2">
         <PanelBox className="flex-1" variant="button">
           <Button
+            data-tutorial-target="words"
             onClick={onShowWords}
             variant="ghost"
             size="sm"
