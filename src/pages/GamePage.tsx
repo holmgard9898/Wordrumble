@@ -21,9 +21,6 @@ import { GameOverOverlay } from '@/components/game/GameOverOverlay';
 import { calculateCoinReward } from '@/utils/coinRewards';
 import { useSavedGame } from '@/hooks/useSavedGame';
 import { Menu, Volume2, VolumeX, Music } from 'lucide-react';
-import { TutorialModal } from '@/components/TutorialModal';
-import { getTutorialSteps } from '@/data/tutorials';
-import { useTutorialSeen } from '@/hooks/useTutorialSeen';
 import { useGameEffects } from '@/hooks/useGameEffects';
 import { LightningOverlay } from '@/components/game/LightningOverlay';
 import { LETTER_VALUES } from '@/data/gameConstants';
@@ -72,10 +69,7 @@ const GamePage = () => {
     getCellRect,
     containerEl: boardWrapperRef.current,
   });
-  const { seen: tutorialSeen, markSeen: markTutorialSeen } = useTutorialSeen(`mode-${gameMode}`);
-  const { seen: genericSwipeSeen, markSeen: markGenericSwipeSeen } = useTutorialSeen('generic-swipe');
-  const [showTutorial, setShowTutorial] = useState(!tutorialSeen);
-    const isFirstTimeClassic = useMemo(() => {
+  const isFirstTimeClassic = useMemo(() => {
     return gameMode === 'classic' && !localStorage.getItem('wr_tutorial_completed');
   }, [gameMode]);
   const [isTutorial, setIsTutorial] = useState(isFirstTimeClassic);
@@ -127,8 +121,6 @@ const GamePage = () => {
     localStorage.setItem('wr_tutorial_completed', 'true');
     setIsTutorial(false);
   }, []);
-
-  useEffect(() => { setShowTutorial(!tutorialSeen); }, [tutorialSeen, gameMode]);
 
   useBackgroundMusic(!game.gameOver && !showMenu);
 
@@ -372,11 +364,6 @@ const GamePage = () => {
       </div>
       <WordHistory open={showWords} onOpenChange={setShowWords} words={game.usedWords} />
       <InGameMenu open={showMenu} onClose={() => setShowMenu(false)} />
-      <TutorialModal
-        open={!isTutorial && showTutorial}
-        steps={getTutorialSteps(gameMode, settings.language, { includeGenericSwipe: gameMode === 'classic' && !genericSwipeSeen })}
-        onClose={() => { markTutorialSeen(); if (gameMode === 'classic') markGenericSwipeSeen(); setShowTutorial(false); }}
-      />
 
       {game.gameOver && (
         <GameOverOverlay score={finalScore} wordsFound={game.usedWords.length} mode={gameMode} onRestart={handleReset} bestWord={game.bestWord} bestWordScore={game.bestWordScore} coinReward={coinReward} explosionPx={explosionPx} explosionPxList={explosionPxList} />
