@@ -3,13 +3,13 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { Button } from '@/components/ui/button';
 
 export type TutorialStep =
-  | 'welcome'        // Skatan förklarar att bokstäver måste ha samma färg
-  | 'swipe_hint'     // Animerad handske och spökbokstav visar nedåtsvep
-  | 'word_formed'    // Ordet bildades, poäng & använda ord förklaras
-  | 'moves_explain'  // Peka på återstående drag
-  | 'score_explain'  // Peka på poängen
-  | 'words_btn'      // Peka på ordknappen
-  | 'complete';      // Avslutning och spela vidare
+  | 'welcome'
+  | 'swipe_hint'
+  | 'word_formed'
+  | 'moves_explain'
+  | 'score_explain'
+  | 'words_btn'
+  | 'complete';
 
 interface TutorialOverlayProps {
   step: TutorialStep;
@@ -48,20 +48,17 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
   const isInteractiveSwipe = step === 'swipe_hint';
 
   return (
-    <div className="fixed inset-0 z-50 pointer-events-none flex flex-col justify-end p-4 md:p-6 select-none">
-      {/* Mörk bakgrund vid introduktion och förklaringar så spelaren fokuserar */}
+    <>
+      {/* Mörk bakgrund vid förklarande steg – stängs av under själva svepet */}
       {!isInteractiveSwipe && (
-        <div className="absolute inset-0 bg-black/40 pointer-events-auto" onClick={onNext} />
+        <div className="fixed inset-0 bg-black/40 z-40 pointer-events-auto" onClick={onNext} />
       )}
 
-      {/* Skatan och pratbubblan i nedre högra hörnet */}
-      <div className="relative z-10 flex items-end justify-end gap-3 max-w-md w-full ml-auto mr-1 mb-2 pointer-events-auto">
-        {/* Pratbubbla till vänster om skatan */}
-        <div className="parchment-popup flex-1 p-3.5 md:p-4 rounded-2xl shadow-2xl animate-scale-in text-stone-900 border-2 border-amber-900/40 relative">
-          {/* Liten pil som pekar mot skatan till höger */}
-          <div className="absolute -right-2 bottom-6 w-0 h-0 border-t-[8px] border-t-transparent border-b-[8px] border-b-transparent border-l-[10px] border-l-[#f3e5c8]" />
-          
-          <p className="text-xs md:text-sm font-semibold leading-relaxed mb-2.5">
+      {/* Förankrad mot spelbrädets nedre högra hörn */}
+      <div className="absolute bottom-1 right-1 z-50 pointer-events-auto flex flex-col items-end select-none max-w-[240px] sm:max-w-[280px]">
+        {/* Pratbubbla ovanför fågelns näbb */}
+        <div className="parchment-popup relative p-3 rounded-2xl shadow-2xl animate-scale-in text-stone-900 border-2 border-amber-900/40 mb-1.5 mr-1">
+          <p className="text-xs sm:text-sm font-semibold leading-relaxed mb-2">
             {getStepText()}
           </p>
 
@@ -69,7 +66,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
             {onSkip && (
               <button
                 onClick={onSkip}
-                className="text-xs text-amber-900/70 hover:text-amber-950 font-medium underline px-1 py-0.5"
+                className="text-[11px] text-amber-900/70 hover:text-amber-950 font-medium underline px-1 py-0.5"
               >
                 {t.tutSkip}
               </button>
@@ -77,15 +74,18 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
             <Button
               onClick={onNext}
               size="sm"
-              className="ml-auto bg-amber-800 hover:bg-amber-900 text-amber-50 text-xs px-3.5 h-7 rounded-lg font-bold shadow-sm"
+              className="ml-auto bg-amber-800 hover:bg-amber-900 text-amber-50 text-xs px-3 h-6 rounded-lg font-bold shadow-sm"
             >
               {step === 'words_btn' ? t.tutGotIt : t.tutNext}
             </Button>
           </div>
+
+          {/* Serietidningssvans som pekar ner mot fågelns näbb */}
+          <div className="absolute -bottom-2 right-6 w-0 h-0 border-l-[7px] border-l-transparent border-r-[7px] border-r-transparent border-t-[8px] border-t-[#f3e5c8]" />
         </div>
 
-        {/* Skatmaskoten riktad åt vänster in mot spelplanen */}
-        <div className="w-20 h-20 md:w-28 md:h-28 flex-shrink-0 animate-bounce-gentle">
+        {/* Fågeln med fötterna i höjd med brädets botten */}
+        <div className="w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 animate-bounce-gentle">
           <img
             src="./mascot_magpie_left.png"
             alt="Word Rumble Maskot"
@@ -94,6 +94,6 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
           />
         </div>
       </div>
-    </div>
+    </>
   );
 };
