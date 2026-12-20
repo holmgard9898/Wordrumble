@@ -218,18 +218,6 @@ const GamePage = () => {
     } else {
       game.resetGame();
     }
-
-      game.restoreSavedGame({
-        grid: saved.grid,
-        movesLeft: saved.movesLeft,
-        score: saved.score,
-        usedWords: saved.usedWords,
-        movesUsed: saved.movesUsed,
-        freeMovesRemaining: saved.freeMovesRemaining,
-      });
-    } else {
-      game.resetGame();
-    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, gameMode, settings.language]);
 
@@ -376,15 +364,14 @@ const GamePage = () => {
           </div>
         </>
       </div>
-
       <WordHistory open={showWords} onOpenChange={setShowWords} words={game.usedWords} />
-          <TutorialModal
+      <InGameMenu open={showMenu} onClose={() => setShowMenu(false)} />
+      <TutorialModal
         open={!isTutorial && showTutorial}
         steps={getTutorialSteps(gameMode, settings.language, { includeGenericSwipe: gameMode === 'classic' && !genericSwipeSeen })}
         onClose={() => { markTutorialSeen(); if (gameMode === 'classic') markGenericSwipeSeen(); setShowTutorial(false); }}
       />
 
-      />
       {game.gameOver && (
         <GameOverOverlay score={finalScore} wordsFound={game.usedWords.length} mode={gameMode} onRestart={handleReset} bestWord={game.bestWord} bestWordScore={game.bestWordScore} coinReward={coinReward} explosionPx={explosionPx} explosionPxList={explosionPxList} />
       )}
