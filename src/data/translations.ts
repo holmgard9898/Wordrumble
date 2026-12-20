@@ -959,17 +959,17 @@ infoClassic: {
     fi: 'Tässä näet jäljellä olevat siirrot. Jokainen pyyhkäisy kuluttaa siirron, mutta sanat ovat ilmaisia!'
   },
   tutScoreExplain: {
-    en: 'Your total score. Longer words and color combos award generous bonus points!',
-    sv: 'Din totala poäng. Längre ord och färgkombinationer ger rejäla bonuspoäng!',
-    de: 'Dein Gesamtpunktestand. Längere Wörter und Farbkombos bringen riesige Boni!',
-    es: 'Tu puntuación total. ¡Palabras más largas y combos otorgan grandes bonificaciones!',
-    fr: 'Votre score total. Les mots plus longs et les combos accordent de gros bonus !',
-    it: 'Il tuo punteggio totale. Parole più lunghe e combo danno generosi punti bonus!',
-    pt: 'Sua pontuação total. Palavras mais longas e combos dão grandes bônus de pontos!',
-    nl: 'Je totale score. Langere woorden en kleurencombo\'s leveren flinke bonussen op!',
-    no: 'Din totale poengsum. Lengre ord og fargekombinasjoner gir store bonuspoeng!',
-    da: 'Din samlede score. Længere ord og farvekombinationer giver flotte bonuspoint!',
-    fi: 'Kokonaispisteesi. Pitemmät sanat ja väriyhdistelmät tuovat muhkeita bonuspisteitä!'
+    sv: 'Din totala poäng. Längre ord ger rejäla bonuspoäng. Klicka på poäng för att se hur längdbonus fungerar.',
+    en: 'Your total score. Longer words give big bonus points. Tap score to see how length bonus works.',
+    de: 'Deine Gesamtpunktzahl. Längere Wörter geben hohe Bonuspunkte. Tippe auf Punkte, um zu sehen, wie der Längenbonus funktioniert.',
+    es: 'Tu puntuación total. Las palabras más largas dan grandes puntos extra. Toca la puntuación para ver cómo funciona el bonus por longitud.',
+    fr: 'Votre score total. Les mots plus longs rapportent de gros bonus. Touchez le score pour voir comment fonctionne le bonus de longueur.',
+    it: 'Il tuo punteggio totale. Le parole più lunghe danno grandi punti bonus. Tocca il punteggio per vedere come funziona il bonus lunghezza.',
+    pt: 'Sua pontuação total. Palavras mais longas dão grandes pontos de bônus. Toque na pontuação para ver como o bônus de tamanho funciona.',
+    nl: 'Je totale score. Langere woorden geven flinke bonuspunten. Tik op de score om te zien hoe de lengtebonus werkt.',
+    no: 'Din totale poengsum. Lengre ord gir store bonuspoeng. Trykk på poeng for å se hvordan lengdebonus fungerer.',
+    da: 'Din samlede score. Længere ord giver store bonuspoint. Tryk på point for at se, hvordan længdebonus fungerer.',
+    fi: 'Kokonaispisteesi. Pidemmät sanat antavat suuria bonuspisteitä. Napauta pisteitä nähdäksesi, miten pituusbonus toimii.',
   },
   tutWordsBtnExplain: {
     en: 'Tap here at any time to inspect all the words you have found so far.',
