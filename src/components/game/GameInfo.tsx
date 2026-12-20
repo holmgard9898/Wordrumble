@@ -56,6 +56,21 @@ const PANEL_BUTTON: React.CSSProperties = {
   margin: '0px',
 };
 
+const PANEL_DIALOG: React.CSSProperties = {
+  borderStyle: 'solid',
+  borderWidth: '18px',
+  borderColor: 'transparent',
+  borderImageSource: 'url(./nine_slice_knot_square.png)',
+  borderImageSlice: '110 fill',
+  borderImageWidth: '18px',
+  borderImageRepeat: 'stretch',
+  borderImageOutset: '0px',
+  boxSizing: 'border-box',
+  background: 'transparent',
+  padding: '16px',
+  color: '#3b2410',
+};
+
 const PARCHMENT_TEXT = '#3b2410';
 
 function PanelBox({
@@ -301,9 +316,15 @@ export function GameInfo({
       </div>
 
       <Dialog open={showBonusInfo} onOpenChange={setShowBonusInfo}>
-        <DialogContent className="max-w-sm p-5" aria-describedby={undefined}>
+        <DialogContent
+          style={PANEL_DIALOG}
+          className="max-w-sm p-5 bg-transparent border-0 shadow-none text-[#3b2410] [&>button]:text-[#3b2410]"
+          aria-describedby={undefined}
+        >
           <DialogHeader>
-            <DialogTitle className="text-center text-lg">{bonusTitle}</DialogTitle>
+            <DialogTitle className="text-center text-lg" style={{ color: PARCHMENT_TEXT }}>
+              {bonusTitle}
+            </DialogTitle>
             <DialogDescription className="sr-only">{bonusDescription}</DialogDescription>
           </DialogHeader>
           <div className="space-y-1.5 py-1">
@@ -321,7 +342,8 @@ export function GameInfo({
             type="button"
             onClick={() => setShowBonusInfo(false)}
             variant="ghost"
-            className="w-full"
+            className="w-full hover:bg-black/5"
+            style={{ color: PARCHMENT_TEXT }}
           >
             {bonusCloseLabel}
           </Button>
