@@ -24,6 +24,7 @@ interface GameBoardProps {
   grid: BubbleData[][];
   selectedBubble: Position | null;
   poppingCells: Set<string>;
+  tutorialTarget?: Position | null;
   onBubbleClick: (row: number, col: number) => void;
   onSwipe?: (row: number, col: number, direction: 'up' | 'down' | 'left' | 'right') => void;
   bonusPopups?: BonusPopupData[];
@@ -48,7 +49,7 @@ export interface GameBoardHandle {
 }
 
 export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function GameBoard(
-  { grid, selectedBubble, poppingCells, onBubbleClick, onSwipe, bonusPopups, onBonusPopupDone, laserCharge, onSatelliteClick, laserShot, blastOrigins, blastActive },
+  { grid, selectedBubble, poppingCells, tutorialTarget, onBubbleClick, onSwipe, bonusPopups, onBonusPopupDone, laserCharge, onSatelliteClick, laserShot, blastOrigins, blastActive },
   ref,
 ) {
   const pointerStartRef = useRef<{ x: number; y: number; row: number; col: number } | null>(null);
@@ -232,6 +233,10 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
           55% { transform: scale(1, 1) translateY(8px) rotate(2deg); opacity: 1; }
           100% { transform: scale(0.9) translateY(380px) rotate(28deg); opacity: 0; }
         }
+        @keyframes wr-tutorial-target-pulse {
+          0%, 100% { transform: scale(0.97); box-shadow: 0 0 4px 1px rgba(248, 40, 40, 0.65); opacity: 0.82; }
+          50% { transform: scale(1.04); box-shadow: 0 0 16px 6px rgba(255, 35, 35, 0.95); opacity: 1; }
+        }
       `}</style>
       <div
         className="grid"
@@ -243,6 +248,7 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
         {grid.map((row, r) =>
           row.map((bubble, c) => {
             const isSelected = selectedBubble?.row === r && selectedBubble?.col === c;
+            const isTutorialTarget = tutorialTarget?.row === r && tutorialTarget?.col === c;
             const isPopping = poppingCells.has(`${r}-${c}`);
             const isBombCell = isBlastCell(r, c);
             // SYNCED shockwave: SAME speed as the overlay ring (950ms
@@ -266,6 +272,7 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
                 }}
                 onPointerDown={(e) => handlePointerDown(r, c, e)}
                 onPointerUp={handlePointerUp}
+                className={isTutorialTarget ? 'relative' : undefined}
                 style={{
                   touchAction: 'none',
                   gridRow: r + 1,
@@ -279,12 +286,19 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
                   // We keep an empty spacer so the grid does not collapse.
                   <div style={{ width: '100%', aspectRatio: '1' }} />
                 ) : (
-                  <div style={{
+                  <div className="relative" style={{
                     // Only transform + opacity = GPU only, no layout thrash, no lag.
                     animation: blastActive ? `wr-bubble-shock ${shockDuration}ms cubic-bezier(0.3,0.7,0.35,1) ${shockDelay}ms both` : undefined,
                     willChange: blastActive ? 'transform, opacity' : undefined,
                   }}>
                     <Bubble bubble={bubble} isSelected={isSelected} isPopping={isPopping} />
+                    {isTutorialTarget && (
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-[-5%] z-20 rounded-full border-[3px] border-red-400"
+                        style={{ animation: 'wr-tutorial-target-pulse 900ms ease-in-out infinite' }}
+                      />
+                    )}
                   </div>
                 )}
               </div>

@@ -61,6 +61,7 @@ const GamePage = () => {
   const boardRef = useRef<GameBoardHandle | null>(null);
   const boardWrapperRef = useRef<HTMLDivElement | null>(null);
   const [tutorialTargetHand, setTutorialTargetHand] = useState<{ x: number; y: number } | null>(null);
+  const [tutorialTargetDragged, setTutorialTargetDragged] = useState(false);
   const lastExplosionPxByKeyRef = useRef<Map<string, { x: number; y: number }>>(new Map());
   const getCellRect = useCallback((row: number, col: number) => boardRef.current?.getCellRect(row, col) ?? null, []);
   const { lightning } = useGameEffects({
@@ -74,13 +75,15 @@ const GamePage = () => {
   }, [gameMode]);
   const [isTutorial, setIsTutorial] = useState(isFirstTimeClassic);
   const [tutStep, setTutStep] = useState<TutorialStep>('welcome');
+  const tutorialSwipeRow = game.grid[3]?.[2]?.color === 'red' ? 3 : 4;
+  const handleGameSwipe = game.handleSwipe;
 
   // Beräkna handsvepets start och slut (följer det röda A:et nedåt)
   const handCoords = useMemo(() => {
     if (!isTutorial || tutStep !== 'swipe_hint') return null;
     const container = boardWrapperRef.current?.getBoundingClientRect();
     if (!container) return null;
-    const row = game.grid[3]?.[2]?.color === 'red' ? 3 : 4;
+    const row = tutorialSwipeRow;
     const rFrom = getCellRect(row, 2);
     const rTo = getCellRect(row + 1, 2);
     if (!rFrom || !rTo) return null;
@@ -94,7 +97,14 @@ const GamePage = () => {
         y: rTo.top - container.top + rTo.height / 2,
       },
     };
-  }, [isTutorial, tutStep, game.grid, getCellRect]);
+  }, [isTutorial, tutStep, getCellRect, tutorialSwipeRow]);
+
+  const handleTutorialSwipe = useCallback((row: number, col: number, direction: 'up' | 'down' | 'left' | 'right') => {
+    if (isTutorial && tutStep === 'swipe_hint' && row === tutorialSwipeRow && col === 2) {
+      setTutorialTargetDragged(true);
+    }
+    handleGameSwipe(row, col, direction);
+  }, [handleGameSwipe, isTutorial, tutStep, tutorialSwipeRow]);
 
   useLayoutEffect(() => {
     const targetName: Partial<Record<TutorialStep, string>> = {
@@ -362,8 +372,9 @@ const GamePage = () => {
               grid={game.grid}
               selectedBubble={game.selectedBubble}
               poppingCells={game.poppingCells}
+              tutorialTarget={isTutorial && tutStep === 'swipe_hint' && !tutorialTargetDragged ? { row: tutorialSwipeRow, col: 2 } : null}
               onBubbleClick={handleBubbleClick}
-              onSwipe={game.handleSwipe}
+              onSwipe={handleTutorialSwipe}
               bonusPopups={game.bonusPopups}
               onBonusPopupDone={game.removeBonusPopup}
               blastOrigins={blastActive ? explodedBombCells : null}
