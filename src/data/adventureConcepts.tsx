@@ -172,27 +172,13 @@ const CONCEPTS: Record<ConceptId, ConceptDef> = {
   },
   'mode-surge': {
     id: 'mode-surge',
-    steps: (lang) => {
-      const word = DEMO_WORDS[lang] ?? DEMO_WORDS.en;
-      return [
-        {
-          title: pick({ en: 'Word Surge', sv: 'Word Surge' }, lang),
-          body: pick({
-            en: 'Long or high-scoring words give EXTRA moves. ≥10 pts → +10, ≥15 → +25. Long words add even more.',
-            sv: 'Långa eller högpoängsord ger EXTRA drag. ≥10 p → +10, ≥15 → +25. Långa ord ger ännu fler.',
-          }, lang),
-        },
-        {
-          title: pick({ en: 'Try a swap', sv: 'Prova ett byte' }, lang),
-          body: pick({
-            en: `Spell ${word} to see how a word fires off — in this mode, that\'d also earn extra moves!`,
-            sv: `Stava ${word} för att se hur ett ord avfyras — i det här läget hade det också gett extra drag!`,
-          }, lang),
-          interactive: true,
-          renderVisual: ({ done }) => <InteractiveSwapDemo word={word} onComplete={done} />,
-        },
-      ];
-    },
+    steps: (lang) => [{
+      title: pick({ en: 'Word Surge', sv: 'Word Surge' }, lang),
+      body: pick({
+        en: 'Score 10–14 points for +10 moves, or 15+ for +25. Long words add a bonus too.',
+        sv: 'Få 10–14 poäng för +10 drag eller 15+ för +25. Långa ord ger också bonusdrag.',
+      }, lang),
+    }],
   },
   'mode-fiveplus': {
     id: 'mode-fiveplus',
@@ -232,67 +218,34 @@ const CONCEPTS: Record<ConceptId, ConceptDef> = {
   },
   'mode-bomb': {
     id: 'mode-bomb',
-    steps: (lang) => {
-      const word = DEMO_WORDS[lang] ?? DEMO_WORDS.en;
-      return [
-        {
-          title: pick({ en: 'Bombs are ticking', sv: 'Bomberna tickar' }, lang),
-          body: pick({
-            en: 'Bombs sit on vowels with a countdown. Each move ticks them down by 1. Pop a bomb by using its letter in a word — if any bomb hits 0, the round ends!',
-            sv: 'Bomber sitter på vokaler med en nedräkning. Varje drag tickar ner dem med 1. Poppa en bomb genom att ha med dess bokstav i ett ord — når någon bomb 0 är rundan slut!',
-          }, lang),
-        },
-        {
-          title: pick({ en: 'Practise popping', sv: 'Öva på att poppa' }, lang),
-          body: pick({
-            en: `Spell ${word}. Any vowel you include would defuse a bomb sitting on that letter.`,
-            sv: `Stava ${word}. Varje vokal du tar med skulle desarmera en bomb som sitter på den bokstaven.`,
-          }, lang),
-          interactive: true,
-          renderVisual: ({ done }) => <InteractiveSwapDemo word={word} onComplete={done} />,
-        },
-      ];
-    },
+    steps: (lang) => [{
+      title: pick({ en: 'Bombs are ticking', sv: 'Bomberna tickar' }, lang),
+      body: pick({
+        en: 'Each move lowers bomb timers by 1. Use a bomb’s letter in a word to defuse it; at 0, the game ends.',
+        sv: 'Varje drag sänks bombtimern med 1. Använd bombens bokstav i ett ord för att desarmera den. Vid 0 tar spelet slut.',
+      }, lang),
+    }],
   },
   'infection': {
     id: 'infection',
-    steps: (lang) => [
-      {
-        title: pick({ en: 'A strange infection!', sv: 'En märklig smitta!' }, lang),
-        body: pick({
-          en: 'A purple bubble is infected. Every 10 moves it infects a neighbour. After 15 moves it dies and turns into a GHOST: it cannot be moved, but you can still combine it into words.',
-          sv: 'En lila bubbla är smittad. Var 10:e drag smittar den en granne. Efter 15 drag dör den och blir ett SPÖKE: det går inte att flytta, men kan fortfarande ingå i ord.',
-        }, lang),
-        visual: <InfectionVisual />,
-      },
-      {
-        title: pick({ en: 'Cure it', sv: 'Bota smittan' }, lang),
-        body: pick({
-          en: 'Pop infected bubbles by including them in a word — that cleanses them. A new infection will appear elsewhere.',
-          sv: 'Poppa smittade bubblor genom att ha med dem i ett ord — då rensas de. En ny smitta dyker upp någon annanstans.',
-        }, lang),
-      },
-    ],
+    steps: (lang) => [{
+      title: pick({ en: 'Infection', sv: 'Smitta' }, lang),
+      body: pick({
+        en: 'Every 10 moves, infection spreads. After 15, it becomes an immovable ghost that can still form words. Clear it with a word; it reappears elsewhere.',
+        sv: 'Var 10:e drag sprids smittan. Efter 15 blir den ett orörligt spöke som fortfarande kan bilda ord. Rensa den med ett ord; sedan dyker den upp igen.',
+      }, lang),
+      visual: <InfectionVisual />,
+    }],
   },
   'hidden-word': {
     id: 'hidden-word',
-    steps: (lang) => [
-      {
-        title: pick({ en: 'A hidden word!', sv: 'Ett dolt ord!' }, lang),
-        body: pick({
-          en: 'Find the themed words shown above the board. Each one you find reveals the next letter of the hidden word.',
-          sv: 'Hitta tematiska ord som visas ovanför brädet. Varje ord du hittar avslöjar nästa bokstav i det dolda ordet.',
-        }, lang),
-        visual: <HiddenWordVisual revealed={2} word="KATT" />,
-      },
-      {
-        title: pick({ en: 'Think you know it?', sv: 'Tror du att du vet?' }, lang),
-        body: pick({
-          en: 'You don\'t have to wait for every letter — if you can guess the hidden word, just form it on the board to win.',
-          sv: 'Du behöver inte vänta på varje bokstav — om du tror du vet ordet kan du gissa genom att bilda det på brädet.',
-        }, lang),
-      },
-    ],
+    steps: (lang) => [{
+      title: pick({ en: 'Hidden word', sv: 'Dolt ord' }, lang),
+      body: pick({
+        en: 'You can form your guess on the board before every letter is revealed.',
+        sv: 'Du kan bilda din gissning på brädet innan alla bokstäver har avslöjats.',
+      }, lang),
+    }],
   },
   'two-hidden-words': {
     id: 'two-hidden-words',
@@ -403,16 +356,10 @@ const CONCEPTS: Record<ConceptId, ConceptDef> = {
 export function getLevelConcepts(level: AdventureLevel): ConceptId[] {
   const out: ConceptId[] = [];
   const mode = level.mode ?? 'classic';
-  out.push(`mode-${mode}` as ConceptId);
+  if (mode === 'surge' || mode === 'bomb') out.push(`mode-${mode}` as ConceptId);
   if (level.goal.type === 'hidden-word') out.push('hidden-word');
-  if (level.goal.type === 'two-hidden-words') out.push('two-hidden-words');
-  if (level.antigravity) out.push('antigravity');
-  if (level.asteroids) out.push('asteroids');
-  if (level.satellite) out.push('satellite');
-  if (level.ufos) out.push('ufos');
   if (level.collapsingCave) out.push('collapsing-cave');
   if (level.infection) out.push('infection');
-  if ((level.freeRockets ?? 0) > 0) out.push('free-rockets');
   if (level.startPowerups && level.startPowerups.length > 0) out.push('start-powerups');
   return out;
 }
