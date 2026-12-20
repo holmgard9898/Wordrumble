@@ -56,30 +56,16 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
 
       {/* Pratbubblan står vid sidan av skatan och pekar mot dess öppna näbb. */}
       <div className="absolute bottom-1 right-1 z-50 pointer-events-auto flex items-end gap-1 select-none">
-        <div className="relative z-10 max-w-[240px] sm:max-w-[280px]">
-          <div
+        <div className="relative z-10 mb-10 w-[min(240px,calc(100vw-100px))] pb-8 sm:mb-12 sm:w-[280px] sm:pb-10">
+          <img
+            src="/pratbubbla.svg"
+            alt=""
             aria-hidden="true"
-            className="absolute bottom-8 sm:bottom-10 right-[-25px] z-0 h-5 w-[26px]"
-            style={{
-              background: '#cfdeec',
-              clipPath: 'polygon(0 0, 100% 50%, 0 100%)',
-            }}
+            className="absolute inset-0 h-full w-full select-none drop-shadow-[0_8px_16px_rgba(20,45,70,0.22)]"
+            draggable={false}
           />
           <div
-            aria-hidden="true"
-            className="absolute bottom-[34px] sm:bottom-[44px] right-[-21px] z-[1] h-4 w-[22px]"
-            style={{
-              background: 'linear-gradient(145deg, #fff 0%, #f8fbff 100%)',
-              clipPath: 'polygon(0 0, 100% 50%, 0 100%)',
-            }}
-          />
-          <div
-            className="relative z-10 rounded-[18px] border px-4 py-3 text-slate-800 animate-scale-in"
-            style={{
-              background: 'linear-gradient(145deg, #fff 0%, #f8fbff 100%)',
-              borderColor: '#cfdeec',
-              boxShadow: '0 12px 30px rgba(20, 45, 70, 0.2)',
-            }}
+            className="relative z-10 px-6 pt-4 text-slate-800 animate-scale-in"
           >
             <p className="text-xs sm:text-sm font-semibold leading-relaxed mb-2">
               {getStepText()}
