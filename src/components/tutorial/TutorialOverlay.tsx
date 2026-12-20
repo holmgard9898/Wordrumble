@@ -1,5 +1,5 @@
 import React from 'react';
-import { useTranslation } from '@/contexts/LanguageContext';
+import { useTranslation } from '@/hooks/useTranslation';
 import { Button } from '@/components/ui/button';
 
 export type TutorialStep =
