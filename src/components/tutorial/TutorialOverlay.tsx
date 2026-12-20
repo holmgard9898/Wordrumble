@@ -65,7 +65,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
             draggable={false}
           />
           <div
-            className="absolute inset-[15%_25%_21%_12%] z-10 flex flex-col text-[#70421f] animate-scale-in"
+            className="absolute inset-[13%_25%_27%_12%] z-10 flex flex-col text-[#70421f] animate-scale-in"
             style={{ textShadow: '0 1px 0 rgba(255,248,225,0.65), 0 -1px 1px rgba(91,48,20,0.28)' }}
           >
             <div className="min-h-0 flex-1 overflow-y-auto flex items-center">
@@ -74,7 +74,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
               </p>
             </div>
 
-            <div className="flex shrink-0 items-center justify-between gap-2 border-t border-amber-900/20 px-2 pt-1 sm:px-3">
+            <div className="flex shrink-0 -translate-y-1 items-center justify-between gap-2 border-t border-amber-900/20 px-2 pt-1 sm:px-3">
               {onSkip && (
                 <button
                   onClick={onSkip}
