@@ -86,7 +86,7 @@ const GamePage = () => {
     if (!isTutorial || tutStep !== 'swipe_hint') return null;
     const container = boardWrapperRef.current?.getBoundingClientRect();
     if (!container) return null;
-    const row = game.grid[2]?.[2]?.color === 'red' ? 2 : 4;
+    const row = game.grid[2]?.[2]?.color === 'red' ? 3 : 4;
     const rFrom = getCellRect(row, 2);
     const rTo = getCellRect(row + 1, 2);
     if (!rFrom || !rTo) return null;
