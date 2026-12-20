@@ -57,7 +57,7 @@ function createWordTutorialGrid(
       return {
         id: `tut-${tutorialIdCounter++}`,
         letter,
-        value: letterValues[letter] ?? 1,
+        value: letterValues[letter.toUpperCase()] ?? 1,
         color,
       };
     })
@@ -69,43 +69,43 @@ function createWordTutorialGrid(
   const col2 = 2;
   const col3 = 3;
 
-  grid[targetRow][col1] = {
+  grid[targetRow] = {
     id: `tut-target-1-${tutorialIdCounter++}`,
     letter: setup.l1,
-    value: letterValues[setup.l1] || 1,
+    value: letterValues[setup.l1.toUpperCase()] ?? 1,
     color: 'red',
   };
-  grid[targetRow][col2] = {
+  grid[targetRow] = {
     id: `tut-target-mid-${tutorialIdCounter++}`,
     letter: setup.l2,
-    value: letterValues[setup.l2] || 1,
+    value: letterValues[setup.l2.toUpperCase()] ?? 1,
     color: 'green',
   };
-  grid[targetRow][col3] = {
+  grid[targetRow] = {
     id: `tut-target-3-${tutorialIdCounter++}`,
     letter: setup.l3,
-    value: letterValues[setup.l3] || 1,
+    value: letterValues[setup.l3.toUpperCase()] ?? 1,
     color: 'red',
   };
 
   if (oneStepTarget) {
-    grid[targetRow - 1][col2] = {
+    grid[targetRow - 1] = {
       id: `tut-target-mid-red-${tutorialIdCounter++}`,
       letter: setup.l2,
-      value: letterValues[setup.l2] || 1,
+      value: letterValues[setup.l2.toUpperCase()] ?? 1,
       color: 'red',
     };
   } else {
-    grid[targetRow - 1][col2] = {
+    grid[targetRow - 1] = {
       id: `tut-filler-mid-${tutorialIdCounter++}`,
       letter: 'X',
-      value: 1,
+      value: letterValues['X'] ?? 1,
       color: 'blue',
     };
-    grid[targetRow - 2][col2] = {
+    grid[targetRow - 2] = {
       id: `tut-target-mid-red-${tutorialIdCounter++}`,
       letter: setup.l2,
-      value: letterValues[setup.l2] || 1,
+      value: letterValues[setup.l2.toUpperCase()] ?? 1,
       color: 'red',
     };
   }
@@ -138,7 +138,7 @@ export function createSurgeTutorialGrid(
   }
 
   const word = candidates.find((candidate) => {
-    const score = [...candidate].reduce((total, letter) => total + (letterValues[letter] ?? 1), 0);
+    const score = [...candidate].reduce((total, letter) => total + (letterValues[letter.toUpperCase()] ?? 1), 0);
     return score >= 10 && score < 15 && isValidWord(candidate.toLowerCase());
   });
   if (!word) {
@@ -152,4 +152,3 @@ export function createSurgeTutorialGrid(
     l3: word[2],
   }, true);
 }
-
