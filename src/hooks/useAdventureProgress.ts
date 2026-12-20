@@ -4,6 +4,8 @@ import { supabase } from '@/integrations/supabase/client';
 
 const STORAGE_KEY = 'wr-adventure-progress';
 
+export const UNLOCK_ALL_ADVENTURE_LEVELS_FOR_TESTING = true;
+
 interface ProgressState {
   completed: string[];
 }
@@ -77,6 +79,7 @@ export function useAdventureProgress() {
   const isCompleted = useCallback((id: string) => state.completed.includes(id), [state.completed]);
 
   const isUnlocked = useCallback((id: string): boolean => {
+    if (UNLOCK_ALL_ADVENTURE_LEVELS_FOR_TESTING) return true;
     const idx = adventureLevels.findIndex(l => l.id === id);
     if (idx <= 0) return true;
     const prev = adventureLevels[idx - 1];

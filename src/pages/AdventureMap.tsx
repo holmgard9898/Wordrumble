@@ -6,9 +6,7 @@ import { useSfx } from '@/hooks/useSfx';
 import { useMenuMusic } from '@/hooks/useMenuMusic';
 import { useTranslation } from '@/hooks/useTranslation';
 import { adventureLevels } from '@/data/adventureLevels';
-// TEST-UPPLÅSNING AVSTÄNGD — importeras inte längre här
-// Tidigare: import { UNLOCK_ALL_ADVENTURE_LEVELS_FOR_TESTING, useAdventureProgress } ...
-import { useAdventureProgress } from '@/hooks/useAdventureProgress';
+import { UNLOCK_ALL_ADVENTURE_LEVELS_FOR_TESTING, useAdventureProgress } from '@/hooks/useAdventureProgress';
 import { useSettings } from '@/contexts/SettingsContext';
 import adventureMapBg from '@/assets/adventure-map.jpg';
 import adventureMapSpaceBg from '@/assets/adventure-map-space.jpg';
@@ -52,10 +50,7 @@ const AdventureMap = ({ mapNumber = 1 }: Props) => {
   const portalUpPos = { x: 92, y: 6 };
   const portalDownPos = { x: 8, y: 94 };
 
-  // TEST-UPPLÅSNING AVSTÄNGD
-  // Tidigare: const portalUpUnlocked = UNLOCK_ALL_ADVENTURE_LEVELS_FOR_TESTING || isCompleted(lastLevel.id);
-  // Nu: portalen låses bara upp när sista nivån på kartan är klarad — den vanliga upplåsningen.
-  const portalUpUnlocked = isCompleted(lastLevel.id);
+  const portalUpUnlocked = UNLOCK_ALL_ADVENTURE_LEVELS_FOR_TESTING || isCompleted(lastLevel.id);
 
   const curvePath = (a: { x: number; y: number }, b: { x: number; y: number }) => {
     const mx = (a.x + b.x) / 2;
