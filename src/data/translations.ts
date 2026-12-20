@@ -932,18 +932,18 @@ infoClassic: {
     da: 'Stryg ned for at flytte bogstavet på plads!',
     fi: 'Pyyhkäise alas siirtääksesi kirjaimen paikalleen!'
   },
-  tutWordFormed: {
-    en: 'Great job! You earned points, and used words cannot be formed again in this match.',
-    sv: 'Snyggt jobbat! Du fick poäng, och redan använda ord kan inte bildas igen i samma match.',
-    de: 'Toll gemacht! Du hast Punkte erzielt, und benutzte Wörter zählen nicht noch einmal.',
-    es: '¡Bien hecho! Ganaste puntos, y las palabras ya usadas no se pueden repetir en la partida.',
-    fr: 'Bravo ! Vous avez marqué des points, et les mots déjà utilisés ne peuvent plus être reformés.',
-    it: 'Ottimo lavoro! Hai ottenuto punti, e le parole già usate non possono essere ripetute.',
-    pt: 'Muito bem! Você ganhou pontos, e palavras já usadas não podem ser formadas novamente.',
-    nl: 'Goed gedaan! Je verdiende punten, en gebruikte woorden kunnen niet opnieuw worden gemaakt.',
-    no: 'Flott jobba! Du fikk poeng, og brukte ord kan ikke dannes på nytt i samme kamp.',
-    da: 'Godt klaret! Du fik point, og brugte ord kan ikke dannes igen i samme kamp.',
-    fi: 'Hienoa työtä! Sait pisteitä, eikä samoja sanoja voi muodostaa uudelleen tässä ottelussa.'
+tutWordFormed: {
+    en: 'Great job! You earned points, and used words cannot be formed again in this match. Only words with 3 letters or more count.',
+    sv: 'Snyggt jobbat! Du fick poäng, och redan använda ord kan inte bildas igen i samma match. Bara ord på 3 bokstäver eller mer räknas.',
+    de: 'Toll gemacht! Du hast Punkte erzielt, und benutzte Wörter zählen nicht noch einmal. Nur Wörter mit 3 oder mehr Buchstaben zählen.',
+    es: '¡Bien hecho! Ganaste puntos, y las palabras ya usadas no se pueden repetir en la partida. Solo cuentan palabras de 3 letras o más.',
+    fr: 'Bravo ! Vous avez marqué des points, et les mots déjà utilisés ne peuvent plus être reformés. Seuls les mots de 3 lettres ou plus comptent.',
+    it: 'Ottimo lavoro! Hai ottenuto punti, e le parole già usadas non possono essere ripetute. Contano solo parole di 3 o più lettere.',
+    pt: 'Muito bem! Você ganhou pontos, e palavras já usadas não podem ser formadas novamente. Apenas palavras com 3 letras ou mais contam.',
+    nl: 'Goed gedaan! Je verdiende punten, en gebruikte woorden kunnen niet opnieuw worden gemaakt. Alleen woorden van 3 letters of meer tellen.',
+    no: 'Flott jobba! Du fikk poeng, og brukte ord kan ikke dannes på nytt i samme kamp. Bare ord på 3 bokstaver eller mer teller.',
+    da: 'Godt klaret! Du fik point, og brugte ord kan ikke dannes igen i samme kamp. Kun ord på 3 bogstaver eller mere tæller.',
+    fi: 'Hienoa työtä! Sait pisteitä, eikä samoja sanoja voi muodostaa uudelleen tässä ottelussa. Vain vähintään 3 kirjaimen sanat lasketaan.',
   },
   tutMovesExplain: {
     en: 'Here are your remaining moves. Every swipe costs a move, but popping words is free!',
