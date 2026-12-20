@@ -26,6 +26,10 @@ import { getTutorialSteps } from '@/data/tutorials';
 import { useTutorialSeen } from '@/hooks/useTutorialSeen';
 import { useGameEffects } from '@/hooks/useGameEffects';
 import { LightningOverlay } from '@/components/game/LightningOverlay';
+import { LETTER_VALUES } from '@/data/gameConstants';
+import { createTutorialGrid } from '@/data/tutorialGrid';
+import { TutorialOverlay, type TutorialStep } from '@/components/tutorial/TutorialOverlay';
+import { AnimatedHand } from '@/components/tutorial/AnimatedHand';
 import type { Position } from '@/data/gameConstants';
 
 export type GameMode = 'classic' | 'surge' | 'fiveplus' | 'bomb' | 'oneword';
