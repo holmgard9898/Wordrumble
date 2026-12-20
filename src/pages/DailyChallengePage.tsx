@@ -214,7 +214,6 @@ const DailyChallengePage = () => {
           <GameInfo
             movesLeft={game.movesLeft}
             score={game.score}
-            lastFoundWord={game.lastFoundWord}
             onResetGame={handleRetry}
             onShowWords={() => setShowWords(true)}
             usedWordsCount={game.usedWords.length}

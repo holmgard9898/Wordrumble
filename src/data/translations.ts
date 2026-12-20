@@ -892,17 +892,17 @@ const translations = {
     en: 'Got it!', sv: 'Uppfattat!', de: 'Verstanden!', es: '¡Entendido!', fr: 'Compris !', it: 'Capito!', pt: 'Entendi!', nl: 'Begrepen!', no: 'Forstått!', da: 'Forstået!', fi: 'Selvä!'
   },
   tutSurgeIntro: {
-    en: 'Word Surge starts with 50 moves. Move the highlighted letter down one space to make a word and see how to earn moves back!',
-    sv: 'Word Surge börjar med 50 drag. Flytta den markerade bokstaven ett steg ned för att bilda ett ord och se hur du får fler drag!',
-    de: 'Word Surge beginnt mit 50 Zügen. Bewege den markierten Buchstaben ein Feld nach unten, bilde ein Wort und erfahre, wie du Züge zurückgewinnst!',
-    es: 'Word Surge empieza con 50 movimientos. Baja una casilla la letra destacada para formar una palabra y descubrir cómo recuperar movimientos.',
-    fr: 'Word Surge commence avec 50 coups. Descendez la lettre en surbrillance d’une case pour former un mot et découvrir comment gagner des coups !',
-    it: 'Word Surge inizia con 50 mosse. Sposta in basso di una casella la lettera evidenziata per formare una parola e scoprire come ottenere altre mosse!',
-    pt: 'Word Surge começa com 50 jogadas. Desça a letra destacada uma casa para formar uma palavra e descobrir como ganhar mais jogadas!',
-    nl: 'Word Surge begint met 50 zetten. Verplaats de gemarkeerde letter één vakje omlaag om een woord te maken en ontdek hoe je zetten terugverdient!',
-    no: 'Word Surge starter med 50 trekk. Flytt den markerte bokstaven ett felt ned for å lage et ord og se hvordan du får flere trekk!',
-    da: 'Word Surge starter med 50 træk. Flyt det fremhævede bogstav ét felt ned for at danne et ord og se, hvordan du får flere træk!',
-    fi: 'Word Surge alkaa 50 siirrolla. Siirrä korostettua kirjainta yksi ruutu alas, muodosta sana ja näe, miten saat siirtoja takaisin!'
+    en: 'Word Surge starts with 50 moves. Keep the highlighted letter in mind; first learn how word length and points earn extra moves.',
+    sv: 'Word Surge börjar med 50 drag. Håll koll på den markerade bokstaven; först får du lära dig hur ordlängd och poäng ger extradrag.',
+    de: 'Word Surge beginnt mit 50 Zügen. Merk dir den markierten Buchstaben; zuerst erfährst du, wie Wortlänge und Punkte Extrazüge bringen.',
+    es: 'Word Surge empieza con 50 movimientos. Recuerda la letra destacada; primero aprenderás cómo la longitud y los puntos dan movimientos extra.',
+    fr: 'Word Surge commence avec 50 coups. Gardez en tête la lettre en surbrillance ; découvrez d’abord comment la longueur et les points rapportent des coups.',
+    it: 'Word Surge inizia con 50 mosse. Tieni a mente la lettera evidenziata: prima scoprirai come lunghezza e punti danno mosse extra.',
+    pt: 'Word Surge começa com 50 jogadas. Lembre-se da letra destacada; primeiro, veja como o tamanho da palavra e os pontos dão jogadas extras.',
+    nl: 'Word Surge begint met 50 zetten. Onthoud de gemarkeerde letter; eerst leer je hoe woordlengte en punten extra zetten opleveren.',
+    no: 'Word Surge starter med 50 trekk. Husk den markerte bokstaven; først lærer du hvordan ordlengde og poeng gir ekstratrekk.',
+    da: 'Word Surge starter med 50 træk. Husk det fremhævede bogstav; først lærer du, hvordan ordlængde og point giver ekstra træk.',
+    fi: 'Word Surge alkaa 50 siirrolla. Pidä korostettu kirjain mielessä; ensin opit, miten sanan pituus ja pisteet tuovat lisäsiirtoja.'
   },
   tutSurgeLengthBonus: {
     en: 'In Surge, word length also earns moves: 5–6 letters = +10, 7–9 = +25, and 10 or more = +50 moves.',
@@ -918,17 +918,17 @@ const translations = {
     fi: 'Surge-tilassa sanan pituus tuo myös siirtoja: 5–6 kirjainta = +10, 7–9 = +25 ja vähintään 10 = +50 siirtoa.'
   },
   tutSurgeScoreBonus: {
-    en: 'Words worth 10–14 points give +10 moves; 15 or more gives +25. This stacks with length bonuses—your example just earned +10 moves!',
-    sv: 'Ord på 10–14 poäng ger +10 drag, och 15 poäng eller mer ger +25. Bonusarna läggs ihop – ditt exempel gav just +10 drag!',
-    de: 'Wörter mit 10–14 Punkten bringen +10 Züge, ab 15 Punkten gibt es +25. Das kommt zum Längenbonus dazu – dein Beispiel brachte gerade +10 Züge!',
-    es: 'Las palabras de 10–14 puntos dan +10 movimientos; con 15 o más dan +25. Se suma al bonus por longitud: ¡tu ejemplo acaba de darte +10!',
-    fr: 'Les mots de 10 à 14 points donnent +10 coups, et ceux de 15 points ou plus +25. Ce bonus s’ajoute à celui de longueur : votre exemple vient de rapporter +10 coups !',
-    it: 'Le parole da 10–14 punti danno +10 mosse; da 15 punti in su ne danno +25. Si sommano al bonus lunghezza: il tuo esempio ti ha appena dato +10 mosse!',
-    pt: 'Palavras de 10–14 pontos dão +10 jogadas; com 15 ou mais, dão +25. Esse bônus se soma ao de tamanho — seu exemplo acabou de render +10 jogadas!',
-    nl: 'Woorden van 10–14 punten geven +10 zetten; vanaf 15 punten krijg je +25. Dit komt boven op de lengtebonus — jouw voorbeeld leverde net +10 zetten op!',
-    no: 'Ord med 10–14 poeng gir +10 trekk, og 15 eller flere gir +25. Dette kommer i tillegg til lengdebonusen – eksempelet ditt ga nettopp +10 trekk!',
-    da: 'Ord på 10–14 point giver +10 træk, og 15 eller flere giver +25. Det lægges oven i længdebonussen – dit eksempel gav lige +10 træk!',
-    fi: '10–14 pisteen sanat antavat +10 siirtoa, ja vähintään 15 pistettä antaa +25. Tämä lisätään pituusbonukseen – esimerkkisi toi juuri +10 siirtoa!'
+    en: 'Words worth 10–14 points give +10 moves; 15 or more gives +25. These stack with length bonuses. Now move the highlighted letter down one space to try it!',
+    sv: 'Ord på 10–14 poäng ger +10 drag, och ord på minst 15 poäng ger +25. Bonusarna läggs ihop med längdbonusen. Flytta nu den markerade bokstaven ett steg ned och prova!',
+    de: 'Wörter mit 10–14 Punkten bringen +10 Züge, ab 15 Punkten gibt es +25. Beides kommt zum Längenbonus hinzu. Bewege jetzt den markierten Buchstaben ein Feld nach unten!',
+    es: 'Las palabras de 10–14 puntos dan +10 movimientos; con 15 o más dan +25. Se suman al bonus por longitud. ¡Ahora baja una casilla la letra destacada y pruébalo!',
+    fr: 'Les mots de 10 à 14 points donnent +10 coups, et ceux de 15 points ou plus +25. Ces bonus s’ajoutent à celui de longueur. Descendez maintenant la lettre en surbrillance pour essayer !',
+    it: 'Le parole da 10–14 punti danno +10 mosse; da 15 in su ne danno +25. Si sommano al bonus lunghezza. Ora sposta in basso di una casella la lettera evidenziata e prova!',
+    pt: 'Palavras de 10–14 pontos dão +10 jogadas; com 15 ou mais, dão +25. Os bônus se somam ao de tamanho. Agora desça a letra destacada uma casa e experimente!',
+    nl: 'Woorden van 10–14 punten geven +10 zetten; vanaf 15 punten krijg je +25. Dit komt boven op de lengtebonus. Verplaats nu de gemarkeerde letter één vakje omlaag!',
+    no: 'Ord med 10–14 poeng gir +10 trekk, og 15 eller flere gir +25. Dette kommer i tillegg til lengdebonusen. Flytt nå den markerte bokstaven ett felt ned og prøv!',
+    da: 'Ord på 10–14 point giver +10 træk, og 15 eller flere giver +25. Det lægges oven i længdebonussen. Flyt nu det fremhævede bogstav ét felt ned og prøv!',
+    fi: '10–14 pisteen sanat antavat +10 siirtoa ja vähintään 15 pistettä antaa +25. Nämä lisätään pituusbonukseen. Siirrä nyt korostettua kirjainta yksi ruutu alas ja kokeile!'
   },
   tutFiveplusIntro: {
     en: 'You have 100 moves, but only words with 5 or more letters count. The board has just 3 colors, so look for long combinations!',

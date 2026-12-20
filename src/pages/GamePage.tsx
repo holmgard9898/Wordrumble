@@ -126,13 +126,11 @@ const GamePage = () => {
   }, [handleGameSwipe, isTutorial, tutStep, tutorialSwipeRow]);
 
   const modeTutorialCell = useMemo<Position | null>(() => {
-    if ((!modeTutorial && !awaitingSurgeDemo) || modeTutorial === 'surgeLength' || modeTutorial === 'surgeScore') {
-      return null;
-    }
-
-    if (gameMode === 'surge' && (modeTutorial === 'intro' || awaitingSurgeDemo)) {
+    if (gameMode === 'surge' && (modeTutorial || awaitingSurgeDemo)) {
       return { row: 4, col: 2 };
     }
+
+    if (!modeTutorial || modeTutorial === 'surgeLength' || modeTutorial === 'surgeScore') return null;
 
     if ((modeTutorial === 'intro' || modeTutorial === 'bomb') && gameMode === 'bomb') {
       for (let row = 0; row < game.grid.length; row++) {
@@ -228,7 +226,9 @@ const GamePage = () => {
   useEffect(() => {
     if (gameMode !== 'surge' || !awaitingSurgeDemo || game.usedWords.length === 0 || game.isProcessing) return;
     setAwaitingSurgeDemo(false);
-    setModeTutorial('surgeLength');
+    markModeTutorialSeen('surge', 'intro');
+    markModeTutorialSeen('surge', 'surgeLength');
+    markModeTutorialSeen('surge', 'surgeScore');
   }, [gameMode, awaitingSurgeDemo, game.usedWords.length, game.isProcessing]);
 
   useEffect(() => {
@@ -272,8 +272,7 @@ const GamePage = () => {
   const handleModeTutorialDismiss = useCallback(() => {
     if (!modeTutorial) return;
     if (gameMode === 'surge' && modeTutorial === 'intro') {
-      setModeTutorial(null);
-      setAwaitingSurgeDemo(true);
+      setModeTutorial('surgeLength');
       return;
     }
     if (gameMode === 'surge' && modeTutorial === 'surgeLength') {
@@ -281,10 +280,8 @@ const GamePage = () => {
       return;
     }
     if (gameMode === 'surge' && modeTutorial === 'surgeScore') {
-      markModeTutorialSeen(gameMode, 'intro');
-      markModeTutorialSeen(gameMode, 'surgeLength');
-      markModeTutorialSeen(gameMode, 'surgeScore');
       setModeTutorial(null);
+      setAwaitingSurgeDemo(true);
       return;
     }
     markModeTutorialSeen(gameMode, modeTutorial);
@@ -555,7 +552,6 @@ const GamePage = () => {
             <GameInfo
               movesLeft={game.movesLeft}
               score={game.score}
-              lastFoundWord={game.lastFoundWord}
               onResetGame={handleReset}
               onShowWords={() => setShowWords(true)}
               usedWordsCount={game.usedWords.length}

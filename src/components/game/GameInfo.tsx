@@ -6,7 +6,6 @@ import { useTranslation } from '@/hooks/useTranslation';
 interface GameInfoProps {
   movesLeft: number;
   score: number;
-  lastFoundWord: string | null;
   onResetGame: () => void;
   onShowWords: () => void;
   usedWordsCount: number;
@@ -60,7 +59,7 @@ function PanelBox({ children, className = '', variant = 'stats', tutorialTarget 
 }
 
 export function GameInfo({
-  movesLeft, score, lastFoundWord,
+  movesLeft, score,
   onResetGame, onShowWords, usedWordsCount, blockedWordsCount = 0, mode,
   bestWordScore = 0, bestWord, hideBadge = false, freeMovesRemaining = 0,
 }: GameInfoProps) {
@@ -138,13 +137,6 @@ export function GameInfo({
           </>
         )}
       </div>
-
-      {lastFoundWord && (
-        <div className="rounded-lg md:rounded-xl p-2 md:p-3 text-center border-2" style={{ background: 'transparent', borderColor: 'rgba(168, 85, 247, 0.6)', margin: '8px 0' }}>
-          <div className="text-xs uppercase tracking-wider opacity-70 text-green-300">{t.wordFound}</div>
-          <div className="text-lg md:text-2xl font-bold tracking-widest text-green-300">{lastFoundWord}</div>
-        </div>
-      )}
 
       <div className="flex gap-1.5 md:gap-2">
         <PanelBox className="flex-1" variant="button">

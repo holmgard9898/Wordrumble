@@ -509,7 +509,6 @@ const MultiplayerGamePage = () => {
           <GameInfo
             movesLeft={game.movesLeft}
             score={game.score}
-            lastFoundWord={game.lastFoundWord}
             onResetGame={() => {}}
             onShowWords={() => setShowWords(true)}
             usedWordsCount={game.usedWords.length}

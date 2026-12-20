@@ -719,7 +719,6 @@ const AdventureGamePage = () => {
         <GameInfo
           movesLeft={game.movesLeft}
           score={game.score}
-          lastFoundWord={game.lastFoundWord}
           onResetGame={restartLevel}
           onShowWords={() => {}}
           usedWordsCount={game.usedWords.length}
