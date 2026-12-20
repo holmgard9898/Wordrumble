@@ -23,7 +23,7 @@ import { useSavedGame } from '@/hooks/useSavedGame';
 import { Menu, Volume2, VolumeX, Music } from 'lucide-react';
 import { useGameEffects } from '@/hooks/useGameEffects';
 import { LightningOverlay } from '@/components/game/LightningOverlay';
-import { createTutorialGrid } from '@/data/tutorialGrid';
+import { createSurgeTutorialGrid, createTutorialGrid } from '@/data/tutorialGrid';
 import { hasSeenModeTutorial, markModeTutorialSeen, type ModeTutorialTopic } from '@/data/tutorialProgress';
 import { TutorialOverlay, type TutorialStep } from '@/components/tutorial/TutorialOverlay';
 import { AnimatedHand } from '@/components/tutorial/AnimatedHand';
@@ -62,7 +62,9 @@ const GamePage = () => {
   const boardRef = useRef<GameBoardHandle | null>(null);
   const boardWrapperRef = useRef<HTMLDivElement | null>(null);
   const [tutorialTargetHand, setTutorialTargetHand] = useState<{ x: number; y: number } | null>(null);
+  const [tutorialAvoidRect, setTutorialAvoidRect] = useState<{ top: number; left: number; right: number; bottom: number } | null>(null);
   const [tutorialTargetDragged, setTutorialTargetDragged] = useState(false);
+  const [awaitingSurgeDemo, setAwaitingSurgeDemo] = useState(false);
   const lastExplosionPxByKeyRef = useRef<Map<string, { x: number; y: number }>>(new Map());
   const getCellRect = useCallback((row: number, col: number) => boardRef.current?.getCellRect(row, col) ?? null, []);
   const { lightning } = useGameEffects({
@@ -86,6 +88,7 @@ const GamePage = () => {
     setIsTutorial(gameMode === 'classic' && !localStorage.getItem('wr_tutorial_completed'));
     setTutStep('welcome');
     setTutorialTargetDragged(false);
+    setAwaitingSurgeDemo(false);
     setModeTutorial(
       gameMode !== 'classic' && !hasSeenModeTutorial(gameMode, 'intro') ? 'intro' : null,
     );
@@ -123,8 +126,15 @@ const GamePage = () => {
   }, [handleGameSwipe, isTutorial, tutStep, tutorialSwipeRow]);
 
   const modeTutorialCell = useMemo<Position | null>(() => {
-    if (!modeTutorial || modeTutorial === 'intro') {
-      if (modeTutorial !== 'intro' || gameMode !== 'bomb') return null;
+    if ((!modeTutorial && !awaitingSurgeDemo) || modeTutorial === 'surgeLength' || modeTutorial === 'surgeScore') {
+      return null;
+    }
+
+    if (gameMode === 'surge' && (modeTutorial === 'intro' || awaitingSurgeDemo)) {
+      return { row: 4, col: 2 };
+    }
+
+    if ((modeTutorial === 'intro' || modeTutorial === 'bomb') && gameMode === 'bomb') {
       for (let row = 0; row < game.grid.length; row++) {
         const col = game.grid[row].findIndex((bubble) => bubble.bomb !== undefined);
         if (col >= 0) return { row, col };
@@ -142,8 +152,14 @@ const GamePage = () => {
       if (col >= 0) return { row, col };
     }
     return null;
-  }, [modeTutorial, gameMode, game.grid]);
+  }, [modeTutorial, gameMode, game.grid, awaitingSurgeDemo]);
 
+  const classicSwipeTarget = useMemo(
+    () => isTutorial && tutStep === 'swipe_hint' && !tutorialTargetDragged
+      ? { row: tutorialSwipeRow, col: 2 }
+      : null,
+    [isTutorial, tutStep, tutorialSwipeRow, tutorialTargetDragged],
+  );
   const modeTutorialUiTarget =
     modeTutorial === 'intro'
       ? gameMode === 'surge' ? 'moves'
@@ -166,26 +182,35 @@ const GamePage = () => {
       ? document.querySelector<HTMLElement>(`[data-tutorial-target="${tutorialUiTarget}"]`)
       : null;
 
-    if ((!isTutorial && !modeTutorial) || !container) {
+    if ((!isTutorial && !modeTutorial && !awaitingSurgeDemo) || !container) {
       setTutorialTargetHand(null);
+      setTutorialAvoidRect(null);
       return;
     }
 
     const updateTargetPosition = () => {
       const containerRect = container.getBoundingClientRect();
-      const targetRect = modeTutorialCell
-        ? getCellRect(modeTutorialCell.row, modeTutorialCell.col)
+      const cellTarget = modeTutorialCell ?? classicSwipeTarget;
+      const targetRect = cellTarget
+        ? getCellRect(cellTarget.row, cellTarget.col)
         : target && target !== container
           ? target.getBoundingClientRect()
           : tutorialUiTarget === 'board' ? containerRect : null;
       if (!targetRect) {
         setTutorialTargetHand(null);
+        setTutorialAvoidRect(null);
         return;
       }
-      setTutorialTargetHand({
+      setTutorialTargetHand(modeTutorialCell || !classicSwipeTarget ? {
         x: targetRect.left - containerRect.left + targetRect.width / 2,
         y: targetRect.top - containerRect.top + targetRect.height / 2,
-      });
+      } : null);
+      setTutorialAvoidRect(cellTarget ? {
+        top: targetRect.top - containerRect.top,
+        left: targetRect.left - containerRect.left,
+        right: targetRect.right - containerRect.left,
+        bottom: targetRect.bottom - containerRect.top,
+      } : null);
     };
 
     updateTargetPosition();
@@ -198,7 +223,13 @@ const GamePage = () => {
       observer.disconnect();
       window.removeEventListener('resize', updateTargetPosition);
     };
-  }, [isTutorial, modeTutorial, tutorialUiTarget, modeTutorialCell, getCellRect]);
+  }, [isTutorial, modeTutorial, awaitingSurgeDemo, tutorialUiTarget, modeTutorialCell, classicSwipeTarget, getCellRect]);
+
+  useEffect(() => {
+    if (gameMode !== 'surge' || !awaitingSurgeDemo || game.usedWords.length === 0 || game.isProcessing) return;
+    setAwaitingSurgeDemo(false);
+    setModeTutorial('surgeLength');
+  }, [gameMode, awaitingSurgeDemo, game.usedWords.length, game.isProcessing]);
 
   useEffect(() => {
     if (loading || gameMode !== 'bomb' || isTutorial || modeTutorial || game.gameOver) return;
@@ -240,6 +271,22 @@ const GamePage = () => {
 
   const handleModeTutorialDismiss = useCallback(() => {
     if (!modeTutorial) return;
+    if (gameMode === 'surge' && modeTutorial === 'intro') {
+      setModeTutorial(null);
+      setAwaitingSurgeDemo(true);
+      return;
+    }
+    if (gameMode === 'surge' && modeTutorial === 'surgeLength') {
+      setModeTutorial('surgeScore');
+      return;
+    }
+    if (gameMode === 'surge' && modeTutorial === 'surgeScore') {
+      markModeTutorialSeen(gameMode, 'intro');
+      markModeTutorialSeen(gameMode, 'surgeLength');
+      markModeTutorialSeen(gameMode, 'surgeScore');
+      setModeTutorial(null);
+      return;
+    }
     markModeTutorialSeen(gameMode, modeTutorial);
     if (gameMode === 'bomb' && modeTutorial === 'intro') {
       markModeTutorialSeen(gameMode, 'bomb');
@@ -254,7 +301,9 @@ const GamePage = () => {
           : gameMode === 'bomb' ? t.tutBombIntro : undefined
     : modeTutorial === 'bomb' ? t.tutBombIntro
       : modeTutorial === 'multipliers' ? t.tutMultipliersIntro
-        : modeTutorial === 'freeMoves' ? t.tutFreeMovesIntro : undefined;
+        : modeTutorial === 'freeMoves' ? t.tutFreeMovesIntro
+          : modeTutorial === 'surgeLength' ? t.tutSurgeLengthBonus
+            : modeTutorial === 'surgeScore' ? t.tutSurgeScoreBonus : undefined;
 
   useBackgroundMusic(!game.gameOver && !showMenu);
 
@@ -332,6 +381,8 @@ const GamePage = () => {
      const saved = savedGame.load();
     if (gameMode === 'classic' && !localStorage.getItem('wr_tutorial_completed')) {
       game.startFromState(createTutorialGrid(settings.language), 50);
+    } else if (gameMode === 'surge' && !hasSeenModeTutorial('surge', 'intro')) {
+      game.startFromState(createSurgeTutorialGrid(settings.language, isValidWord), 50);
     } else if (saved && saved.movesLeft > 0 && saved.usedWords) {
       game.restoreSavedGame({
         grid: saved.grid,
@@ -396,7 +447,17 @@ const GamePage = () => {
     if (hadSelection) playSwap();
   }, [game, playSwap]);
 
-  const handleReset = useCallback(() => { setScoreSaved(false); savedGame.clear(); game.resetGame(); }, [game, savedGame]);
+  const handleReset = useCallback(() => {
+    setScoreSaved(false);
+    savedGame.clear();
+    if (gameMode === 'surge' && !hasSeenModeTutorial('surge', 'intro')) {
+      game.startFromState(createSurgeTutorialGrid(settings.language, isValidWord), 50);
+      setModeTutorial('intro');
+      setAwaitingSurgeDemo(false);
+    } else {
+      game.resetGame();
+    }
+  }, [gameMode, game, savedGame, settings.language, isValidWord]);
 
   const titleIcon = MODE_TITLE_ICONS[gameMode];
 
@@ -482,6 +543,7 @@ const GamePage = () => {
               <TutorialOverlay
                 step={isTutorial ? tutStep : 'welcome'}
                 message={modeTutorialMessage}
+                avoidRect={tutorialAvoidRect}
                 onNext={modeTutorial ? handleModeTutorialDismiss : handleTutNext}
                 onSkip={modeTutorial ? undefined : handleTutSkip}
               />

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from '@/hooks/useTranslation';
 import { Button } from '@/components/ui/button';
 
@@ -14,6 +14,7 @@ export type TutorialStep =
 interface TutorialOverlayProps {
   step: TutorialStep;
   message?: string;
+  avoidRect?: { top: number; left: number; right: number; bottom: number } | null;
   onNext: () => void;
   onSkip?: () => void;
 }
@@ -21,12 +22,13 @@ interface TutorialOverlayProps {
 export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
   step,
   message,
+  avoidRect,
   onNext,
   onSkip,
 }) => {
   const { t } = useTranslation();
-
-  if (step === 'complete') return null;
+  const groupRef = useRef<HTMLDivElement>(null);
+  const [topOffset, setTopOffset] = useState<number | null>(null);
 
   const getStepText = () => {
     if (message) return message;
@@ -50,6 +52,50 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
 
   const isInteractiveSwipe = step === 'swipe_hint';
 
+  useLayoutEffect(() => {
+    const group = groupRef.current;
+    const container = group?.parentElement;
+    if (!group || !container || !avoidRect) {
+      setTopOffset(null);
+      return;
+    }
+
+    const updatePosition = () => {
+      const containerRect = container.getBoundingClientRect();
+      const groupRect = group.getBoundingClientRect();
+      const left = groupRect.left - containerRect.left;
+      const right = groupRect.right - containerRect.left;
+      const defaultTop = container.clientHeight - groupRect.height - 4;
+      const overlapsHorizontally = left < avoidRect.right && right > avoidRect.left;
+      const overlapsVertically = defaultTop < avoidRect.bottom && defaultTop + groupRect.height > avoidRect.top;
+
+      if (!overlapsHorizontally || !overlapsVertically) {
+        setTopOffset((current) => current === null ? current : null);
+        return;
+      }
+
+      const above = avoidRect.top - groupRect.height - 8;
+      const below = avoidRect.bottom + 8;
+      const nextTop = above >= 0
+        ? above
+        : below + groupRect.height <= container.clientHeight
+          ? below
+          : above;
+      setTopOffset((current) => current === nextTop ? current : nextTop);
+    };
+
+    updatePosition();
+    const observer = new ResizeObserver(updatePosition);
+    observer.observe(container);
+    window.addEventListener('resize', updatePosition);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', updatePosition);
+    };
+  }, [avoidRect, message, step]);
+
+  if (step === 'complete') return null;
+
   return (
     <>
       {/* Mörk bakgrund vid förklarande steg – stängs av under själva svepet */}
@@ -58,7 +104,11 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
       )}
 
       {/* Pratbubblan står vid sidan av skatan och pekar mot dess öppna näbb. */}
-      <div className="absolute bottom-1 right-1 z-50 pointer-events-auto flex items-end gap-1 select-none">
+      <div
+        ref={groupRef}
+        className={`absolute right-1 z-50 pointer-events-auto flex items-end gap-1 select-none ${topOffset === null ? 'bottom-1' : ''}`}
+        style={topOffset === null ? undefined : { top: topOffset }}
+      >
         <div className="relative z-10 mb-10 translate-x-8 aspect-[2/1] w-[min(320px,calc(100vw-100px))] sm:mb-12 sm:w-[360px]">
           <img
             src="/speakbubble-9-slice.png"

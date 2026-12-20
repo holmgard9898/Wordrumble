@@ -1,6 +1,6 @@
 type TutorialMode = 'classic' | 'surge' | 'fiveplus' | 'bomb' | 'oneword';
 
-export type ModeTutorialTopic = 'intro' | 'bomb' | 'multipliers' | 'freeMoves';
+export type ModeTutorialTopic = 'intro' | 'bomb' | 'multipliers' | 'freeMoves' | 'surgeLength' | 'surgeScore';
 
 const STORAGE_KEY = 'wr-mode-tutorials-seen';
 type TutorialProgress = Partial<Record<TutorialMode, Partial<Record<ModeTutorialTopic, boolean>>>>;

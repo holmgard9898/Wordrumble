@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { RotateCcw, List, Zap, Bomb, Hash, Target } from 'lucide-react';
+import { RotateCcw, List, Zap, Bomb, Hash, Target, Shield } from 'lucide-react';
 import type { GameMode } from '@/pages/GamePage';
 import { useTranslation } from '@/hooks/useTranslation';
 
@@ -109,7 +109,20 @@ export function GameInfo({
         ) : (
           <>
             <PanelBox className={statsBoxClass} tutorialTarget="score">
-              <div className={statsInnerClass}>
+              <div className={`${statsInnerClass} ${isBomb && freeMovesRemaining > 0 ? 'relative' : ''}`}>
+                {isBomb && freeMovesRemaining > 0 && (
+                  <div
+                    className="absolute left-2 md:left-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-[10px] sm:text-xs font-semibold whitespace-nowrap"
+                    style={{
+                      color: PARCHMENT_TEXT,
+                      textShadow: '0 1px 0 rgba(255,248,225,0.65), 0 -1px 1px rgba(91,48,20,0.18)',
+                    }}
+                    aria-label={`${freeMovesRemaining} ${freeMovesRemaining === 1 ? t.freeMove : t.freeMoves}`}
+                  >
+                    <Shield className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                    <span>{freeMovesRemaining} {freeMovesRemaining === 1 ? t.freeMove : t.freeMoves}</span>
+                  </div>
+                )}
                 <div className="text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.score}</div>
                 <div className="text-3xl md:text-3xl font-bold" style={{ color: PARCHMENT_TEXT }}>{score}</div>
               </div>
@@ -125,16 +138,6 @@ export function GameInfo({
           </>
         )}
       </div>
-
-      {isBomb && freeMovesRemaining > 0 && (
-        <div className="rounded-lg md:rounded-xl py-1.5 px-3 text-center self-center flex items-center gap-2 border-2"
-          style={{ background: 'transparent', borderColor: 'rgba(34,197,94,0.45)', margin: '8px 0' }}>
-          <span className="text-base">🛡</span>
-          <span className="text-sm md:text-base font-bold text-green-300">
-                  {freeMovesRemaining} {freeMovesRemaining === 1 ? t.freeMove : t.freeMoves}
-          </span>
-        </div>
-      )}
 
       {lastFoundWord && (
         <div className="rounded-lg md:rounded-xl p-2 md:p-3 text-center border-2" style={{ background: 'transparent', borderColor: 'rgba(168, 85, 247, 0.6)', margin: '8px 0' }}>
