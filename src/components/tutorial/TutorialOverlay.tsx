@@ -56,7 +56,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
 
       {/* Pratbubblan står vid sidan av skatan och pekar mot dess öppna näbb. */}
       <div className="absolute bottom-1 right-1 z-50 pointer-events-auto flex items-end gap-1 select-none">
-        <div className="relative z-10 mb-10 aspect-[2/1] w-[min(320px,calc(100vw-100px))] sm:mb-12 sm:w-[360px]">
+        <div className="relative z-10 mb-10 translate-x-2 aspect-[2/1] w-[min(320px,calc(100vw-100px))] sm:mb-12 sm:w-[360px]">
           <img
             src="/speakbubble-9-slice.png"
             alt=""
@@ -65,13 +65,15 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
             draggable={false}
           />
           <div
-            className="absolute inset-[12%_19%_24%_7%] z-10 flex flex-col text-stone-900 animate-scale-in"
+            className="absolute inset-[15%_25%_21%_12%] z-10 flex flex-col text-stone-900 animate-scale-in"
           >
-            <p className="min-h-0 flex-1 overflow-y-auto text-[11px] sm:text-xs font-semibold leading-snug mb-1">
-              {getStepText()}
-            </p>
+            <div className="min-h-0 flex-1 overflow-y-auto flex items-center">
+              <p className="w-full text-[11px] sm:text-xs font-semibold leading-snug">
+                {getStepText()}
+              </p>
+            </div>
 
-            <div className="flex shrink-0 items-center justify-between gap-2 border-t border-amber-900/20 pt-1">
+            <div className="flex shrink-0 items-center justify-between gap-2 border-t border-amber-900/20 px-2 pt-1 sm:px-3">
               {onSkip && (
                 <button
                   onClick={onSkip}
