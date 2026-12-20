@@ -70,7 +70,7 @@ export const AnimatedHand: React.FC<Props> = ({ from, to, paused, pointing = fal
         }}
       >
         <img
-          src="/tutorialhand.webp"
+          src="./tutorialhand.webp"
           alt=""
           className="block w-[38px] h-auto select-none"
           draggable={false}

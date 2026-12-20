@@ -56,7 +56,7 @@ export const TutorialModal: React.FC<Props> = ({ open, steps, onClose }) => {
         <div className="relative flex w-full items-end justify-center">
           <div className="relative aspect-[2/1] w-[min(500px,calc(100vw-100px))] shrink-0">
             <img
-              src="/speakbubble-9-slice.png"
+              src="./speakbubble-9-slice.png"
               alt=""
               aria-hidden="true"
               draggable={false}

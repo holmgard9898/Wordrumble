@@ -111,7 +111,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
       >
         <div className="relative z-10 mb-10 translate-x-8 aspect-[2/1] w-[min(320px,calc(100vw-100px))] sm:mb-12 sm:w-[360px]">
           <img
-            src="/speakbubble-9-slice.png"
+            src="./speakbubble-9-slice.png"
             alt=""
             aria-hidden="true"
             className="absolute inset-0 h-full w-full select-none drop-shadow-[0_8px_16px_rgba(20,45,70,0.22)]"
