@@ -69,19 +69,19 @@ function createWordTutorialGrid(
   const col2 = 2;
   const col3 = 3;
 
-  grid[targetRow] = {
+  grid[targetRow][col1] = {
     id: `tut-target-1-${tutorialIdCounter++}`,
     letter: setup.l1,
     value: letterValues[setup.l1.toUpperCase()] ?? 1,
     color: 'red',
   };
-  grid[targetRow] = {
+  grid[targetRow][col2] = {
     id: `tut-target-mid-${tutorialIdCounter++}`,
     letter: setup.l2,
     value: letterValues[setup.l2.toUpperCase()] ?? 1,
     color: 'green',
   };
-  grid[targetRow] = {
+  grid[targetRow][col3] = {
     id: `tut-target-3-${tutorialIdCounter++}`,
     letter: setup.l3,
     value: letterValues[setup.l3.toUpperCase()] ?? 1,
@@ -89,20 +89,20 @@ function createWordTutorialGrid(
   };
 
   if (oneStepTarget) {
-    grid[targetRow - 1] = {
+    grid[targetRow - 1][col2] = {
       id: `tut-target-mid-red-${tutorialIdCounter++}`,
       letter: setup.l2,
       value: letterValues[setup.l2.toUpperCase()] ?? 1,
       color: 'red',
     };
   } else {
-    grid[targetRow - 1] = {
+    grid[targetRow - 1][col2] = {
       id: `tut-filler-mid-${tutorialIdCounter++}`,
       letter: 'X',
       value: letterValues['X'] ?? 1,
       color: 'blue',
     };
-    grid[targetRow - 2] = {
+    grid[targetRow - 2][col2] = {
       id: `tut-target-mid-red-${tutorialIdCounter++}`,
       letter: setup.l2,
       value: letterValues[setup.l2.toUpperCase()] ?? 1,
