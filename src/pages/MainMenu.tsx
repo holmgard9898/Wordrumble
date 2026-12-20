@@ -31,6 +31,14 @@ const MainMenu = () => {
     }
   }, [shouldShowPopup, markPopupShown]);
 
+    // Vid allra första starten: gå direkt till Classic-matchen för tutorial
+  useEffect(() => {
+    const tutorialDone = localStorage.getItem('wr_tutorial_completed');
+    if (!tutorialDone) {
+      navigate('/game/classic', { replace: true });
+    }
+  }, [navigate]);
+
   const go = (path: string) => { playClick(); navigate(path); };
 
   const goAdventure = () => {
