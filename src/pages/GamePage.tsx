@@ -23,7 +23,6 @@ import { useSavedGame } from '@/hooks/useSavedGame';
 import { Menu, Volume2, VolumeX, Music } from 'lucide-react';
 import { useGameEffects } from '@/hooks/useGameEffects';
 import { LightningOverlay } from '@/components/game/LightningOverlay';
-import { LETTER_VALUES } from '@/data/gameConstants';
 import { createTutorialGrid } from '@/data/tutorialGrid';
 import { TutorialOverlay, type TutorialStep } from '@/components/tutorial/TutorialOverlay';
 import { AnimatedHand } from '@/components/tutorial/AnimatedHand';
@@ -197,7 +196,7 @@ const GamePage = () => {
     setScoreSaved(false);
      const saved = savedGame.load();
     if (isTutorial) {
-      game.startFromState(createTutorialGrid(settings.language, LETTER_VALUES), 50);
+      game.startFromState(createTutorialGrid(settings.language), 50);
     } else if (saved && saved.movesLeft > 0 && saved.usedWords) {
       game.restoreSavedGame({
         grid: saved.grid,

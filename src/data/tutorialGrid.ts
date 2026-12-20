@@ -1,5 +1,6 @@
 import { BubbleData, BubbleColor, ROWS, COLS } from './gameConstants';
 import type { GameLanguage } from './languages';
+import { getLanguageConfig } from './languages';
 
 interface TutorialWordSetup {
   word: string; // 3 bokstäver, t.ex. CAT eller BIL
@@ -22,27 +23,26 @@ export const TUTORIAL_SETUPS: Record<GameLanguage, TutorialWordSetup> = {
   fi: { word: 'PUU', l1: 'P', l2: 'U', l3: 'U' },
 };
 
-// Fyllnadsbokstäver och färger som inte bildar ord av misstag runt pusslet
-const FILLER_LETTERS = ['X', 'Q', 'Z', 'J', 'K', 'V', 'W', 'Y', 'B', 'P'];
+// Fyllnadsfärgerna undviker oavsiktliga ord innan tutorialsvepet.
 const FILLER_COLORS: BubbleColor[] = ['blue', 'yellow', 'pink'];
 
 let tutorialIdCounter = 1;
 
 export function createTutorialGrid(
-  lang: GameLanguage,
-  letterValues: Record<string, number> = {}
+  lang: GameLanguage
 ): BubbleData[][] {
   const setup = TUTORIAL_SETUPS[lang] || TUTORIAL_SETUPS.en;
+  const { letterPool, letterValues } = getLanguageConfig(lang);
 
-  // Skapa tomt 10x8 rutnät fyllt med ofarliga bubblor
+  // Matcha språkets vanliga Classic-fördelning utanför den förbestämda demonstrationen.
   const grid: BubbleData[][] = Array.from({ length: ROWS }, (_, r) =>
     Array.from({ length: COLS }, (_, c) => {
-      const letter = FILLER_LETTERS[(r * COLS + c) % FILLER_LETTERS.length];
+      const letter = letterPool[Math.floor(Math.random() * letterPool.length)];
       const color = FILLER_COLORS[(r + c) % FILLER_COLORS.length];
       return {
         id: `tut-${tutorialIdCounter++}`,
         letter,
-        value: letterValues[letter] || 1,
+        value: letterValues[letter] ?? 1,
         color,
       };
     })
