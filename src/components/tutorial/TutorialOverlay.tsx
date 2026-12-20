@@ -56,26 +56,26 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
 
       {/* Pratbubblan står vid sidan av skatan och pekar mot dess öppna näbb. */}
       <div className="absolute bottom-1 right-1 z-50 pointer-events-auto flex items-end gap-1 select-none">
-        <div className="relative z-10 mb-10 w-[min(240px,calc(100vw-100px))] pb-8 sm:mb-12 sm:w-[280px] sm:pb-10">
+        <div className="relative z-10 mb-10 aspect-[2/1] w-[min(320px,calc(100vw-100px))] sm:mb-12 sm:w-[360px]">
           <img
-            src="/pratbubbla.svg"
+            src="/speakbubble-9-slice.png"
             alt=""
             aria-hidden="true"
             className="absolute inset-0 h-full w-full select-none drop-shadow-[0_8px_16px_rgba(20,45,70,0.22)]"
             draggable={false}
           />
           <div
-            className="relative z-10 px-6 pt-4 text-slate-800 animate-scale-in"
+            className="absolute inset-[12%_19%_24%_7%] z-10 flex flex-col text-stone-900 animate-scale-in"
           >
-            <p className="text-xs sm:text-sm font-semibold leading-relaxed mb-2">
+            <p className="min-h-0 flex-1 overflow-y-auto text-[11px] sm:text-xs font-semibold leading-snug mb-1">
               {getStepText()}
             </p>
 
-            <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-300/70">
+            <div className="flex shrink-0 items-center justify-between gap-2 border-t border-amber-900/20 pt-1">
               {onSkip && (
                 <button
                   onClick={onSkip}
-                  className="text-[11px] text-slate-500 hover:text-slate-800 font-medium underline px-1 py-0.5"
+                  className="px-1 py-0.5 text-[10px] sm:text-[11px] text-amber-900/70 hover:text-amber-950 font-medium underline"
                 >
                   {t.tutSkip}
                 </button>
@@ -83,7 +83,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
               <Button
                 onClick={onNext}
                 size="sm"
-                className="ml-auto bg-sky-700 hover:bg-sky-800 text-white text-xs px-3 h-6 rounded-lg font-bold shadow-sm"
+                className="ml-auto h-6 rounded-lg bg-amber-800 px-3 text-[10px] sm:text-xs font-bold text-amber-50 shadow-sm hover:bg-amber-900"
               >
                 {step === 'words_btn' ? t.tutGotIt : t.tutNext}
               </Button>
