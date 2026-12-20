@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, ArrowUp, ArrowDown, Check } from 'lucide-react';
+import { ArrowLeft, ArrowUp, ArrowDown } from 'lucide-react';
 import { useSfx } from '@/hooks/useSfx';
 import { useMenuMusic } from '@/hooks/useMenuMusic';
 import { useTranslation } from '@/hooks/useTranslation';
 import { adventureLevels } from '@/data/adventureLevels';
-import { UNLOCK_ALL_ADVENTURE_LEVELS_FOR_TESTING, useAdventureProgress } from '@/hooks/useAdventureProgress';
+import { useAdventureProgress } from '@/hooks/useAdventureProgress';
 import { useSettings } from '@/contexts/SettingsContext';
 import adventureMapBg from '@/assets/adventure-map.jpg';
 import adventureMapSpaceBg from '@/assets/adventure-map-space.jpg';
@@ -50,7 +50,7 @@ const AdventureMap = ({ mapNumber = 1 }: Props) => {
   const portalUpPos = { x: 92, y: 6 };
   const portalDownPos = { x: 8, y: 94 };
 
-  const portalUpUnlocked = UNLOCK_ALL_ADVENTURE_LEVELS_FOR_TESTING || isCompleted(lastLevel.id);
+  const portalUpUnlocked = isCompleted(lastLevel.id);
 
   const curvePath = (a: { x: number; y: number }, b: { x: number; y: number }) => {
     const mx = (a.x + b.x) / 2;
