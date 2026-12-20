@@ -86,9 +86,9 @@ const GamePage = () => {
     if (!isTutorial || tutStep !== 'swipe_hint') return null;
     const container = boardWrapperRef.current?.getBoundingClientRect();
     if (!container) return null;
-    const row = game.grid[3]?.[3]?.color === 'red' ? 3 : 4;
-    const rFrom = getCellRect(row, 3);
-    const rTo = getCellRect(row + 1, 3);
+    const row = game.grid[2]?.[2]?.color === 'red' ? 2 : 4;
+    const rFrom = getCellRect(row, 2);
+    const rTo = getCellRect(row + 1, 2);
     if (!rFrom || !rTo) return null;
     return {
       from: {
@@ -343,7 +343,13 @@ const GamePage = () => {
                         {handCoords && (
               <AnimatedHand from={handCoords.from} to={handCoords.to} duration={1200} />
             )}
-
+            {isTutorial && tutStep !== 'complete' && (
+        <TutorialOverlay
+          step={tutStep}
+          onNext={handleTutNext}
+          onSkip={handleTutSkip}
+        />
+      )}
           </div>
 
           {/* Bräde → POÄNG: vanligt positivt gap. 8px = 8px, kan inte överlappa. */}
@@ -375,14 +381,6 @@ const GamePage = () => {
       {game.gameOver && (
         <GameOverOverlay score={finalScore} wordsFound={game.usedWords.length} mode={gameMode} onRestart={handleReset} bestWord={game.bestWord} bestWordScore={game.bestWordScore} coinReward={coinReward} explosionPx={explosionPx} explosionPxList={explosionPxList} />
       )}
-            {isTutorial && tutStep !== 'complete' && (
-        <TutorialOverlay
-          step={tutStep}
-          onNext={handleTutNext}
-          onSkip={handleTutSkip}
-        />
-      )}
-
     </div>
   );
 };
