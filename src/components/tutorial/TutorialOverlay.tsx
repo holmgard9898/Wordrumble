@@ -56,7 +56,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
 
       {/* Pratbubblan står vid sidan av skatan och pekar mot dess öppna näbb. */}
       <div className="absolute bottom-1 right-1 z-50 pointer-events-auto flex items-end gap-1 select-none">
-        <div className="relative z-10 mb-10 translate-x-2 aspect-[2/1] w-[min(320px,calc(100vw-100px))] sm:mb-12 sm:w-[360px]">
+        <div className="relative z-10 mb-10 translate-x-8 aspect-[2/1] w-[min(320px,calc(100vw-100px))] sm:mb-12 sm:w-[360px]">
           <img
             src="/speakbubble-9-slice.png"
             alt=""
@@ -65,7 +65,8 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
             draggable={false}
           />
           <div
-            className="absolute inset-[15%_25%_21%_12%] z-10 flex flex-col text-stone-900 animate-scale-in"
+            className="absolute inset-[15%_25%_21%_12%] z-10 flex flex-col text-[#70421f] animate-scale-in"
+            style={{ textShadow: '0 1px 0 rgba(255,248,225,0.65), 0 -1px 1px rgba(91,48,20,0.28)' }}
           >
             <div className="min-h-0 flex-1 overflow-y-auto flex items-center">
               <p className="w-full text-[11px] sm:text-xs font-semibold leading-snug">
@@ -77,7 +78,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
               {onSkip && (
                 <button
                   onClick={onSkip}
-                  className="px-1 py-0.5 text-[10px] sm:text-[11px] text-amber-900/70 hover:text-amber-950 font-medium underline"
+                  className="px-1 py-0.5 text-[10px] sm:text-[11px] text-[#70421f]/80 hover:text-[#4f2c14] font-medium underline"
                 >
                   {t.tutSkip}
                 </button>
@@ -85,7 +86,8 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
               <Button
                 onClick={onNext}
                 size="sm"
-                className="ml-auto h-6 rounded-lg bg-amber-800 px-3 text-[10px] sm:text-xs font-bold text-amber-50 shadow-sm hover:bg-amber-900"
+                className="ml-auto h-6 rounded-lg bg-transparent px-3 text-[10px] sm:text-xs font-bold text-[#70421f] shadow-none hover:bg-transparent hover:text-[#4f2c14] hover:shadow-none"
+                style={{ backgroundColor: 'transparent', color: '#70421f', boxShadow: 'none' }}
               >
                 {step === 'words_btn' ? t.tutGotIt : t.tutNext}
               </Button>
