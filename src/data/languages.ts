@@ -1,4 +1,4 @@
-export type GameLanguage = 'en' | 'sv' | 'de' | 'es' | 'fr' | 'it' | 'pt' | 'nl' | 'no' | 'da' | 'fi';
+export type GameLanguage = 'en' | 'sv' | 'de' | 'es' | 'fr' | 'it' | 'pt' | 'nl' | 'no' | 'da' | 'fi'| 'pl'| 'cs';
 
 export interface LanguageConfig {
   code: GameLanguage;
