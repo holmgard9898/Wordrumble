@@ -42,6 +42,8 @@ const SURGE_TUTORIAL_WORDS: Record<GameLanguage, string[]> = {
   no: ['SYV', 'ØYE'],
   da: ['KÆK'],
   fi: ['YHÄ'],
+  pl: ['LEW', 'NOS'],
+  cs: ['PES', 'LES'],
 };
 
 function createWordTutorialGrid(
