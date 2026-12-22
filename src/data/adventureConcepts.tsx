@@ -10,7 +10,7 @@ const pick = (b: Bi, lang: GameLanguage) => (lang === 'sv' ? b.sv : b.en);
 
 const DEMO_WORDS: Record<GameLanguage, string> = {
   en: 'CAT', sv: 'KATT', de: 'HUND', es: 'GATO', fr: 'CHAT', it: 'GATO',
-  pt: 'GATO', nl: 'KAT', no: 'KATT', da: 'KAT', fi: 'KISA',
+  pt: 'GATO', nl: 'KAT', no: 'KATT', da: 'KAT', fi: 'KISA', pl: 'KOT', cs: 'PES',
 };
 
 // ─── visuals ─────────────────────────────────────────────────────────────
