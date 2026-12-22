@@ -17,7 +17,7 @@ export function useDictionary(language: GameLanguage = 'en') {
       .then((text) => {
         const wordSet = new Set<string>();
         text.split(/\r?\n/).forEach((w) => {
-          const trimmed = w.trim().toLowerCase();
+          const trimmed = w.split('/')[0].split(/\s+/)[0].trim().toLowerCase();
           if (
             trimmed.length >= 3 &&
             trimmed.length <= 10 &&
