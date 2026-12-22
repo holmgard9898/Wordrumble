@@ -23,7 +23,7 @@ import { useSavedGame } from '@/hooks/useSavedGame';
 import { Menu, Volume2, VolumeX, Music } from 'lucide-react';
 import { useGameEffects } from '@/hooks/useGameEffects';
 import { LightningOverlay } from '@/components/game/LightningOverlay';
-import { ScoreStarsOverlay } from '@/components/game/ScoreStarsOverlay';
+import { ScoreStarsOverlay } from '@/components/ScoreStarsOverlay';
 import { createSurgeTutorialGrid, createTutorialGrid } from '@/data/tutorialGrid';
 import { hasSeenModeTutorial, markModeTutorialSeen, type ModeTutorialTopic } from '@/data/tutorialProgress';
 import { TutorialOverlay, type TutorialStep } from '@/components/tutorial/TutorialOverlay';
@@ -531,11 +531,12 @@ const GamePage = () => {
               blastActive={blastActive}
             />
             <LightningOverlay event={lightning} getCellRect={getCellRect} containerEl={boardWrapperRef.current} />
-                        {handCoords && (
-              <AnimatedHand from={handCoords.from} to={handCoords.to} duration={1200} />
-                  {/* ─── JUICE: Flygande stjärnor (kommentera bort raden nedan för att stänga av) ─── */}
+            {/* ─── JUICE: Flygande stjärnor (kommentera bort raden nedan för att stänga av) ─── */}
             <ScoreStarsOverlay event={game.lastWordEvent} getCellRect={getCellRect} />
+            {handCoords && (
+              <AnimatedHand from={handCoords.from} to={handCoords.to} duration={1200} />
             )}
+
             {tutorialTargetHand && (
               <AnimatedHand from={tutorialTargetHand} to={tutorialTargetHand} pointing />
             )}
