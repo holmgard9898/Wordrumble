@@ -29,6 +29,8 @@ export const CAVE_TARGET_WORD: Record<GameLanguage, string> = {
   no: 'LYS',
   da: 'LYS',
   fi: 'VALO',
+  pl: 'BLASK',
+  cs: 'SVIT',
 };
 
 /**
