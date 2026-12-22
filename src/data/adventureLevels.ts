@@ -165,7 +165,7 @@ export const adventureLevels: AdventureLevel[] = [
     background: 'beach',
     goal: {
       type: 'hidden-word',
-      hiddenWord: { en: 'OCEAN', sv: 'SKEPP', de: 'STRAND', es: 'PLAYA', fr: 'PLAGE', it: 'SPIAGGIA', pt: 'PRAIA', nl: 'STRAND', no: 'STRAND', da: 'STRAND', fi: 'RANTA' pl: 'OCEAN', cs: 'OCEAN'},
+      hiddenWord: { en: 'OCEAN', sv: 'SKEPP', de: 'STRAND', es: 'PLAYA', fr: 'PLAGE', it: 'SPIAGGIA', pt: 'PRAIA', nl: 'STRAND', no: 'STRAND', da: 'STRAND', fi: 'RANTA', pl: 'OCEAN', cs: 'OCEAN'},
       thematicWords: wl(
         ['surf', 'tide', 'crab', 'dune', 'reef', 'salt', 'foam', 'gull'],
         ['våg', 'sand', 'hav', 'måsen', 'salt', 'kust'],
