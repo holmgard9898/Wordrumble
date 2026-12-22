@@ -14,27 +14,27 @@ export type AdventureGoal =
   /** Destroy `count` asteroids by letting them fall to the bottom row. */
   | { type: 'destroy-asteroids'; count: number }
   /** Find thematic words; each one reveals the next letter of `hiddenWord`. */
-  | { type: 'hidden-word'; thematicWords: Record<GameLanguage, string[]>; hiddenWord: Record<GameLanguage, string> }
-  /** Find a single specific word (translated per language). Used for puzzle levels. */
-  | { type: 'single-word'; word: Record<GameLanguage, string> }
-  /** Two hidden words revealed letter by letter (hidden1 first, then hidden2) by finding thematic words. Player must form both on the board. */
-  | { type: 'two-hidden-words'; thematicWords: Record<GameLanguage, string[]>; hiddenWord1: Record<GameLanguage, string>; hiddenWord2: Record<GameLanguage, string> };
+  | { type: 'hidden-word'; thematicWords: Record<GameLanguage, string[]>; hiddenWord: Record<string, string> }
+  | { type: 'single-word'; word: Record<string, string> }
+  | { type: 'two-hidden-words'; thematicWords: Record<GameLanguage, string[]>; hiddenWord1: Record<string, string>; hiddenWord2: Record<string, string> };
+
 
 /** Compact cell descriptor: { l: letter, c: color }. */
 export interface PresetCell { l: string; c: BubbleColor }
 
 export interface StoryCard {
-  title: Record<GameLanguage, string>;
-  body: Record<GameLanguage, string>;
+  title: Record<string, string>;
+  body: Record<string, string>;
 }
+
 
 export interface AdventureLevel {
   id: string;
   number: number;
   /** Which adventure map this level belongs to (1 = beach→sky, 2 = space). Defaults to 1. */
   map?: number;
-  name: Record<GameLanguage, string>;
-  intro: Record<GameLanguage, string>;
+  name: Record<string, string>;
+  intro: Record<string, string>;
   background: GameBackground;
   goal: AdventureGoal;
   /** Game mode rules to use for this level. Defaults to classic. */
@@ -79,10 +79,13 @@ export interface AdventureLevel {
 }
 
 // Helper: word lists curated to be of similar difficulty across languages.
+// Helper: word lists curated to be of similar difficulty across languages.
 const wl = (
   en: string[], sv: string[], de: string[], es: string[], fr: string[], it: string[],
   pt: string[], nl: string[], no: string[], da: string[], fi: string[],
-): Record<GameLanguage, string[]> => ({ en, sv, de, es, fr, it, pt, nl, no, da, fi });
+  pl: string[] = en, cs: string[] = en,
+): Record<GameLanguage, string[]> => ({ en, sv, de, es, fr, it, pt, nl, no, da, fi, pl, cs });
+
 
 export const adventureLevels: AdventureLevel[] = [
   {
@@ -162,7 +165,7 @@ export const adventureLevels: AdventureLevel[] = [
     background: 'beach',
     goal: {
       type: 'hidden-word',
-      hiddenWord: { en: 'OCEAN', sv: 'SKEPP', de: 'STRAND', es: 'PLAYA', fr: 'PLAGE', it: 'SPIAGGIA', pt: 'PRAIA', nl: 'STRAND', no: 'STRAND', da: 'STRAND', fi: 'RANTA' },
+      hiddenWord: { en: 'OCEAN', sv: 'SKEPP', de: 'STRAND', es: 'PLAYA', fr: 'PLAGE', it: 'SPIAGGIA', pt: 'PRAIA', nl: 'STRAND', no: 'STRAND', da: 'STRAND', fi: 'RANTA' pl: 'OCEAN', cs: 'OCEAN'},
       thematicWords: wl(
         ['surf', 'tide', 'crab', 'dune', 'reef', 'salt', 'foam', 'gull'],
         ['våg', 'sand', 'hav', 'måsen', 'salt', 'kust'],
@@ -387,7 +390,7 @@ export const adventureLevels: AdventureLevel[] = [
     background: 'space',
     goal: {
       type: 'hidden-word',
-      hiddenWord: { en: 'PLANET', sv: 'PLANET', de: 'PLANET', es: 'PLANETA', fr: 'PLANETE', it: 'PIANETA', pt: 'PLANETA', nl: 'PLANEET', no: 'PLANET', da: 'PLANET', fi: 'PLANEETTA' },
+      hiddenWord: { en: 'PLANET', sv: 'PLANET', de: 'PLANET', es: 'PLANETA', fr: 'PLANETE', it: 'PIANETA', pt: 'PLANETA', nl: 'PLANEET', no: 'PLANET', da: 'PLANET', fi: 'PLANEETTA', pl: 'PLANETA', cs: 'PLANETA'},
       thematicWords: wl(
         ['star', 'moon', 'sun', 'mars', 'comet', 'orbit'],
         ['stjärna', 'måne', 'sol', 'mars', 'komet', 'bana'],
@@ -708,7 +711,7 @@ export const adventureLevels: AdventureLevel[] = [
     background: 'forest',
     goal: {
       type: 'hidden-word',
-      hiddenWord: { en: 'FOREST', sv: 'SKOGEN', de: 'WALD', es: 'BOSQUE', fr: 'FORET', it: 'FORESTA', pt: 'FLORESTA', nl: 'WOUD', no: 'SKOGEN', da: 'SKOVEN', fi: 'METSA' },
+      hiddenWord: { en: 'FOREST', sv: 'SKOGEN', de: 'WALD', es: 'BOSQUE', fr: 'FORET', it: 'FORESTA', pt: 'FLORESTA', nl: 'WOUD', no: 'SKOGEN', da: 'SKOVEN', fi: 'METSA', pl: 'LAS', cs: 'LES' },
       thematicWords: wl(
         ['owl', 'fox', 'oak', 'fern', 'deer', 'bark', 'twig'],
         ['uggla', 'räv', 'gran', 'orm', 'björn', 'bark', 'kvist'],
@@ -807,8 +810,8 @@ export const adventureLevels: AdventureLevel[] = [
     background: 'city',
     goal: {
       type: 'two-hidden-words',
-      hiddenWord1: { en: 'CITY', sv: 'STAD', de: 'STADT', es: 'CIUDAD', fr: 'VILLE', it: 'CITTA', pt: 'CIDADE', nl: 'STAD', no: 'BYEN', da: 'BYEN', fi: 'KAUPUNKI' },
-      hiddenWord2: { en: 'HOME', sv: 'HEMMA', de: 'HEIMAT', es: 'CASA', fr: 'MAISON', it: 'CASA', pt: 'CASA', nl: 'HUIS', no: 'HJEM', da: 'HJEM', fi: 'KOTI' },
+      hiddenWord1: { en: 'CITY', sv: 'STAD', de: 'STADT', es: 'CIUDAD', fr: 'VILLE', it: 'CITTA', pt: 'CIDADE', nl: 'STAD', no: 'BYEN', da: 'BYEN', fi: 'KAUPUNKI', pl: 'MIASTO', cs: 'MESTO' },
+      hiddenWord2: { en: 'HOME', sv: 'HEMMA', de: 'HEIMAT', es: 'CASA', fr: 'MAISON', it: 'CASA', pt: 'CASA', nl: 'HUIS', no: 'HJEM', da: 'HJEM', fi: 'KOTI', pl: 'DOM', cs: 'DOMOV' },
       thematicWords: wl(
         ['street', 'park', 'taxi', 'shop', 'tower', 'bus', 'door'],
         ['gata', 'park', 'taxi', 'torg', 'buss', 'hus', 'bil', 'väg'],
