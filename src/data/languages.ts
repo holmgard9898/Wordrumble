@@ -274,4 +274,4 @@ export function getLanguageConfig(lang: GameLanguage): LanguageConfig {
   return CONFIGS[lang] ?? EN_CONFIG;
 }
 
-export const AVAILABLE_LANGUAGES: GameLanguage[] = ['en', 'sv', 'de', 'es', 'fr', 'it', 'pt', 'nl', 'no', 'da', 'fi'];
+export const AVAILABLE_LANGUAGES: GameLanguage[] = ['en', 'sv', 'de', 'es', 'fr', 'it', 'pt', 'nl', 'no', 'da', 'fi', 'pl', 'cs'];
