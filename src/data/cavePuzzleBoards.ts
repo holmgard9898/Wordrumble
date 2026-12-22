@@ -176,8 +176,8 @@ export const CAVE_STORY: { title: Record<GameLanguage, string>; body: Record<Gam
       no: 'Det ser ut som vi har krasjet... hvor er vi?',
       da: 'Det ser ud til vi er styrtet... hvor er vi?',
       fi: 'Näyttää siltä että törmäsimme... missä olemme?',
-      pl: 'Mam latarkę... o, chyba jesteśmy w jaskini. Ale baterie się wyczerpują. Musimy znaleźć BLASK.',
-      cs: 'Mám baterku... aha, vypadá to, že jsme v jeskyni. Ale baterie docházejí. Musíme najít SVIT.',
+      pl: 'Wygląda na to, że się rozbiliśmy... gdzie jesteśmy?',
+      cs: 'Vypadá to, że jsme havarovali... kde to jsme?',
     },
   },
   {
@@ -188,6 +188,7 @@ export const CAVE_STORY: { title: Record<GameLanguage, string>; body: Record<Gam
       pt: 'Lanterna a apagar...', nl: 'Zaklamp gaat uit...',
       no: 'Lommelykten dør...', da: 'Lommelygten dør...',
       fi: 'Taskulamppu sammuu...',
+      pl: 'Latarka gaśnie...', cs: 'Baterka zhasíná...',
     },
     body: {
       en: 'I have a flashlight... oh, looks like we\'re in a cave. But my batteries are running out. We have to find LIGHT.',
@@ -201,6 +202,8 @@ export const CAVE_STORY: { title: Record<GameLanguage, string>; body: Record<Gam
       no: 'Jeg har en lommelykt... oi, det ser ut som vi er i en hule. Men batteriene mine går tomme. Vi må finne LYS.',
       da: 'Jeg har en lommelygte... åh, det ser ud til vi er i en hule. Men batterierne er ved at løbe tør. Vi skal finde LYS.',
       fi: 'Minulla on taskulamppu... oho, näyttää siltä että olemme luolassa. Mutta paristot ovat loppumassa. Meidän on löydettävä VALO.',
+      pl: 'Mam latarkę... o, chyba jesteśmy w jaskini. Ale baterie się wyczerpują. Musimy znaleźć BLASK.',
+      cs: 'Mám baterku... aha, vypadá to, že jsme v jeskyni. Ale baterie docházejí. Musíme najít SVIT.',
     },
   },
 ];
