@@ -117,8 +117,9 @@ const ProTipBody: React.FC<{ header: string; body: string; tipLabel: string }> =
 
 type L = Record<GameLanguage, string>;
 const L = (en: string, sv: string): L => ({
-  en, sv, de: en, es: en, fr: en, it: en, pt: en, nl: en, no: sv, da: sv, fi: en,
+  en, sv, de: en, es: en, fr: en, it: en, pt: en, nl: en, no: sv, da: sv, fi: en, pl: en, cs: en,
 });
+
 
 function tip(lang: GameLanguage, header: { en: string; sv: string }, body: { en: string; sv: string }): TutorialStep {
   const tipLabel = lang === 'sv' ? 'Proffstips' : 'Pro-Tip';
