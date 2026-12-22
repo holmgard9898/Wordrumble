@@ -17,6 +17,8 @@ const DEMO_WORDS: Record<GameLanguage, string> = {
   no: 'KATT',
   da: 'KAT',
   fi: 'KISA',
+  pl: 'KOT',
+  cs: 'PES',
 };
 
 // Visual: mini bubble grid demo
