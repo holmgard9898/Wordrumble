@@ -213,6 +213,46 @@ const FI_CONFIG: LanguageConfig = {
     'matti','anna','juha','maria','mikko','tuula','pekka','leena','jari','sari',
   ]),
 };
+const PL_CONFIG: LanguageConfig = {
+  code: 'pl',
+  name: 'Polski',
+  flag: '🇵🇱',
+  dictUrl: 'https://raw.githubusercontent.com/wooorm/dictionaries/main/dictionaries/pl/index.dic',
+  letterValues: {
+    A: 1, Ą: 5, B: 3, C: 2, Ć: 6, D: 2, E: 1, Ę: 5, F: 5, G: 3,
+    H: 3, I: 1, J: 3, K: 2, L: 2, Ł: 3, M: 2, N: 1, Ń: 7, O: 1,
+    Ó: 5, P: 2, R: 1, S: 1, Ś: 5, T: 2, U: 3, W: 1, Y: 2, Z: 1,
+    Ź: 9, Ż: 5, Q: 10, V: 4, X: 8,
+  },
+  letterPool: 'AAAAAAAAAĄBBCCCĆDDDDEEEEEEEĘFFGGHHIIIIIIIIJJKKKLLŁŁMMMNNNNŃOOOOOOÓPPRRRRSSSSŚTTTTUUUWWWWYYYYZZZZZŹŻ',
+  vowels: new Set(['A', 'Ą', 'E', 'Ę', 'I', 'O', 'Ó', 'U', 'Y']),
+  validCharPattern: /^[a-ząćęłńóśźż]+$/,
+  blockedNames: new Set([
+    'adam','anna','piotr','jan','maria','pawel','tomasz','krzysztof','michal','ewa',
+    'kuba','marek','kasia','magda','ola','bartek','lukasz','marcin','wojtek','ania',
+  ]),
+};
+
+const CS_CONFIG: LanguageConfig = {
+  code: 'cs',
+  name: 'Čeština',
+  flag: '🇨🇿',
+  dictUrl: 'https://raw.githubusercontent.com/wooorm/dictionaries/main/dictionaries/cs/index.dic',
+  letterValues: {
+    A: 1, Á: 2, B: 3, C: 2, Č: 4, D: 1, Ď: 8, E: 1, É: 3, Ě: 2,
+    F: 5, G: 5, H: 2, I: 1, Í: 2, J: 2, K: 1, L: 1, M: 2, N: 1,
+    Ň: 6, O: 1, Ó: 7, P: 1, R: 1, Ř: 4, S: 1, Š: 4, T: 1, Ť: 7,
+    U: 2, Ú: 5, Ů: 4, V: 1, W: 8, X: 10, Y: 2, Ý: 4, Z: 2, Ž: 4,
+    Q: 10,
+  },
+  letterPool: 'AAAAAÁBCCČDDDĎEEEEÉĚFGHHHIIIIÍJJKKKLLMMNNŇOOOOÓPPRRŘSSSŠTTTŤUUUÚŮVVWXYÝZZŽ',
+  vowels: new Set(['A', 'Á', 'E', 'É', 'Ě', 'I', 'Í', 'O', 'Ó', 'U', 'Ú', 'Ů', 'Y', 'Ý']),
+  validCharPattern: /^[a-záčďéěíňóřšťúůýž]+$/,
+  blockedNames: new Set([
+    'jan','petr','jiri','tomas','martin','pavel','michal','jakub','anna','lucie',
+    'eva','hana','karel','milan','vaclav','david','filip','ondrej','josef','lenka',
+  ]),
+};
 
 const CONFIGS: Record<GameLanguage, LanguageConfig> = {
   en: EN_CONFIG,
@@ -226,6 +266,8 @@ const CONFIGS: Record<GameLanguage, LanguageConfig> = {
   no: NO_CONFIG,
   da: DA_CONFIG,
   fi: FI_CONFIG,
+  pl: PL_CONFIG,
+  cs: CS_CONFIG,
 };
 
 export function getLanguageConfig(lang: GameLanguage): LanguageConfig {
