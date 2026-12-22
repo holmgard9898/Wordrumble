@@ -8,6 +8,7 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { useDailyChallenge } from '@/hooks/useDailyChallenge';
 import { DailyChallengePopup } from '@/components/DailyChallengePopup';
 import { MenuButton } from '@/components/MenuButton';
+import { Snowfall } from '@/components/Snowfall';
 import { SeoHead } from '@/components/SeoHead';
 import logoUrl from '@/assets/word-rumble-logo.png';
 
@@ -52,7 +53,7 @@ const MainMenu = () => {
 
   return (
     <div
-      className={`h-[100dvh] overflow-hidden flex flex-col items-center justify-end pt-[6vh] pb-[14vh] px-4 ${bg.className}`}
+      className={`relative h-[100dvh] overflow-hidden flex flex-col items-center justify-end pt-[6vh] pb-[14vh] px-4 ${bg.className}`}
       style={{ ...bg.style, backgroundPosition: 'center 55%', backgroundSize: 'cover' }}
     >
       <SeoHead
@@ -60,8 +61,9 @@ const MainMenu = () => {
         description="Play Word Rumble: swap colorful bubbles to form words, beat adventure levels, and challenge friends in async multiplayer."
         path="/"
       />
+      <Snowfall />
       {/* Här har jag ändrat mt-[22vh] till mt-[30vh] för att sänka loggan */}
-      <div className="w-full max-w-[16rem] sm:max-w-[18rem] flex justify-center mt-[40vh] mb-[-4vh]">
+      <div className="relative z-10 w-full max-w-[16rem] sm:max-w-[18rem] flex justify-center mt-[40vh] mb-[-4vh]">
         <img
           src={logoUrl}
           alt="Word Rumble"
@@ -70,7 +72,7 @@ const MainMenu = () => {
         />
       </div>
 
-      <div className="flex flex-col gap-4 w-full max-w-xs">
+      <div className="relative z-10 flex flex-col gap-4 w-full max-w-xs">
         <MenuButton onClick={() => go('/play')} icon={<Gamepad2 className="w-5 h-5" />} label={t.play} gradient="blue" />
         <MenuButton onClick={() => go('/challenge')} icon={<Swords className="w-5 h-5" />} label={t.challenge} gradient="red" />
         <MenuButton onClick={goAdventure} icon={<Map className="w-5 h-5" />} label={t.adventureTitle} gradient="amber" />

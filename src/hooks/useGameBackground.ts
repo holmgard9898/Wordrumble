@@ -1,4 +1,5 @@
 import { useSettings, type GameBackground } from '@/contexts/SettingsContext';
+import { isChristmasSeason } from '@/utils/christmasSeason';
 import cloudsBg from '@/assets/bg-clouds.jpg';
 import woodBg from '@/assets/bg-wood.jpg';
 import spaceBg from '@/assets/bg-space.jpg';
@@ -41,7 +42,12 @@ const BG_IMAGES: Partial<Record<GameBackground, string>> = {
  */
 export function useGameBackground(override?: GameBackground): { className: string; style?: React.CSSProperties } {
   const { settings } = useSettings();
-  const active = override ?? settings.background;
+  // Under julsäsongen är julbilden förvald för spelare som aldrig
+  // själva valt bakgrund. Inget sparas, så efter nyår gäller
+  // deras vanliga bakgrund igen.
+  const seasonalDefault: GameBackground =
+    !settings.backgroundChosen && isChristmasSeason() ? 'christmas' : settings.background;
+  const active = override ?? seasonalDefault;
 
   const img = BG_IMAGES[active];
   if (img) {

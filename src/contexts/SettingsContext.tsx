@@ -26,6 +26,7 @@ interface Settings {
   sfxEnabled: boolean;
   language: GameLanguage;
   background: GameBackground;
+  backgroundChosen?: boolean;
   tileStyle: TileStyle;
 }
 
@@ -41,6 +42,7 @@ const defaultSettings: Settings = {
   sfxEnabled: true,
   language: 'en',
   background: 'storybook',
+  backgroundChosen: false,
   tileStyle: 'bubble',
 };
 
@@ -48,7 +50,11 @@ function getInitialSettings(): Settings {
   try {
     const saved = localStorage.getItem('wr-settings');
     if (saved) {
-      return { ...defaultSettings, language: detectBrowserLanguage(), ...JSON.parse(saved) };
+      const parsed = JSON.parse(saved);
+      if (parsed.backgroundChosen === undefined) {
+        parsed.backgroundChosen = !!parsed.background && parsed.background !== 'storybook';
+      }
+      return { ...defaultSettings, language: detectBrowserLanguage(), ...parsed };
     }
   } catch {}
   return { ...defaultSettings, language: detectBrowserLanguage() };
@@ -67,7 +73,11 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   }, [settings]);
 
   const updateSettings = useCallback((partial: Partial<Settings>) => {
-    setSettings((prev) => ({ ...prev, ...partial }));
+    setSettings((prev) => ({
+      ...prev,
+      ...partial,
+      ...(partial.background !== undefined ? { backgroundChosen: true } : {}),
+    }));
   }, []);
 
   return (
