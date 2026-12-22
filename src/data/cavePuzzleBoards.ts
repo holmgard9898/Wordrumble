@@ -50,12 +50,14 @@ const COMBO_WORDS: Record<GameLanguage, string[]> = {
   no: ['SOL', 'BAR'],                // 2 → LYS (3)
   da: ['SOL', 'BAR'],                // 2 → LYS (3)
   fi: ['ASE', 'OSA', 'ISO'],         // 3 → VALO (4)
+  pl: ['BAR', 'KOT', 'DOM', 'LAS'],  // 4 drag -> BLASK (5)
+  cs: ['PES', 'LES', 'ROK'],         // 3 drag -> SVIT (4)
 };
 
 /** Move budget per language: word length − 1. */
 export const CAVE_MOVES: Record<GameLanguage, number> = {
   en: 4, sv: 3, de: 4, es: 2, fr: 4, it: 3,
-  pt: 2, nl: 4, no: 2, da: 2, fi: 3,
+  pt: 2, nl: 4, no: 2, da: 2, fi: 3, pl: 4, cs: 3,
 };
 
 /** Filler colors (never red, never blue → no accidental matches). */
@@ -149,10 +151,10 @@ export const CAVE_STORY: { title: Record<GameLanguage, string>; body: Record<Gam
     title: {
       en: 'AHHHH!!!', sv: 'AHHHH!!!', de: 'AHHHH!!!', es: '¡AHHHH!!!',
       fr: 'AHHHH !!!', it: 'AHHHH!!!', pt: 'AHHHH!!!', nl: 'AHHHH!!!',
-      no: 'AHHHH!!!', da: 'AHHHH!!!', fi: 'AAAAH!!!',
+      no: 'AHHHH!!!', da: 'AHHHH!!!', fi: 'AAAAH!!!', pl: 'AHHHH!!!', cs: 'ÁÁÁÁH!!!',
     },
     body: {
-      en: '', sv: '', de: '', es: '', fr: '', it: '', pt: '', nl: '', no: '', da: '', fi: '',
+      en: '', sv: '', de: '', es: '', fr: '', it: '', pt: '', nl: '', no: '', da: '', fi: '', pl: '', cs: '',
     },
   },
   {
@@ -160,7 +162,7 @@ export const CAVE_STORY: { title: Record<GameLanguage, string>; body: Record<Gam
       en: 'Where are we?', sv: 'Var är vi?', de: 'Wo sind wir?',
       es: '¿Dónde estamos?', fr: 'Où sommes-nous ?', it: 'Dove siamo?',
       pt: 'Onde estamos?', nl: 'Waar zijn we?', no: 'Hvor er vi?',
-      da: 'Hvor er vi?', fi: 'Missä olemme?',
+      da: 'Hvor er vi?', fi: 'Missä olemme?', pl: 'Latarka gaśnie...', cs: 'Baterka zhasíná...',
     },
     body: {
       en: 'Looks like we crashed... where are we?',
@@ -174,6 +176,8 @@ export const CAVE_STORY: { title: Record<GameLanguage, string>; body: Record<Gam
       no: 'Det ser ut som vi har krasjet... hvor er vi?',
       da: 'Det ser ud til vi er styrtet... hvor er vi?',
       fi: 'Näyttää siltä että törmäsimme... missä olemme?',
+      pl: 'Mam latarkę... o, chyba jesteśmy w jaskini. Ale baterie się wyczerpują. Musimy znaleźć BLASK.',
+      cs: 'Mám baterku... aha, vypadá to, že jsme v jeskyni. Ale baterie docházejí. Musíme najít SVIT.',
     },
   },
   {
