@@ -21,6 +21,8 @@ export const TUTORIAL_SETUPS: Record<GameLanguage, TutorialWordSetup> = {
   no: { word: 'BIL', l1: 'B', l2: 'I', l3: 'L' },
   da: { word: 'BIL', l1: 'B', l2: 'I', l3: 'L' },
   fi: { word: 'PUU', l1: 'P', l2: 'U', l3: 'U' },
+  pl: { word: 'KOT', l1: 'K', l2: 'O', l3: 'T' },
+  cs: { word: 'PES', l1: 'P', l2: 'E', l3: 'S' },
 };
 
 // Fyllnadsfärgerna undviker oavsiktliga ord innan tutorialsvepet.
