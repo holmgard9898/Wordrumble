@@ -299,12 +299,14 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
                     willChange: blastActive ? 'transform, opacity' : undefined,
                   }}>
                     <Bubble bubble={bubble} isSelected={isSelected} isPopping={isPopping} />
-                    {isTutorialTarget && (
+                                        {isTutorialTarget && (
                       <div
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-[-5%] z-20 rounded-full border-[3px] border-red-400"
                         style={{ animation: 'wr-tutorial-target-pulse 900ms ease-in-out infinite' }}
-                         {isHintCell && !isTutorialTarget && (
+                      />
+                    )}
+                    {isHintCell && !isTutorialTarget && (
                       <div
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-[-4%] z-10 rounded-full border-[3px] border-yellow-300"
@@ -312,9 +314,6 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
                       />
                     )}
 
-                      />
-                    )}
-                  </div>
                 )}
               </div>
             );
