@@ -15,7 +15,10 @@ interface GameOverOverlayProps {
   bestWord?: string | null;
   bestWordScore?: number;
   coinReward?: CoinBreakdown | null;
-  explosionPx?: { x: number; y: number } | null;
+    explosionPxList?: { x: number; y: number }[] | null;
+  isNewHighscore?: boolean;
+  previousBest?: number;
+}
   explosionPxList?: { x: number; y: number }[] | null;
 }
 
@@ -46,7 +49,7 @@ function seeded(n: number) {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
 }
-
+export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, bestWordScore, coinReward, explosionPx, explosionPxList, isNewHighscore = false, previousBest = 0 }: GameOverOverlayProps) {
 export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, bestWordScore, coinReward, explosionPx, explosionPxList }: GameOverOverlayProps) {
   const navigate = useNavigate();
   const { settings } = useSettings();
@@ -252,13 +255,21 @@ export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, 
       {showContent && (
         <div role="dialog" aria-modal="true" aria-label={isBomb ? t.gameOver : t.finalResult} className="parchment-popup relative z-10 flex flex-col items-center gap-4 p-5 md:p-8 animate-scale-in max-w-sm w-full mx-4">
           <div className="text-5xl mb-2">{isBomb ? '💥' : '🏆'}</div>
-          <h2 className="text-2xl md:text-3xl font-bold text-center">
-            {isBomb ? t.gameOver : isOneWord ? t.bestWordTitle : t.finalResult}
+              <h2 className="text-2xl md:text-3xl font-bold text-center">
+            {isBomb ? t.gameOver : isNewHighscore ? t.newHighscore : isOneWord ? t.bestWordTitle : t.finalResult}
           </h2>
+          {isBomb && isNewHighscore && (
+            <div className="text-base md:text-lg font-semibold -mt-3 text-center" style={{ color: '#a16207' }}>
+              {t.newHighscore}
+            </div>
+          )}
           <div className="flex flex-col items-center gap-1">
             <div className="text-5xl md:text-6xl font-bold">{score}</div>
-            <div className="text-sm opacity-70">{t.points}</div>
+            <div className="text-sm opacity-70">
+              {!isNewHighscore && previousBest > 0 ? `${t.currentHighscore} ${previousBest}` : t.points}
+            </div>
           </div>
+
           {isOneWord && bestWord && (
             <div className="parchment-inset rounded-xl px-4 py-2 text-center">
               <div className="text-xs uppercase tracking-wider opacity-70">{t.theBestWord}</div>
