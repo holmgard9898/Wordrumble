@@ -12,6 +12,7 @@ import { useSettings } from '@/contexts/SettingsContext';
 import { useGameBackground } from '@/hooks/useGameBackground';
 import { useTranslation } from '@/hooks/useTranslation';
 import { GameBoard, type GameBoardHandle } from '@/components/game/GameBoard';
+import { useAdventureHints } from '@/hooks/useAdventureHints';
 import { useGameEffects } from '@/hooks/useGameEffects';
 import { LightningOverlay } from '@/components/game/LightningOverlay';
 import { GameInfo } from '@/components/game/GameInfo';
@@ -242,6 +243,21 @@ const AdventureGamePage = () => {
     }
     return [];
   }, [level, settings.language]);
+  const hintWordList = useMemo(() => {
+    if (level?.id === 'adv-1') return targetWords;
+    if (level?.id === 'adv-3') return hiddenThematic;
+    return [];
+  }, [level?.id, targetWords, hiddenThematic]);
+
+  const hintCells = useAdventureHints({
+    enabled: level?.id === 'adv-1' || level?.id === 'adv-3',
+    grid: game.grid,
+    wordList: hintWordList,
+    usedWords: game.usedWords.map(w => w.word),
+    active: !showIntro && !showSuccess && !game.gameOver && ready,
+    immediateFirst: level?.id === 'adv-1',
+    delayMs: 30000,
+  });
 
   const twoHidden = useMemo<{ w1: string; w2: string } | null>(() => {
     if (!level || level.goal.type !== 'two-hidden-words') return null;
@@ -702,6 +718,7 @@ const AdventureGamePage = () => {
             grid={game.grid}
             selectedBubble={game.selectedBubble}
             poppingCells={game.poppingCells}
+            hintCells={hintCells}
             onBubbleClick={handleBubbleClick}
             onSwipe={(rocketArming || laserArming || swapArming) ? undefined : game.handleSwipe}
             bonusPopups={game.bonusPopups}
