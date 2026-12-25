@@ -51,7 +51,6 @@ const GamePage = () => {
   const { isValidWord, loading } = useDictionary(settings.language);
   const game = useGameState(isValidWord, gameMode, settings.language);
   const { addScore, getBestScore } = useHighScores();
-  const { addScore } = useHighScores();
   const { addCoins } = useCoins();
   const { unlock } = useUnlocks();
   const { recordClassicPlayed, recordSurgeMoves, recordBestSingleWord, recordBombScore } = useGameProgress();
@@ -452,11 +451,20 @@ const GamePage = () => {
     if (hadSelection) playSwap();
   }, [game, playSwap]);
 
-   const handleReset = useCallback(() => {
+     const handleReset = useCallback(() => {
     setScoreSaved(false);
     setPreviousBest(0);
     setIsNewHighscore(false);
     savedGame.clear();
+    if (gameMode === 'surge' && !hasSeenModeTutorial('surge', 'intro')) {
+      game.startFromState(createSurgeTutorialGrid(settings.language, isValidWord), 50);
+      setModeTutorial('intro');
+      setAwaitingSurgeDemo(false);
+    } else {
+      game.resetGame();
+    }
+  }, [gameMode, game, savedGame, settings.language, isValidWord]);
+
 
 
   const titleIcon = MODE_TITLE_ICONS[gameMode];
