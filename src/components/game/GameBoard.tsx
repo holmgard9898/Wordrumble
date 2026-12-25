@@ -313,7 +313,7 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
                         style={{ animation: 'wr-hint-pulse 1400ms ease-in-out infinite' }}
                       />
                     )}
-
+                   </div> 
                 )}
               </div>
             );
