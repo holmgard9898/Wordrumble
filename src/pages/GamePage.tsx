@@ -50,6 +50,7 @@ const GamePage = () => {
 
   const { isValidWord, loading } = useDictionary(settings.language);
   const game = useGameState(isValidWord, gameMode, settings.language);
+  const { addScore, getBestScore } = useHighScores();
   const { addScore } = useHighScores();
   const { addCoins } = useCoins();
   const { unlock } = useUnlocks();
@@ -58,6 +59,8 @@ const GamePage = () => {
   const [showWords, setShowWords] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
   const [scoreSaved, setScoreSaved] = useState(false);
+  const [previousBest, setPreviousBest] = useState(0);
+  const [isNewHighscore, setIsNewHighscore] = useState(false);
   const [explosionPxList, setExplosionPxList] = useState<{ x: number; y: number }[]>([]);
   const explosionPx = explosionPxList[0] ?? null;
   const boardRef = useRef<GameBoardHandle | null>(null);
@@ -422,6 +425,10 @@ const GamePage = () => {
 
   useEffect(() => {
     if (game.gameOver && !scoreSaved) {
+      const prevBest = getBestScore(gameMode);
+      const isNew = finalScore > prevBest;
+      setPreviousBest(prevBest);
+      setIsNewHighscore(isNew);
       addScore({ score: finalScore, wordsFound: game.usedWords.length, mode: gameMode, date: new Date().toISOString() });
       if (coinReward && coinReward.total > 0) addCoins(coinReward.total);
       setScoreSaved(true);
@@ -434,7 +441,7 @@ const GamePage = () => {
       }
       if (game.bestWordScore > 0) recordBestSingleWord(game.bestWordScore);
     }
-  }, [game.gameOver, scoreSaved, finalScore, game.usedWords.length, gameMode, addScore, playGameOver, game.movesUsed, game.score, game.bestWordScore, recordClassicPlayed, recordSurgeMoves, recordBestSingleWord, recordBombScore, coinReward, addCoins]);
+  }, [game.gameOver, scoreSaved, finalScore, game.usedWords.length, gameMode, addScore, getBestScore, playGameOver, game.movesUsed, game.score, game.bestWordScore, recordClassicPlayed, recordSurgeMoves, recordBestSingleWord, recordBombScore, coinReward, addCoins]);
 
   useEffect(() => { if (game.lastFoundWord) playWordFound(); }, [game.lastFoundWord, playWordFound]);
   useEffect(() => { if (game.lastFoundWord && isForestSecretWord(game.lastFoundWord)) unlock('bg-forest'); }, [game.lastFoundWord, unlock]);
@@ -445,17 +452,12 @@ const GamePage = () => {
     if (hadSelection) playSwap();
   }, [game, playSwap]);
 
-  const handleReset = useCallback(() => {
+   const handleReset = useCallback(() => {
     setScoreSaved(false);
+    setPreviousBest(0);
+    setIsNewHighscore(false);
     savedGame.clear();
-    if (gameMode === 'surge' && !hasSeenModeTutorial('surge', 'intro')) {
-      game.startFromState(createSurgeTutorialGrid(settings.language, isValidWord), 50);
-      setModeTutorial('intro');
-      setAwaitingSurgeDemo(false);
-    } else {
-      game.resetGame();
-    }
-  }, [gameMode, game, savedGame, settings.language, isValidWord]);
+
 
   const titleIcon = MODE_TITLE_ICONS[gameMode];
 
@@ -572,7 +574,7 @@ const GamePage = () => {
       <InGameMenu open={showMenu} onClose={() => setShowMenu(false)} />
 
       {game.gameOver && (
-        <GameOverOverlay score={finalScore} wordsFound={game.usedWords.length} mode={gameMode} onRestart={handleReset} bestWord={game.bestWord} bestWordScore={game.bestWordScore} coinReward={coinReward} explosionPx={explosionPx} explosionPxList={explosionPxList} />
+         <GameOverOverlay score={finalScore} wordsFound={game.usedWords.length} mode={gameMode} onRestart={handleReset} bestWord={game.bestWord} bestWordScore={game.bestWordScore} coinReward={coinReward} explosionPx={explosionPx} explosionPxList={explosionPxList} isNewHighscore={isNewHighscore} previousBest={previousBest} />
       )}
     </div>
   );
