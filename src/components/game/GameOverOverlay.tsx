@@ -49,7 +49,7 @@ function seeded(n: number) {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
 }
-export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, bestWordScore, coinReward, explosionPx, explosionPxList, isNewHighscore = false, previousBest = 0 }: GameOverOverlayProps) 
+export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, bestWordScore, coinReward, explosionPx, explosionPxList, isNewHighscore = false, previousBest = 0 }: GameOverOverlayProps) {
   const navigate = useNavigate();
   const { settings } = useSettings();
   const { t } = useTranslation();
