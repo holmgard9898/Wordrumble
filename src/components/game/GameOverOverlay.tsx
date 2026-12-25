@@ -15,12 +15,12 @@ interface GameOverOverlayProps {
   bestWord?: string | null;
   bestWordScore?: number;
   coinReward?: CoinBreakdown | null;
-    explosionPxList?: { x: number; y: number }[] | null;
+  explosionPx?: { x: number; y: number } | null;
+  explosionPxList?: { x: number; y: number }[] | null;
   isNewHighscore?: boolean;
   previousBest?: number;
 }
-  explosionPxList?: { x: number; y: number }[] | null;
-}
+
 
 type Fragment = {
   id: string;
@@ -49,8 +49,7 @@ function seeded(n: number) {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
 }
-export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, bestWordScore, coinReward, explosionPx, explosionPxList, isNewHighscore = false, previousBest = 0 }: GameOverOverlayProps) {
-export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, bestWordScore, coinReward, explosionPx, explosionPxList }: GameOverOverlayProps) {
+export function GameOverOverlay({ score, wordsFound, mode, onRestart, bestWord, bestWordScore, coinReward, explosionPx, explosionPxList, isNewHighscore = false, previousBest = 0 }: GameOverOverlayProps) 
   const navigate = useNavigate();
   const { settings } = useSettings();
   const { t } = useTranslation();
