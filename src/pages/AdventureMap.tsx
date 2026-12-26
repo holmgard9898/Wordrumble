@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, ArrowUp, ArrowDown } from 'lucide-react';
@@ -11,6 +11,7 @@ import { useSettings } from '@/contexts/SettingsContext';
 import adventureMapBg from '@/assets/adventure-map.jpg';
 import adventureMapSpaceBg from '@/assets/adventure-map-space.jpg';
 import adventureMap3Bg from '@/assets/adventure-map-3.jpg';
+import { MascotBubble } from '@/components/tutorial/MascotBubble';
 
 interface Props {
   mapNumber?: number;
@@ -28,6 +29,21 @@ const AdventureMap = ({ mapNumber = 1 }: Props) => {
   useEffect(() => {
     try { localStorage.setItem('wr-adventure-last-map', String(mapNumber)); } catch { /* ignore */ }
   }, [mapNumber]);
+  const [showWelcome, setShowWelcome] = useState(false);
+
+  useEffect(() => {
+    if (mapNumber !== 1) return;
+    try {
+      if (!localStorage.getItem('wr_adventure_welcome_shown')) {
+        setShowWelcome(true);
+      }
+    } catch { /* ignore */ }
+  }, [mapNumber]);
+
+  const dismissWelcome = () => {
+    try { localStorage.setItem('wr_adventure_welcome_shown', 'true'); } catch { /* ignore */ }
+    setShowWelcome(false);
+  };
 
   const levels = adventureLevels.filter(l => (l.map ?? 1) === mapNumber);
   const bgImage = mapNumber === 3 ? adventureMap3Bg : mapNumber === 2 ? adventureMapSpaceBg : adventureMapBg;
@@ -193,6 +209,13 @@ const AdventureMap = ({ mapNumber = 1 }: Props) => {
       <Button onClick={() => { playClick(); navigate('/'); }} variant="ghost" className="gap-2" style={{ color: '#5a3a1a' }}>
         <ArrowLeft className="w-4 h-4" /> {t.mainMenu}
       </Button>
+            {showWelcome && (
+        <MascotBubble
+          message={t.tutAdventureMapWelcome}
+          nextLabel={t.tutGotIt}
+          onNext={dismissWelcome}
+        />
+      )}
     </div>
   );
 };
