@@ -235,12 +235,12 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
           100% { transform: scale(0.9) translateY(380px) rotate(28deg); opacity: 0; }
         }
         @keyframes wr-tutorial-target-pulse {
-          0%, 100% { transform: scale(0.97); box-shadow: 0 0 4px 1px rgba(248, 40, 40, 0.65); opacity: 0.82; }
-          50% { transform: scale(1.04); box-shadow: 0 0 16px 6px rgba(255, 35, 35, 0.95); opacity: 1; }
+          0%, 100% { transform: scale(1); box-shadow: 0 0 4px 1px rgba(248, 40, 40, 0.65); opacity: 0.82; }
+          50% { transform: scale(1.08); box-shadow: 0 0 16px 6px rgba(255, 35, 35, 0.95); opacity: 1; }
         }
         @keyframes wr-hint-pulse {
-          0%, 100% { transform: scale(0.96); box-shadow: 0 0 6px 2px rgba(250, 204, 21, 0.55); opacity: 0.72; }
-          50% { transform: scale(1.05); box-shadow: 0 0 18px 6px rgba(250, 204, 21, 0.95); opacity: 1; }
+          0%, 100% { transform: scale(1); box-shadow: 0 0 6px 2px rgba(250, 204, 21, 0.55); opacity: 0.72; }
+          50% { transform: scale(1.08); box-shadow: 0 0 18px 6px rgba(250, 204, 21, 0.95); opacity: 1; }
         }
  
       `}</style>
@@ -302,14 +302,14 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
                                         {isTutorialTarget && (
                       <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-[-5%] z-20 rounded-full border-[3px] border-red-400"
+                        className="pointer-events-none absolute inset-0 z-20 rounded-full border-[3px] border-red-400"
                         style={{ animation: 'wr-tutorial-target-pulse 900ms ease-in-out infinite' }}
                       />
                     )}
                     {isHintCell && !isTutorialTarget && (
                       <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-[-4%] z-10 rounded-full border-[3px] border-yellow-300"
+                        className="pointer-events-none absolute inset-0 z-10 rounded-full border-[3px] border-yellow-300"
                         style={{ animation: 'wr-hint-pulse 1400ms ease-in-out infinite' }}
                       />
                     )}
