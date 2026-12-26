@@ -239,9 +239,10 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
           50% { transform: scale(1.08); box-shadow: 0 0 16px 6px rgba(255, 35, 35, 0.95); opacity: 1; }
         }
         @keyframes wr-hint-pulse {
-          0%, 100% { transform: scale(1); box-shadow: 0 0 6px 2px rgba(250, 204, 21, 0.55); opacity: 0.72; }
-          50% { transform: scale(1.08); box-shadow: 0 0 18px 6px rgba(250, 204, 21, 0.95); opacity: 1; }
+          0%, 100% { transform: scale(1); box-shadow: 0 0 6px 2px var(--hint-color); opacity: 0.72; }
+          50% { transform: scale(1.08); box-shadow: 0 0 18px 6px var(--hint-color); opacity: 1; }
         }
+
  
       `}</style>
       <div
@@ -309,8 +310,12 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
                     {isHintCell && !isTutorialTarget && (
                       <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 z-10 rounded-full border-[3px] border-yellow-300"
-                        style={{ animation: 'wr-hint-pulse 1400ms ease-in-out infinite' }}
+                        className="pointer-events-none absolute inset-0 z-10 rounded-full border-[3px]"
+                        style={{
+                          borderColor: BUBBLE_COLOR_STYLES[bubble.color].highlight,
+                          ['--hint-color' as string]: BUBBLE_COLOR_STYLES[bubble.color].bg,
+                          animation: 'wr-hint-pulse 1400ms ease-in-out infinite',
+                        }}
                       />
                     )}
                    </div> 
