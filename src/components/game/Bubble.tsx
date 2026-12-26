@@ -589,7 +589,7 @@ function BubbleVisual(props: BubbleProps) {
         src={BUBBLE_IMAGES[bubble.color]}
         alt=""
         draggable={false}
-        className="absolute -inset-[7%] w-[114%] h-[114%] object-contain pointer-events-none select-none"
+        className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
       />
       <span
         className="relative text-xl md:text-2xl lg:text-3xl font-black leading-none z-10"
