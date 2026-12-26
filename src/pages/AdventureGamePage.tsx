@@ -16,6 +16,7 @@ import { useAdventureHints } from '@/hooks/useAdventureHints';
 import { useGameEffects } from '@/hooks/useGameEffects';
 import { LightningOverlay } from '@/components/game/LightningOverlay';
 import { GameInfo } from '@/components/game/GameInfo';
+import { WordHistory } from '@/components/game/WordHistory';
 import { InGameMenu } from '@/components/game/InGameMenu';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -106,6 +107,7 @@ const AdventureGamePage = () => {
   const [showIntro, setShowIntro] = useState(true);
   const { isSeen, markSeen } = useSeenAdventureConcepts();
   const [showMenu, setShowMenu] = useState(false);
+  const [showWords, setShowWords] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [watchingAd, setWatchingAd] = useState(false);
   const [ready, setReady] = useState(false);
@@ -735,7 +737,7 @@ const AdventureGamePage = () => {
           movesLeft={game.movesLeft}
           score={game.score}
           onResetGame={restartLevel}
-          onShowWords={() => {}}
+          onShowWords={() => setShowWords(true)}
           usedWordsCount={game.usedWords.length}
           mode={levelMode}
           bestWordScore={game.bestWordScore}
@@ -745,6 +747,7 @@ const AdventureGamePage = () => {
         />
       </div>
 
+      <WordHistory open={showWords} onOpenChange={setShowWords} words={game.usedWords} />
       <InGameMenu open={showMenu} onClose={() => setShowMenu(false)} onBackToMap={() => { setShowMenu(false); navigate('/adventure'); }} />
 
       {(() => {
