@@ -1089,7 +1089,54 @@ tutWordFormed: {
     no: 'Juster lydeffekter, musikk, bakgrunn og spillspråk her.',
     da: 'Juster lydeffekter, musik, baggrund og spilsprog her.',
     fi: 'Määritä täällä äänitehosteet, musiikki, tausta ja pelikieli.'
-  },} as const;
+    },
+  tutMenuPlayChallenge: {
+    en: 'Here are 5 game modes — play solo or challenge friends!',
+    sv: 'Här finns 5 spellägen – tävla mot dig själv eller utmana vänner!',
+    de: 'Hier gibt es 5 Modi – spiel allein oder fordere Freunde heraus!',
+    es: 'Aquí tienes 5 modos: ¡juega solo o reta a tus amigos!',
+    fr: 'Voici 5 modes : jouez en solo ou défiez vos amis !',
+    it: 'Qui trovi 5 modalità: gioca da solo o sfida gli amici!',
+    pt: 'Aqui há 5 modos: jogue sozinho ou desafie amigos!',
+    nl: 'Hier vind je 5 modi – speel solo of daag vrienden uit!',
+    no: 'Her finner du 5 spillmoduser – spill alene eller utfordre venner!',
+    da: 'Her er 5 spiltilstande – spil alene eller udfordr venner!',
+    fi: 'Täältä löydät 5 pelitilaa – pelaa yksin tai haasta ystäviä!',
+    pl: 'Tu jest 5 trybów – graj solo lub rzuć wyzwanie znajomym!',
+    cs: 'Tady je 5 režimů – hraj sám nebo vyzvi přátele!'
+  },
+  tutMenuAdventure: {
+    en: 'Start here in Adventure — unique levels and challenges await!',
+    sv: 'Börja gärna här i Äventyr – unika nivåer och utmaningar väntar!',
+    de: 'Starte hier im Abenteuer – einzigartige Level warten!',
+    es: 'Empieza aquí en Aventura: ¡te esperan niveles únicos!',
+    fr: 'Commencez par l’Aventure : des niveaux uniques vous attendent !',
+    it: 'Inizia qui in Avventura: ti aspettano livelli unici!',
+    pt: 'Comece aqui na Aventura: níveis únicos esperam por você!',
+    nl: 'Begin hier in Avontuur – unieke levels wachten op je!',
+    no: 'Start gjerne her i Eventyr – unike nivåer venter!',
+    da: 'Start gerne her i Eventyr – unikke baner venter!',
+    fi: 'Aloita täältä Seikkailusta – ainutlaatuiset tasot odottavat!',
+    pl: 'Zacznij tutaj w Przygodzie – czekają wyjątkowe poziomy!',
+    cs: 'Začni tady v Dobrodružství – čekají jedinečné úrovně!'
+  },
+  tutAdventureMapWelcome: {
+    en: 'Come help me on my adventure! Tap level 1 to begin.',
+    sv: 'Hjälp mig på mitt äventyr! Tryck på nivå 1 för att börja.',
+    de: 'Hilf mir auf meinem Abenteuer! Tippe auf Level 1.',
+    es: '¡Ayúdame en mi aventura! Toca el nivel 1 para empezar.',
+    fr: 'Aidez-moi dans mon aventure ! Touchez le niveau 1.',
+    it: 'Aiutami nella mia avventura! Tocca il livello 1.',
+    pt: 'Ajude-me na minha aventura! Toque no nível 1.',
+    nl: 'Help me op mijn avontuur! Tik op level 1 om te beginnen.',
+    no: 'Hjelp meg på eventyret mitt! Trykk på nivå 1 for å starte.',
+    da: 'Hjælp mig på mit eventyr! Tryk på bane 1 for at starte.',
+    fi: 'Auta minua seikkailussani! Aloita napauttamalla tasoa 1.',
+    pl: 'Pomóż mi w przygodzie! Dotknij poziomu 1, aby zacząć.',
+    cs: 'Pomoz mi s dobrodružstvím! Klepni na úroveň 1.'
+  },
+} as const;
+
 
 type TranslationKey = keyof typeof translations;
 
