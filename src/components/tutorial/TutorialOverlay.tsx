@@ -121,8 +121,8 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
             className="absolute inset-[13%_25%_27%_12%] z-10 flex flex-col text-[#70421f] animate-scale-in"
             style={{ textShadow: '0 1px 0 rgba(255,248,225,0.65), 0 -1px 1px rgba(91,48,20,0.28)' }}
           >
-            <div className="min-h-0 flex-1 overflow-y-auto flex items-center">
-              <p className="w-full text-[11px] sm:text-xs font-semibold leading-snug">
+                <div className="min-h-0 flex-1 overflow-y-auto flex items-center">
+              <p className="w-full text-[13px] sm:text-sm font-semibold leading-snug">
                 {getStepText()}
               </p>
             </div>
@@ -131,7 +131,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
               {onSkip && (
                 <button
                   onClick={onSkip}
-                  className="px-1 py-0.5 text-[10px] sm:text-[11px] text-[#70421f]/80 hover:text-[#4f2c14] font-medium underline"
+                  className="px-1 py-0.5 text-[11px] sm:text-xs text-[#70421f]/80 hover:text-[#4f2c14] font-medium underline"
                 >
                   {t.tutSkip}
                 </button>
@@ -139,12 +139,13 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
               <Button
                 onClick={onNext}
                 size="sm"
-                className="ml-auto h-6 rounded-lg bg-transparent px-3 text-[10px] sm:text-xs font-bold text-[#70421f] shadow-none hover:bg-transparent hover:text-[#4f2c14] hover:shadow-none"
+                className="ml-auto h-7 rounded-lg bg-transparent px-3 text-[11px] sm:text-xs font-bold text-[#70421f] shadow-none hover:bg-transparent hover:text-[#4f2c14] hover:shadow-none"
                 style={{ backgroundColor: 'transparent', color: '#70421f', boxShadow: 'none' }}
               >
                 {step === 'words_btn' ? t.tutGotIt : t.tutNext}
               </Button>
             </div>
+
           </div>
         </div>
 
