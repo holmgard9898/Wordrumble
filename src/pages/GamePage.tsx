@@ -305,7 +305,7 @@ const GamePage = () => {
           : modeTutorial === 'surgeLength' ? t.tutSurgeLengthBonus
             : modeTutorial === 'surgeScore' ? t.tutSurgeScoreBonus : undefined;
 
-  useBackgroundMusic(!game.gameOver && !showMenu);
+  useBackgroundMusic(!game.gameOver);
 
   const explodedBombCells: Position[] = useMemo(() => {
     const list: { row: number; col: number }[] =
