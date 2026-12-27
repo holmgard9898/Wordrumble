@@ -377,7 +377,7 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
                           : undefined
                       : undefined,
                     filter: !blastActive && isDragging ? 'drop-shadow(0 6px 12px rgba(0,0,0,0.45))' : undefined,
-                    transition: !blastActive ? (isDragging || isDragTarget ? 'none' : 'transform 40ms ease-out') : undefined,
+                    transition: !blastActive ? (isDragging || isDragTarget ? 'none' : 'none') : undefined,
                     willChange: blastActive ? 'transform, opacity' : (isDragging || isDragTarget) ? 'transform' : undefined,
                   }}>
 
