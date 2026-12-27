@@ -293,8 +293,15 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
             const dist = blastDistance(r, c);
             const shockDelay = blastActive && !isBombCell ? dist * 110 : 0;
             const shockDuration = 1100;
-            return (
-                 onPointerDown={(e) => handlePointerDown(r, c, e)}
+                        return (
+              <div
+                key={bubble.id}
+                ref={(el) => {
+                  const k = `${r}-${c}`;
+                  if (el) cellRefs.current.set(k, el);
+                  else cellRefs.current.delete(k);
+                }}
+                onPointerDown={(e) => handlePointerDown(r, c, e)}
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
                 onPointerCancel={handlePointerCancel}
@@ -306,6 +313,7 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
                   visibility: bubble.satellite ? 'hidden' : undefined,
                   zIndex: isDragging ? 30 : undefined,
                 }}
+              >
 
                 {isBombCell ? (
                   // The exploded bomb itself: hidden here, the overlay
