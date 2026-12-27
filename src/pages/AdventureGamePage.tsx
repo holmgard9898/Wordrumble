@@ -179,7 +179,7 @@ const AdventureGamePage = () => {
     if (level?.unlocksShopItem) unlock(level.unlocksShopItem);
   }, [level?.id, level?.unlocksShopItem, unlock]);
 
-  useBackgroundMusic(!showSuccess && !showMenu && !showIntro);
+  useBackgroundMusic(!showSuccess && !showIntro);
 
   const savedGame = useSavedGame(`adv-${levelId}`);
 
@@ -489,18 +489,46 @@ const AdventureGamePage = () => {
 
   return (
     <div className={`h- flex flex-col items-center ${bg.className}`} style={bg.style}>
-      <div className="w-full flex items-center justify-between px-3 pt-2 pb-1 max-w-4xl shrink-0">
-        <button onClick={() => navigate('/adventure')} className="p-2 rounded-lg hover:bg-white/10">
-          <MapIcon className="w-5 h-5 text-white" />
-        </button>
-        <div className="text-white font-bold text-lg flex items-center gap-2">
-          <span>{level.icon}</span>
-          <span>{level.name[settings.language]}</span>
+            <div className="relative z-50 w-full flex items-center justify-between px-3 pt-2 pb-0 md:py-3 md:px-4 max-w-4xl shrink-0">
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => updateSettings({ musicEnabled: !settings.musicEnabled })}
+            data-muted={!settings.musicEnabled}
+            aria-label={settings.musicEnabled ? 'Stäng av musik' : 'Slå på musik'}
+            className="parchment-icon-btn"
+          >
+            {settings.musicEnabled ? <Music className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
+          </button>
+          <button
+            onClick={() => updateSettings({ sfxEnabled: !settings.sfxEnabled })}
+            data-muted={!settings.sfxEnabled}
+            aria-label={settings.sfxEnabled ? 'Stäng av ljudeffekter' : 'Slå på ljudeffekter'}
+            className="parchment-icon-btn"
+          >
+            {settings.sfxEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
+          </button>
+          <button
+            onClick={() => navigate('/adventure')}
+            aria-label={t.backToMap ?? 'Karta'}
+            className="parchment-icon-btn"
+          >
+            <MapIcon className="w-5 h-5" />
+          </button>
         </div>
-        <button onClick={() => setShowMenu(true)} className="p-2 rounded-lg hover:bg-white/10">
-          <Menu className="w-6 h-6 text-white" />
+        <button
+          onClick={() => setShowMenu(true)}
+          aria-label="Meny"
+          className="parchment-icon-btn"
+        >
+          <Menu className="w-5 h-5" />
         </button>
       </div>
+
+      <div className="w-full flex items-center justify-center pt-1 pb-1 text-white font-bold text-lg gap-2">
+        <span>{level.icon}</span>
+        <span>{level.name[settings.language]}</span>
+      </div>
+
 
       <div className="w-full max-w-md pb-1.5">
         <div className="text-center relative z-10" style={PANEL_GOAL}>
