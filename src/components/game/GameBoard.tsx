@@ -55,6 +55,7 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
 ) {
   const pointerStartRef = useRef<{ x: number; y: number; row: number; col: number } | null>(null);
   const cellRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const [dragState, setDragState] = useState<{ row: number; col: number; dx: number; dy: number } | null>(null);
   const lastRectsRef = useRef<Map<string, DOMRect>>(new Map());
   const { settings } = useSettings();
   const isRubik = settings.tileStyle === 'rubik';
@@ -78,16 +79,35 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
     });
   });
 
-  const handlePointerDown = useCallback((row: number, col: number, e: React.PointerEvent) => {
+  const handlePointerDown = useCallback((row: number, col: number, e: React.PointerEvent<HTMLDivElement>) => {
     pointerStartRef.current = { x: e.clientX, y: e.clientY, row, col };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDragState({ row, col, dx: 0, dy: 0 });
   }, []);
 
-  const handlePointerUp = useCallback((e: React.PointerEvent) => {
+  const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (!pointerStartRef.current) return;
+    const rawDx = e.clientX - pointerStartRef.current.x;
+    const rawDy = e.clientY - pointerStartRef.current.y;
+    const maxOffset = 16;
+    const lockHorizontal = Math.abs(rawDx) >= Math.abs(rawDy);
+    const dx = lockHorizontal ? Math.max(-maxOffset, Math.min(maxOffset, rawDx * 0.65)) : 0;
+    const dy = lockHorizontal ? 0 : Math.max(-maxOffset, Math.min(maxOffset, rawDy * 0.65));
+    setDragState({ row: pointerStartRef.current.row, col: pointerStartRef.current.col, dx, dy });
+  }, []);
+
+  const handlePointerCancel = useCallback(() => {
+    pointerStartRef.current = null;
+    setDragState(null);
+  }, []);
+
+  const handlePointerUp = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     if (!pointerStartRef.current) return;
     const dx = e.clientX - pointerStartRef.current.x;
     const dy = e.clientY - pointerStartRef.current.y;
     const { row, col } = pointerStartRef.current;
     pointerStartRef.current = null;
+    setDragState(null);
     const absDx = Math.abs(dx);
     const absDy = Math.abs(dy);
     const threshold = 25;
@@ -103,6 +123,7 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
       }
     }
   }, [onSwipe, onBubbleClick]);
+
 
   const boardContainerRef = useRef<HTMLDivElement | null>(null);
   const [beam, setBeam] = useState<{ x: number; y: number; length: number; angle: number; color: 'green' | 'red'; id: string } | null>(null);
@@ -254,6 +275,8 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
       >
         {grid.map((row, r) =>
           row.map((bubble, c) => {
+            const isLockedObstacle = Boolean(bubble.dead || bubble.rock || bubble.asteroid || bubble.ufo || bubble.satellite);
+            const isDragging = !isLockedObstacle && dragState?.row === r && dragState?.col === c;
             const isSelected = selectedBubble?.row === r && selectedBubble?.col === c;
             const isTutorialTarget = tutorialTarget?.row === r && tutorialTarget?.col === c;
             const isHintCell = hintCells?.some(p => p.row === r && p.col === c) ?? false;
@@ -271,34 +294,34 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
             const shockDelay = blastActive && !isBombCell ? dist * 110 : 0;
             const shockDuration = 1100;
             return (
-              <div
-                key={bubble.id}
-                ref={(el) => {
-                  const k = `${r}-${c}`;
-                  if (el) cellRefs.current.set(k, el);
-                  else cellRefs.current.delete(k);
-                }}
-                onPointerDown={(e) => handlePointerDown(r, c, e)}
+                 onPointerDown={(e) => handlePointerDown(r, c, e)}
+                onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
-                className={isTutorialTarget ? 'relative' : undefined}
+                onPointerCancel={handlePointerCancel}
+                className={isTutorialTarget || isDragging ? 'relative' : undefined}
                 style={{
                   touchAction: 'none',
                   gridRow: r + 1,
                   gridColumn: c + 1,
                   visibility: bubble.satellite ? 'hidden' : undefined,
+                  zIndex: isDragging ? 30 : undefined,
                 }}
-              >
+
                 {isBombCell ? (
                   // The exploded bomb itself: hidden here, the overlay
                   // fragments in GameOverOverlay ARE this bubble shattering.
                   // We keep an empty spacer so the grid does not collapse.
                   <div style={{ width: '100%', aspectRatio: '1' }} />
                 ) : (
-                  <div className="relative" style={{
+                    <div className="relative" style={{
                     // Only transform + opacity = GPU only, no layout thrash, no lag.
                     animation: blastActive ? `wr-bubble-shock ${shockDuration}ms cubic-bezier(0.3,0.7,0.35,1) ${shockDelay}ms both` : undefined,
-                    willChange: blastActive ? 'transform, opacity' : undefined,
+                    transform: !blastActive && isDragging ? `translate(${dragState.dx}px, ${dragState.dy}px) scale(1.12)` : undefined,
+                    filter: !blastActive && isDragging ? 'drop-shadow(0 6px 12px rgba(0,0,0,0.45))' : undefined,
+                    transition: !blastActive ? (isDragging ? 'none' : 'transform 140ms ease-out') : undefined,
+                    willChange: blastActive ? 'transform, opacity' : isDragging ? 'transform' : undefined,
                   }}>
+
                     <Bubble bubble={bubble} isSelected={isSelected} isPopping={isPopping} />
                                         {isTutorialTarget && (
                       <div
