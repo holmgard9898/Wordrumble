@@ -485,17 +485,31 @@ const GamePage = () => {
     <div className={`h- flex flex-col items-center ${bg.className}`} style={bg.style}>
       {/* Inget <style>-hack här längre. Inga negativa marginaler. Gapet styrs bara av vanliga gap/margin. */}
 
-      <div className="w-full flex items-center justify-between px-3 pt-2 pb-0 md:py-3 md:px-4 max-w-4xl shrink-0">
+         <div className="relative z-50 w-full flex items-center justify-between px-3 pt-2 pb-0 md:py-3 md:px-4 max-w-4xl shrink-0">
         <div className="flex items-center gap-2">
-          <button onClick={() => updateSettings({ musicEnabled: !settings.musicEnabled })} className="p-2 rounded-lg hover:bg-white/10 transition-colors">
-            {settings.musicEnabled ? <Music className="w-5 h-5 text-white/70" /> : <VolumeX className="w-5 h-5 text-white/40" />}
+          <button
+            onClick={() => updateSettings({ musicEnabled: !settings.musicEnabled })}
+            data-muted={!settings.musicEnabled}
+            aria-label={settings.musicEnabled ? 'Stäng av musik' : 'Slå på musik'}
+            className="parchment-icon-btn"
+          >
+            {settings.musicEnabled ? <Music className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
           </button>
-          <button onClick={() => updateSettings({ sfxEnabled: !settings.sfxEnabled })} className="p-2 rounded-lg hover:bg-white/10 transition-colors">
-            {settings.sfxEnabled ? <Volume2 className="w-5 h-5 text-white/70" /> : <VolumeX className="w-5 h-5 text-white/40" />}
+          <button
+            onClick={() => updateSettings({ sfxEnabled: !settings.sfxEnabled })}
+            data-muted={!settings.sfxEnabled}
+            aria-label={settings.sfxEnabled ? 'Stäng av ljudeffekter' : 'Slå på ljudeffekter'}
+            className="parchment-icon-btn"
+          >
+            {settings.sfxEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
           </button>
         </div>
-        <button onClick={() => setShowMenu(true)} className="p-2 rounded-lg hover:bg-white/10 transition-colors">
-          <Menu className="w-6 h-6 text-white" />
+        <button
+          onClick={() => setShowMenu(true)}
+          aria-label="Meny"
+          className="parchment-icon-btn"
+        >
+          <Menu className="w-5 h-5" />
         </button>
       </div>
 
