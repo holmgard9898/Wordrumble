@@ -53,9 +53,18 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
  { grid, selectedBubble, poppingCells, tutorialTarget, hintCells, onBubbleClick, onSwipe, bonusPopups, onBonusPopupDone, laserCharge, onSatelliteClick, laserShot, blastOrigins, blastActive },
   ref,
 ) {
-  const pointerStartRef = useRef<{ x: number; y: number; row: number; col: number } | null>(null);
+    const pointerStartRef = useRef<{ x: number; y: number; row: number; col: number; cellSize: number } | null>(null);
   const cellRefs = useRef<Map<string, HTMLDivElement>>(new Map());
-  const [dragState, setDragState] = useState<{ row: number; col: number; dx: number; dy: number } | null>(null);
+  const [dragState, setDragState] = useState<{
+    row: number;
+    col: number;
+    dx: number;
+    dy: number;
+    targetRow: number | null;
+    targetCol: number | null;
+    neighborDx: number;
+    neighborDy: number;
+  } | null>(null);
   const lastRectsRef = useRef<Map<string, DOMRect>>(new Map());
   const { settings } = useSettings();
   const isRubik = settings.tileStyle === 'rubik';
@@ -80,21 +89,55 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
   });
 
   const handlePointerDown = useCallback((row: number, col: number, e: React.PointerEvent<HTMLDivElement>) => {
-    pointerStartRef.current = { x: e.clientX, y: e.clientY, row, col };
+    const cellSize = e.currentTarget.getBoundingClientRect().width || 44;
+    pointerStartRef.current = { x: e.clientX, y: e.clientY, row, col, cellSize };
     e.currentTarget.setPointerCapture(e.pointerId);
-    setDragState({ row, col, dx: 0, dy: 0 });
+    setDragState({
+      row,
+      col,
+      dx: 0,
+      dy: 0,
+      targetRow: null,
+      targetCol: null,
+      neighborDx: 0,
+      neighborDy: 0,
+    });
   }, []);
 
   const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     if (!pointerStartRef.current) return;
-    const rawDx = e.clientX - pointerStartRef.current.x;
-    const rawDy = e.clientY - pointerStartRef.current.y;
-    const maxOffset = 16;
+    const { x, y, row, col, cellSize } = pointerStartRef.current;
+    const source = grid[row]?.[col];
+    if (!source || source.dead || source.rock || source.asteroid || source.ufo || source.satellite) return;
+
+    const rawDx = e.clientX - x;
+    const rawDy = e.clientY - y;
     const lockHorizontal = Math.abs(rawDx) >= Math.abs(rawDy);
-    const dx = lockHorizontal ? Math.max(-maxOffset, Math.min(maxOffset, rawDx * 0.65)) : 0;
-    const dy = lockHorizontal ? 0 : Math.max(-maxOffset, Math.min(maxOffset, rawDy * 0.65));
-    setDragState({ row: pointerStartRef.current.row, col: pointerStartRef.current.col, dx, dy });
-  }, []);
+
+    const stepRow = !lockHorizontal && rawDy !== 0 ? (rawDy > 0 ? 1 : -1) : 0;
+    const stepCol = lockHorizontal && rawDx !== 0 ? (rawDx > 0 ? 1 : -1) : 0;
+    const targetRow = row + stepRow;
+    const targetCol = col + stepCol;
+    const neighbor = (stepRow !== 0 || stepCol !== 0) ? grid[targetRow]?.[targetCol] : undefined;
+    const canSwap = Boolean(
+      neighbor && !neighbor.dead && !neighbor.rock && !neighbor.asteroid && !neighbor.ufo && !neighbor.satellite
+    );
+
+    const maxOffset = canSwap ? cellSize : 10;
+    const dx = lockHorizontal ? Math.max(-maxOffset, Math.min(maxOffset, rawDx)) : 0;
+    const dy = lockHorizontal ? 0 : Math.max(-maxOffset, Math.min(maxOffset, rawDy));
+
+    setDragState({
+      row,
+      col,
+      dx,
+      dy,
+      targetRow: canSwap ? targetRow : null,
+      targetCol: canSwap ? targetCol : null,
+      neighborDx: canSwap ? -dx : 0,
+      neighborDy: canSwap ? -dy : 0,
+    });
+  }, [grid]);
 
   const handlePointerCancel = useCallback(() => {
     pointerStartRef.current = null;
@@ -275,8 +318,10 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
       >
         {grid.map((row, r) =>
           row.map((bubble, c) => {
+            
             const isLockedObstacle = Boolean(bubble.dead || bubble.rock || bubble.asteroid || bubble.ufo || bubble.satellite);
             const isDragging = !isLockedObstacle && dragState?.row === r && dragState?.col === c;
+            const isDragTarget = !isLockedObstacle && dragState?.targetRow === r && dragState?.targetCol === c;
             const isSelected = selectedBubble?.row === r && selectedBubble?.col === c;
             const isTutorialTarget = tutorialTarget?.row === r && tutorialTarget?.col === c;
             const isHintCell = hintCells?.some(p => p.row === r && p.col === c) ?? false;
@@ -305,13 +350,13 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
                 onPointerCancel={handlePointerCancel}
-                className={isTutorialTarget || isDragging ? 'relative' : undefined}
+                className={isTutorialTarget || isDragging || isDragTarget ? 'relative' : undefined}
                 style={{
                   touchAction: 'none',
                   gridRow: r + 1,
                   gridColumn: c + 1,
                   visibility: bubble.satellite ? 'hidden' : undefined,
-                  zIndex: isDragging ? 30 : undefined,
+                  zIndex: isDragging ? 30 : isDragTarget ? 20 : undefined,
                 }}
               >
 
@@ -324,11 +369,18 @@ export const GameBoard = forwardRef<GameBoardHandle, GameBoardProps>(function Ga
                     <div className="relative" style={{
                     // Only transform + opacity = GPU only, no layout thrash, no lag.
                     animation: blastActive ? `wr-bubble-shock ${shockDuration}ms cubic-bezier(0.3,0.7,0.35,1) ${shockDelay}ms both` : undefined,
-                    transform: !blastActive && isDragging ? `translate(${dragState.dx}px, ${dragState.dy}px) scale(1.12)` : undefined,
+                    transform: !blastActive
+                      ? isDragging
+                        ? `translate(${dragState.dx}px, ${dragState.dy}px) scale(1.1)`
+                        : isDragTarget
+                          ? `translate(${dragState.neighborDx}px, ${dragState.neighborDy}px)`
+                          : undefined
+                      : undefined,
                     filter: !blastActive && isDragging ? 'drop-shadow(0 6px 12px rgba(0,0,0,0.45))' : undefined,
-                    transition: !blastActive ? (isDragging ? 'none' : 'transform 140ms ease-out') : undefined,
-                    willChange: blastActive ? 'transform, opacity' : isDragging ? 'transform' : undefined,
+                    transition: !blastActive ? (isDragging || isDragTarget ? 'none' : 'transform 140ms ease-out') : undefined,
+                    willChange: blastActive ? 'transform, opacity' : (isDragging || isDragTarget) ? 'transform' : undefined,
                   }}>
+
 
                     <Bubble bubble={bubble} isSelected={isSelected} isPopping={isPopping} />
                                         {isTutorialTarget && (
