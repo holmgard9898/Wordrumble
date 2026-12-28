@@ -150,6 +150,7 @@ const AdventureMap = ({ mapNumber = 1 }: Props) => {
                     strokeLinecap="round"
                     strokeDasharray="1.6 2.2"
                   />
+                 </g>
               ));
             })()
           ) : (
