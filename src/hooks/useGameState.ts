@@ -6,6 +6,7 @@ import {
 import { getLanguageConfig } from '@/data/languages';
 import type { GameLanguage } from '@/data/languages';
 import type { GameMode } from '@/pages/GamePage';
+import { useSfx } from '@/hooks/useSfx';
 import { createWordlessGrid, ensureGridHasNoWords, repairFormability, wordIsFormable } from '@/utils/gridGeneration';
 
 export interface AdventureSeed {
@@ -502,6 +503,7 @@ export function useGameState(
   language: GameLanguage = 'en',
   adventureSeed?: AdventureSeed,
 ) {
+  const { playSwap } = useSfx();
   const FREE_LABELS: Record<string, string> = {
     en: 'FREE', sv: 'FRI', de: 'FREI', es: 'GRATIS', fr: 'LIBRE', it: 'LIBERO',
     pt: 'GRÁTIS', nl: 'VRIJ', no: 'FRI', da: 'FRI', fi: 'VAPAA',
@@ -955,8 +957,9 @@ export function useGameState(
     const newGrid = grid.map((r) => [...r]);
     const temp = newGrid[fromRow][fromCol];
     newGrid[fromRow][fromCol] = newGrid[toRow][toCol];
-    newGrid[toRow][toCol] = temp;
-
+    newGrid[toRow][toCol] = temp;  
+    playSwap();
+    
     const nextMovesUsed = movesUsed + 1;
     setMovesUsed(nextMovesUsed);
 
@@ -1021,7 +1024,7 @@ export function useGameState(
       return next;
     });
     setTimeout(() => checkForWords(newGrid), 200);
-  }, [grid, movesUsed, checkForWords, findWords, popAndCascade, mode, vowelSet, maybeSpawnExtras, adventureSeed?.ufos, adventureSeed?.collapsingCave, adventureSeed?.infection, tickUfos]);
+  }, [grid, movesUsed, checkForWords, findWords, popAndCascade, mode, vowelSet, maybeSpawnExtras, adventureSeed?.ufos, adventureSeed?.collapsingCave, adventureSeed?.infection, tickUfos, playSwap]);
 
   const handleBubbleClick = useCallback((row: number, col: number) => {
     if (gameOver || isProcessing) return;
