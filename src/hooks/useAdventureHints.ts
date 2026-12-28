@@ -98,7 +98,7 @@ function findWordPositions(grid: BubbleData[][], word: string): Position[] {
   }
 
     return bestSameColor.length === letters.length ? bestSameColor : [];
-  
+  }
 function indexGrid(
   grid: BubbleData[][]
 ): Map<string, { pos: Position; bubble: BubbleData }> {
