@@ -240,17 +240,6 @@ const AdventureMap = ({ mapNumber = 1 }: Props) => {
                     alt={`Nivå ${lvl.number} låst`}
                     className="absolute inset-0 w-14 h-14 object-contain"
                     style={{ filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.4))' }}
-                  />
-                  <span
-                    className="relative font-bold text-xl"
-                    style={{
-                      color: '#fef3c7',
-                      fontFamily: '"Fredoka One", cursive',
-                      textShadow: '0 2px 3px rgba(0,0,0,0.65)',
-                    }}
-                  >
-                    {lvl.number}
-                  </span>
                 </div>
               )}
               <div className="text-center mt-1 text-xs font-bold" style={{ color: labelColor, textShadow: labelShadow }}>
