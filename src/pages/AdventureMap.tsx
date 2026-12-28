@@ -256,6 +256,7 @@ const AdventureMap = ({ mapNumber = 1 }: Props) => {
               <div className="text-center mt-1 text-xs font-bold" style={{ color: labelColor, textShadow: labelShadow }}>
                 {lvl.name[lang]}
               </div>
+              </button>
           );
         })}
 
