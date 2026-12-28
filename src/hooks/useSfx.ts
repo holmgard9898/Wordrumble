@@ -55,22 +55,45 @@ export function useSfx() {
     osc.stop(ctx.currentTime + 0.15);
   }, [settings.sfxEnabled, settings.sfxVolume, getCtx]);
 
-  const playSwap = useCallback(() => {
+    const playSwap = useCallback(() => {
     if (!settings.sfxEnabled) return;
     const ctx = getCtx();
     if (!ctx) return;
-    const osc = ctx.createOscillator();
+
+    const now = ctx.currentTime;
+    const duration = 0.065; // längd i sekunder (t.ex. 0.055–0.08)
+    const sampleCount = Math.floor(ctx.sampleRate * duration);
+    const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < sampleCount; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    // Bandpassfilter som ger "luftigt svisch" i stället för hårt brus
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    const jitter = 0.92 + Math.random() * 0.16; // ±8 % slump så det inte låter mekaniskt
+    filter.frequency.setValueAtTime(900 * jitter, now);
+    filter.frequency.exponentialRampToValueAtTime(1700 * jitter, now + duration);
+    filter.Q.setValueAtTime(1.6, now);
+
     const gain = ctx.createGain();
-    osc.connect(gain);
+    const peak = Math.max(0.001, settings.sfxVolume * 0.14); // volym (testa 0.08–0.18)
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(peak, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    noise.connect(filter);
+    filter.connect(gain);
     gain.connect(ctx.destination);
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(400, ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(500, ctx.currentTime + 0.08);
-    gain.gain.setValueAtTime(settings.sfxVolume * 0.2, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
-    osc.start(ctx.currentTime);
-    osc.stop(ctx.currentTime + 0.1);
+
+    noise.start(now);
+    noise.stop(now + duration);
   }, [settings.sfxEnabled, settings.sfxVolume, getCtx]);
+
 
   const playWordFound = useCallback(() => {
     if (!settings.sfxEnabled) return;
