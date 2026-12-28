@@ -214,15 +214,24 @@ const AdventureMap = ({ mapNumber = 1 }: Props) => {
               className="absolute -translate-x-1/2 -translate-y-1/2 transition-transform hover:scale-110 active:scale-95"
               style={{ left: `${lvl.mapPosition.x}%`, top: `${lvl.mapPosition.y}%` }}
             >
-              {unlocked ? (
-                <div className="w-14 h-14 relative flex items-center justify-center text-2xl">
+                           {unlocked ? (
+                <div className="w-14 h-14 relative flex items-center justify-center">
                   <img
                     src={completed ? './completedlevel.png' : './currentlevel.png'}
                     alt={`Nivå ${lvl.number}`}
                     className="absolute inset-0 w-14 h-14 object-contain"
                     style={{ filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.4))' }}
                   />
-                  
+                  <span
+                    className="relative font-bold text-xl"
+                    style={{
+                      color: '#fef3c7',
+                      fontFamily: '"Fredoka One", cursive',
+                      textShadow: '0 2px 3px rgba(0,0,0,0.65)',
+                    }}
+                  >
+                    {lvl.number}
+                  </span>
                 </div>
               ) : (
                 <div className="w-14 h-14 relative flex items-center justify-center">
@@ -232,12 +241,21 @@ const AdventureMap = ({ mapNumber = 1 }: Props) => {
                     className="absolute inset-0 w-14 h-14 object-contain"
                     style={{ filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.4))' }}
                   />
+                  <span
+                    className="relative font-bold text-xl"
+                    style={{
+                      color: '#fef3c7',
+                      fontFamily: '"Fredoka One", cursive',
+                      textShadow: '0 2px 3px rgba(0,0,0,0.65)',
+                    }}
+                  >
+                    {lvl.number}
+                  </span>
                 </div>
               )}
               <div className="text-center mt-1 text-xs font-bold" style={{ color: labelColor, textShadow: labelShadow }}>
-                {lvl.number}. {lvl.name[lang]}
+                {lvl.name[lang]}
               </div>
-            </button>
           );
         })}
 
