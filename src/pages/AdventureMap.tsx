@@ -98,28 +98,106 @@ const AdventureMap = ({ mapNumber = 1 }: Props) => {
         border: '4px solid rgba(120,70,30,0.6)',
       }}>
 
-        <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <defs>
-            <filter id="inkBleed" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="0.15" />
-            </filter>
-          </defs>
-          {lines.map(({ from, to, key }) => (
-            <g key={key} filter="url(#inkBleed)">
-              <path d={curvePath(from, to)} fill="none" stroke="rgba(60,30,10,0.35)"
-                strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.2,2.2"
-                vectorEffect="non-scaling-stroke" transform="translate(0.3,0.3)" />
-              <path d={curvePath(from, to)} fill="none" stroke={isDarkMap ? '#fde68a' : '#5a2e0c'}
-                strokeWidth="0.9" strokeLinecap="round" strokeDasharray="2,2"
-                vectorEffect="non-scaling-stroke" />
-            </g>
-          ))}
-          {hasNextMap && portalUpUnlocked && (
-            <g filter="url(#inkBleed)">
-              <path d={curvePath(lastLevel.mapPosition, portalUpPos)} fill="none" stroke={isDarkMap ? '#fde68a' : '#5a2e0c'}
-                strokeWidth="0.9" strokeLinecap="round" strokeDasharray="2,2"
-                vectorEffect="non-scaling-stroke" />
-            </g>
+                <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 90 160">
+          {mapNumber === 1 ? (
+            // Koordinater i 0–100 % (samma som mapPosition) – vi skippar bitarna
+            // som ligger bakom palmerna (3→4) och luftballongen (7→8)
+            (() => {
+              const px = (x: number) => x * 0.9;
+              const py = (y: number) => y * 1.6;
+              const seg = (pts: [number, number][]) =>
+                pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${px(x)} ${py(y)}`).join(' ');
+              const curve = (x1: number, y1: number, cx: number, cy: number, x2: number, y2: number) =>
+                `M ${px(x1)} ${py(y1)} Q ${px(cx)} ${py(cy)} ${px(x2)} ${py(y2)}`;
+
+              const map1Paths = [
+                // 1 → 2 (sand)
+                curve(22, 81, 25.5, 80, 28.5, 79),
+                // 2 → 3 (sand)
+                curve(35.5, 76.5, 39, 75, 42.5, 74),
+                // 3 → 4 (går "bakom" palmerna – bara synliga glipor visas)
+                seg([[42, 72], [39, 71]]),
+                seg([[33.5, 70], [31, 70]]),
+                curve(16, 69.5, 14.5, 68.5, 14.5, 67),
+                // 4 → 5 (öppet hav ovanför sjöodjuret)
+                curve(16, 61.5, 23, 54, 34, 51),
+                // 5 → 6 (runt sjöodjurets huvud)
+                curve(42.5, 50, 54, 53.5, 65.5, 50.5),
+                // 6 → 7 (öppet vatten mellan vulkanen, vraket och ballongön)
+                `M ${px(66)} ${py(47.5)} Q ${px(51)} ${py(45)} ${px(47.5)} ${py(39)} Q ${px(45.5)} ${py(35)} ${px(51.5)} ${py(33.5)}`,
+                // 7 → 8 (skippar bakom luftballongen, dyker upp i vattnet till höger)
+                `M ${px(69)} ${py(26)} Q ${px(80)} ${py(23)} ${px(82)} ${py(19)} Q ${px(82.5)} ${py(17)} ${px(79)} ${py(15.5)}`,
+              ];
+
+              return map1Paths.map((d, i) => (
+                <g key={`map1-path-${i}`}>
+                  {/* Mörk skugga under så strecken syns på både sand och hav */}
+                  <path
+                    d={d}
+                    fill="none"
+                    stroke="rgba(20, 12, 5, 0.55)"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeDasharray="1.6 2.2"
+                    transform="translate(0.25, 0.35)"
+                  />
+                  {/* Ljus pergamentfärgad streckad linje */}
+                  <path
+                    d={d}
+                    fill="none"
+                    stroke="#f5e6c4"
+                    strokeWidth="1.0"
+                    strokeLinecap="round"
+                    strokeDasharray="1.6 2.2"
+                  />
+                </g>
+              ));
+            })()
+          ) : (
+            // Karta 2 & 3 behåller sina automatiska linjer
+            <>
+              {lines.map(({ from, to, key }) => {
+                const mx = (from.x + to.x) / 2;
+                const my = (from.y + to.y) / 2;
+                const dx = to.x - from.x;
+                const dy = to.y - from.y;
+                const len = Math.sqrt(dx * dx + dy * dy) || 1;
+                const cx = mx + (-dy / len) * 3;
+                const cy = my + (dx / len) * 3;
+                const d = `M ${from.x * 0.9} ${from.y * 1.6} Q ${cx * 0.9} ${cy * 1.6} ${to.x * 0.9} ${to.y * 1.6}`;
+                return (
+                  <g key={key}>
+                    <path
+                      d={d}
+                      fill="none"
+                      stroke="rgba(0,0,0,0.45)"
+                      strokeWidth="1.4"
+                      strokeLinecap="round"
+                      strokeDasharray="1.6 2.2"
+                      transform="translate(0.25, 0.35)"
+                    />
+                    <path
+                      d={d}
+                      fill="none"
+                      stroke="#fde68a"
+                      strokeWidth="0.95"
+                      strokeLinecap="round"
+                      strokeDasharray="1.6 2.2"
+                    />
+                  </g>
+                );
+              })}
+              {hasNextMap && portalUpUnlocked && (
+                <path
+                  d={`M ${lastLevel.mapPosition.x * 0.9} ${lastLevel.mapPosition.y * 1.6} L ${portalUpPos.x * 0.9} ${portalUpPos.y * 1.6}`}
+                  fill="none"
+                  stroke="#fde68a"
+                  strokeWidth="0.95"
+                  strokeLinecap="round"
+                  strokeDasharray="1.6 2.2"
+                />
+              )}
+            </>
           )}
         </svg>
 
