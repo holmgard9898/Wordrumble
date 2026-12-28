@@ -97,20 +97,7 @@ function findWordPositions(grid: BubbleData[][], word: string): Position[] {
     }
   }
 
-  if (bestSameColor.length === letters.length) return bestSameColor;
-
-  // 2) Reserv: om ingen enskild färg har alla bokstäver, välj oavsett färg
-  const anyPools: Position[][] = letters.map(() => []);
-  for (let r = 0; r < grid.length; r++) {
-    for (let c = 0; c < grid[r].length; c++) {
-      const b = grid[r][c];
-      if (!b || b.satellite || b.asteroid) continue;
-      const ch = b.letter.toLowerCase();
-      for (let i = 0; i < letters.length; i++) {
-        if (letters[i] === ch) anyPools[i].push({ row: r, col: c });
-      }
-    }
-  }
+    return bestSameColor.length === letters.length ? bestSameColor : [];
 
   if (anyPools.some((p) => p.length === 0)) return [];
   return pickBestCluster(anyPools);
@@ -161,12 +148,11 @@ function resolveHintPositions(
   );
 
   // Om alla markerade bubblor finns kvar: returnera bara deras nuvarande positioner
-  if (resolved.every((e) => e !== null)) {
-    return {
-      positions: resolved.map((e) => e!.pos),
-      ids: locked.ids,
-    };
-  }
+   if (
+    resolved.every((e) => e !== null) &&
+    resolved.every((e) => e!.bubble.color === resolved[0]!.bubble.color)
+  ) {
+
 
   // Annars: byt bara ut de bubblor som faktiskt försvunnit
   const surviving = resolved.filter(
@@ -210,7 +196,7 @@ function resolveHintPositions(
       return best;
     };
 
-    return (preferredColor ? search(preferredColor) : null) ?? search(null);
+        return preferredColor ? search(preferredColor) : null;
   };
 
   for (let i = 0; i < letters.length; i++) {
