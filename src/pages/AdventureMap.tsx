@@ -145,7 +145,7 @@ const AdventureMap = ({ mapNumber = 1 }: Props) => {
                   <path
                     d={d}
                     fill="none"
-                    stroke="#7f1d1d"
+                    stroke="#6b1616"
                     strokeWidth="0.4"
                     strokeLinecap="round"
                     strokeDasharray="1.6 2.2"
