@@ -98,11 +98,7 @@ function findWordPositions(grid: BubbleData[][], word: string): Position[] {
   }
 
     return bestSameColor.length === letters.length ? bestSameColor : [];
-
-  if (anyPools.some((p) => p.length === 0)) return [];
-  return pickBestCluster(anyPools);
-}
-
+  
 function indexGrid(
   grid: BubbleData[][]
 ): Map<string, { pos: Position; bubble: BubbleData }> {
@@ -147,12 +143,16 @@ function resolveHintPositions(
     }
   );
 
-  // Om alla markerade bubblor finns kvar: returnera bara deras nuvarande positioner
-   if (
+   // Om alla markerade bubblor finns kvar och har samma färg: returnera bara deras nuvarande positioner
+  if (
     resolved.every((e) => e !== null) &&
     resolved.every((e) => e!.bubble.color === resolved[0]!.bubble.color)
   ) {
-
+    return {
+      positions: resolved.map((e) => e!.pos),
+      ids: locked.ids,
+    };
+  }
 
   // Annars: byt bara ut de bubblor som faktiskt försvunnit
   const surviving = resolved.filter(
