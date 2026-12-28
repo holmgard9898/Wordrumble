@@ -131,26 +131,25 @@ const AdventureMap = ({ mapNumber = 1 }: Props) => {
 
               return map1Paths.map((d, i) => (
                 <g key={`map1-path-${i}`}>
-                  {/* Mörk skugga under så strecken syns på både sand och hav */}
+                                    {/* Tunn mörk skugga under så den röda linjen syns mot havet */}
                   <path
                     d={d}
                     fill="none"
-                    stroke="rgba(20, 12, 5, 0.55)"
-                    strokeWidth="1.5"
+                    stroke="rgba(20, 10, 5, 0.45)"
+                    strokeWidth="0.9"
                     strokeLinecap="round"
                     strokeDasharray="1.6 2.2"
-                    transform="translate(0.25, 0.35)"
+                    transform="translate(0.15, 0.2)"
                   />
-                  {/* Ljus pergamentfärgad streckad linje */}
+                  {/* Tunn röd skattkartelinje */}
                   <path
                     d={d}
                     fill="none"
-                    stroke="#f5e6c4"
-                    strokeWidth="1.0"
+                    stroke="#b91c1c"
+                    strokeWidth="0.55"
                     strokeLinecap="round"
                     strokeDasharray="1.6 2.2"
                   />
-                </g>
               ));
             })()
           ) : (
