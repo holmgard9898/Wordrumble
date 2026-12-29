@@ -12,9 +12,11 @@ interface InGameMenuProps {
   onClose: () => void;
   /** When provided, shows a "Back to map" button (used in adventure mode). */
   onBackToMap?: () => void;
+  /** Optional subtitle shown under the Pause heading (e.g. level name). */
+  subtitle?: string;
 }
 
-export function InGameMenu({ open, onClose, onBackToMap }: InGameMenuProps) {
+export function InGameMenu({ open, onClose, onBackToMap, subtitle }: InGameMenuProps) {
   const navigate = useNavigate();
   const { settings, updateSettings } = useSettings();
   const { playClick } = useSfx();
@@ -26,7 +28,10 @@ export function InGameMenu({ open, onClose, onBackToMap }: InGameMenuProps) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
       <div role="dialog" aria-modal="true" aria-label={t.pause} className="parchment-popup p-4 w-full max-w-xs space-y-5">
         <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-white">{t.pause}</h2>
+          <div>
+            <h2 className="text-2xl font-bold text-white">{t.pause}</h2>
+            {subtitle && <p className="text-sm font-medium text-white/75">{subtitle}</p>}
+          </div>
           <button onClick={() => { playClick(); onClose(); }} aria-label={settings.language === 'sv' ? 'Stäng' : 'Close'} className="w-10 h-10 flex items-center justify-center">
             <X className="w-6 h-6" />
           </button>
