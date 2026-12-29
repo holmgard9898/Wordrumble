@@ -28,9 +28,14 @@ interface StarParticle {
 interface ScoreStarsOverlayProps {
   event: WordEvent | null;
   getCellRect: (row: number, col: number) => DOMRect | null;
+  targetSelector?: string;
 }
 
-export function ScoreStarsOverlay({ event, getCellRect }: ScoreStarsOverlayProps) {
+export function ScoreStarsOverlay({
+  event,
+  getCellRect,
+  targetSelector = '[data-tutorial-target="score"]',
+}: ScoreStarsOverlayProps) {
   const [particles, setParticles] = useState<StarParticle[]>([]);
   const [floatingScore, setFloatingScore] = useState<{ x: number; y: number; text: string } | null>(null);
 
@@ -46,8 +51,8 @@ export function ScoreStarsOverlay({ event, getCellRect }: ScoreStarsOverlayProps
     const startX = startRect.left + startRect.width / 2;
     const startY = startRect.top + startRect.height / 2;
 
-    // 2. Hitta målposition (poängrutan i gränssnittet)
-    const scoreTargetEl = document.querySelector('[data-tutorial-target="score"]');
+        // 2. Hitta målposition (poängrutan eller äventyrets stjärnor)
+    const scoreTargetEl = document.querySelector(targetSelector);
     const targetRect = scoreTargetEl ? scoreTargetEl.getBoundingClientRect() : null;
     const targetX = targetRect ? targetRect.left + targetRect.width / 2 : window.innerWidth * 0.25;
     const targetY = targetRect ? targetRect.top + targetRect.height / 2 : window.innerHeight - 80;
@@ -82,7 +87,7 @@ export function ScoreStarsOverlay({ event, getCellRect }: ScoreStarsOverlayProps
     }, 1000);
 
     return () => clearTimeout(timer);
-  }, [event?.id, getCellRect]);
+    }, [event?.id, getCellRect, targetSelector]);
 
   if (particles.length === 0 && !floatingScore) return null;
 
