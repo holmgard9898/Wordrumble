@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -7,9 +7,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { RotateCcw, List, Zap, Bomb, Hash, Target, Shield } from 'lucide-react';
+import { RotateCcw, List, Zap, Bomb, Hash, Target, Shield, X } from 'lucide-react';
 import type { GameMode } from '@/pages/GamePage';
 import { useTranslation } from '@/hooks/useTranslation';
+
+export interface AdventurePowerup {
+  id: string;
+  icon: string;
+  count: number;
+  onUse: () => void;
+}
 
 interface GameInfoProps {
   movesLeft: number;
@@ -23,6 +30,7 @@ interface GameInfoProps {
   bestWord?: string | null;
   hideBadge?: boolean;
   freeMovesRemaining?: number;
+  adventurePowerups?: AdventurePowerup[];
 }
 
 // Samma bild, men anpassad ram så att ytterstorleken linjerar perfekt.
@@ -180,12 +188,16 @@ function getBonusRows(mode: GameMode, isSv: boolean): string[] {
 export function GameInfo({
   movesLeft, score,
   onResetGame, onShowWords, usedWordsCount, blockedWordsCount = 0, mode,
-  bestWordScore = 0, bestWord, hideBadge = false, freeMovesRemaining = 0,
+  bestWordScore = 0, bestWord, hideBadge = false, freeMovesRemaining = 0, adventurePowerups,
 }: GameInfoProps) {
   const { t, lang } = useTranslation();
   const [showBonusInfo, setShowBonusInfo] = useState(false);
+  const [showPowerups, setShowPowerups] = useState(false);
+  const powerups = (adventurePowerups ?? []).filter(p => p.count > 0);
+  useEffect(() => { if (powerups.length === 0) setShowPowerups(false); }, [powerups.length]);
 
   const isBomb = mode === 'bomb';
+  const bombPowerups = isBomb && powerups.length > 0;
   const isOneWord = mode === 'oneword';
   const isSv = lang === 'sv';
 
@@ -244,10 +256,50 @@ export function GameInfo({
                 {bestWord && <div className="text-xs" style={{ color: 'rgba(59,36,16,0.6)' }}>{bestWord}</div>}
               </div>
             </PanelBox>
-                       <PanelBox className={statsBoxClass} tutorialTarget="moves">
-              <div className={statsInnerClass}>
-                <div className="text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.movesLeft}</div>
-                <div data-moves-value="" className="text-3xl md:text-3xl font-bold" style={{ color: movesLeft <= 10 ? '#8a1a1a' : PARCHMENT_TEXT }}>{movesLeft}</div>
+            <PanelBox className={statsBoxClass} tutorialTarget="moves">
+              <div className={`${statsInnerClass} relative`}>
+                <div className={showPowerups ? 'invisible' : ''}>
+                  <div className="text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.movesLeft}</div>
+                  <div data-moves-value="" className="text-3xl md:text-3xl font-bold" style={{ color: movesLeft <= 10 ? '#8a1a1a' : PARCHMENT_TEXT }}>{movesLeft}</div>
+                </div>
+                {!showPowerups && powerups.length > 0 && (
+                  <>
+                    <div className="absolute right-1 top-0 flex flex-col items-center gap-0.5 text- leading-none pointer-events-none" aria-hidden="true">
+                      {powerups.map(p => <span key={p.id}>{p.icon}</span>)}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowPowerups(true)}
+                      aria-label={isSv ? 'Visa powerups' : 'Show powerups'}
+                      className="absolute inset-0 cursor-pointer appearance-none bg-transparent"
+                    />
+                  </>
+                )}
+                {showPowerups && (
+                  <div className="absolute inset-0 flex">
+                    {powerups.map(p => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => { p.onUse(); setShowPowerups(false); }}
+                        className="flex-1 flex items-center justify-center gap-1 cursor-pointer appearance-none bg-transparent text-xl"
+                        style={{ color: PARCHMENT_TEXT }}
+                      >
+                        <span>{p.icon}</span>
+                        <span className="text-sm font-bold">×{p.count}</span>
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => setShowPowerups(false)}
+                      aria-label={isSv ? 'Stäng' : 'Close'}
+                      className="absolute right-0 top-0 p-0.5 cursor-pointer appearance-none bg-transparent"
+                      style={{ color: PARCHMENT_TEXT }}
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
               </div>
             </PanelBox>
           </>
@@ -256,35 +308,120 @@ export function GameInfo({
             <PanelBox
               className={statsBoxClass}
               tutorialTarget="score"
-              onClick={() => setShowBonusInfo(true)}
-              ariaLabel={bonusTitle}
+              onClick={bombPowerups ? undefined : () => setShowBonusInfo(true)}
+              ariaLabel={bombPowerups ? undefined : bonusTitle}
             >
-              <div className={`${statsInnerClass} ${isBomb && freeMovesRemaining > 0 ? 'relative' : ''}`}>
-                {isBomb && freeMovesRemaining > 0 && (
-                  <div
-                    className="absolute left-2 md:left-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-[10px] sm:text-xs font-semibold whitespace-nowrap"
-                    style={{
-                      color: PARCHMENT_TEXT,
-                      textShadow: '0 1px 0 rgba(255,248,225,0.65), 0 -1px 1px rgba(91,48,20,0.18)',
-                    }}
-                    aria-label={`${freeMovesRemaining} ${freeMovesRemaining === 1 ? t.freeMove : t.freeMoves}`}
-                  >
-                    <Shield className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                    <span>{freeMovesRemaining} {freeMovesRemaining === 1 ? t.freeMove : t.freeMoves}</span>
+              <div className={`${statsInnerClass} relative`}>
+                <div className={showPowerups && bombPowerups ? 'invisible' : ''}>
+                  {isBomb && freeMovesRemaining > 0 && (
+                    <div
+                      className="absolute left-2 md:left-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text- sm:text-xs font-semibold whitespace-nowrap"
+                      style={{
+                        color: PARCHMENT_TEXT,
+                        textShadow: '0 1px 0 rgba(255,248,225,0.65), 0 -1px 1px rgba(91,48,20,0.18)',
+                      }}
+                      aria-label={`${freeMovesRemaining} ${freeMovesRemaining === 1 ? t.freeMove : t.freeMoves}`}
+                    >
+                      <Shield className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                      <span>{freeMovesRemaining} {freeMovesRemaining === 1 ? t.freeMove : t.freeMoves}</span>
+                    </div>
+                  )}
+                  <div className="text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.score}</div>
+                  <div className="text-3xl md:text-3xl font-bold" style={{ color: PARCHMENT_TEXT }}>{score}</div>
+                </div>
+                {bombPowerups && !showPowerups && (
+                  <>
+                    <div className="absolute right-1 top-0 flex flex-col items-center gap-0.5 text- leading-none pointer-events-none" aria-hidden="true">
+                      {powerups.map(p => <span key={p.id}>{p.icon}</span>)}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowBonusInfo(true)}
+                      aria-label={bonusTitle}
+                      className="absolute left-0 top-0 h-full w-2/3 cursor-pointer appearance-none bg-transparent"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPowerups(true)}
+                      aria-label={isSv ? 'Visa powerups' : 'Show powerups'}
+                      className="absolute right-0 top-0 h-full w-1/3 cursor-pointer appearance-none bg-transparent"
+                    />
+                  </>
+                )}
+                {bombPowerups && showPowerups && (
+                  <div className="absolute inset-0 flex">
+                    {powerups.map(p => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => { p.onUse(); setShowPowerups(false); }}
+                        className="flex-1 flex items-center justify-center gap-1 cursor-pointer appearance-none bg-transparent text-xl"
+                        style={{ color: PARCHMENT_TEXT }}
+                      >
+                        <span>{p.icon}</span>
+                        <span className="text-sm font-bold">×{p.count}</span>
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => setShowPowerups(false)}
+                      aria-label={isSv ? 'Stäng' : 'Close'}
+                      className="absolute right-0 top-0 p-0.5 cursor-pointer appearance-none bg-transparent"
+                      style={{ color: PARCHMENT_TEXT }}
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 )}
-                <div className="text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.score}</div>
-                <div className="text-3xl md:text-3xl font-bold" style={{ color: PARCHMENT_TEXT }}>{score}</div>
               </div>
             </PanelBox>
             {!isBomb && (
               <PanelBox className={statsBoxClass} tutorialTarget="moves">
-                <div className={statsInnerClass}>
-                  <div className="text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.movesLeft}</div>
-                  <div data-moves-value="" className="text-3xl md:text-3xl font-bold" style={{ color: movesLeft <= 10 ? '#8a1a1a' : PARCHMENT_TEXT }}>{movesLeft}</div>
+                <div className={`${statsInnerClass} relative`}>
+                  <div className={showPowerups ? 'invisible' : ''}>
+                    <div className="text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.movesLeft}</div>
+                    <div data-moves-value="" className="text-3xl md:text-3xl font-bold" style={{ color: movesLeft <= 10 ? '#8a1a1a' : PARCHMENT_TEXT }}>{movesLeft}</div>
+                  </div>
+                  {!showPowerups && powerups.length > 0 && (
+                    <>
+                      <div className="absolute right-1 top-0 flex flex-col items-center gap-0.5 text- leading-none pointer-events-none" aria-hidden="true">
+                        {powerups.map(p => <span key={p.id}>{p.icon}</span>)}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowPowerups(true)}
+                        aria-label={isSv ? 'Visa powerups' : 'Show powerups'}
+                        className="absolute inset-0 cursor-pointer appearance-none bg-transparent"
+                      />
+                    </>
+                  )}
+                  {showPowerups && (
+                    <div className="absolute inset-0 flex">
+                      {powerups.map(p => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => { p.onUse(); setShowPowerups(false); }}
+                          className="flex-1 flex items-center justify-center gap-1 cursor-pointer appearance-none bg-transparent text-xl"
+                          style={{ color: PARCHMENT_TEXT }}
+                        >
+                          <span>{p.icon}</span>
+                          <span className="text-sm font-bold">×{p.count}</span>
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => setShowPowerups(false)}
+                        aria-label={isSv ? 'Stäng' : 'Close'}
+                        className="absolute right-0 top-0 p-0.5 cursor-pointer appearance-none bg-transparent"
+                        style={{ color: PARCHMENT_TEXT }}
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
                 </div>
               </PanelBox>
-
             )}
           </>
         )}

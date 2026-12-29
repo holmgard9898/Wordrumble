@@ -324,7 +324,7 @@ function minTimerForOrdinal(ordinal: number, rareVowel: boolean): number {
   return rareVowel ? 21 : 20;
 }
 
-function addBombsToGrid(grid: BubbleData[][], count: number, vowelSet: Set<string>): void {
+function addBombsToGrid(grid: BubbleData[][], count: number, vowelSet: Set<string>, fixedTimer?: number): void {
   const vowelPositions: Position[] = [];
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
@@ -351,7 +351,7 @@ function addBombsToGrid(grid: BubbleData[][], count: number, vowelSet: Set<strin
     const ordinal = existing + i + 1;
     const minTimer = minTimerForOrdinal(ordinal, rareVowel);
     const rand = 10 + Math.floor(Math.random() * 11);
-    const t = Math.max(minTimer, rand);
+    const t = fixedTimer ?? Math.max(minTimer, rand);
     grid[p.row][p.col] = { ...grid[p.row][p.col], bomb: t };
   }
 }
@@ -1113,6 +1113,24 @@ export function useGameState(
     rocksPlacedRef.current = 0;
   }, [createInitialGrid, mode, vowelSet, adventureSeed?.maxMoves, adventureSeed?.asteroids, adventureSeed?.satellite, adventureSeed?.ufos]);
 
+  // Reklam-återupplivning i bombläge: nytt bräde, en bomb på 5 drag,
+  // poäng och hittade ord behålls
+  const reviveBombBoard = useCallback(() => {
+    const newGrid = createInitialGrid();
+    addBombsToGrid(newGrid, 1, vowelSet, 5);
+    if (adventureSeed?.infection) ensureInfection(newGrid);
+    setGrid(newGrid);
+    setSelectedBubble(null);
+    setGameOver(false);
+    setPoppingCells(new Set());
+    setIsProcessing(false);
+    setBonusPopups([]);
+    pendingBombTick.current = 0;
+    lastProcessedBombTick.current = 0;
+    setExplodedAt(null);
+    setExplodedAtList([]);
+  }, [createInitialGrid, vowelSet, adventureSeed?.infection]);
+
   const addMoves = useCallback((amount: number) => {
     if (amount <= 0) return;
     setMovesLeft((prev) => prev + amount);
@@ -1218,7 +1236,7 @@ export function useGameState(
     lastFoundWord, lastWordEvent, isProcessing, handleBubbleClick, handleSwipe, resetGame,
     startFromState, restoreSavedGame, bestWordScore: bestWordEntry?.score ?? 0,
     bestWord: bestWordEntry?.word ?? null, movesUsed, bonusPopups, removeBonusPopup,
-    freeMovesRemaining, explodedAt, explodedAtList, addMoves, fireRocket, setKeepFormableWords,
+    freeMovesRemaining, explodedAt, explodedAtList, addMoves, reviveBombBoard, fireRocket, setKeepFormableWords,
     asteroidsDestroyed, swapBubbleLetter, swapBubbleColor, applyPowerupSwapLetter, applyPowerupSwapColor,
   };
 }

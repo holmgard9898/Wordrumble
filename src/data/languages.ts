@@ -73,7 +73,7 @@ const ES_CONFIG: LanguageConfig = {
   code: 'es',
   name: 'Español',
   flag: '🇪🇸',
-  dictUrl: 'https://raw.githubusercontent.com/JorgeDuenasLerin/diccionario-espanol-txt/master/0_palabras_todas.txt',
+  dictUrl: 'https://raw.githubusercontent.com/wooorm/dictionaries/main/dictionaries/es/index.dic',
   letterValues: {
     A: 1, B: 3, C: 3, D: 2, E: 1, F: 4, G: 2, H: 4, I: 1, J: 8,
     K: 8, L: 1, M: 3, N: 1, Ñ: 8, O: 1, P: 3, Q: 5, R: 1, S: 1,
@@ -91,8 +91,7 @@ const FR_CONFIG: LanguageConfig = {
   code: 'fr',
   name: 'Français',
   flag: '🇫🇷',
-  dictUrl: 'https://raw.githubusercontent.com/chrplr/openlexicon/master/datasets-info/Liste-de-mots-francais-Gutenberg/liste.de" \
-  + ".mots.francais.frgut.txt',
+  dictUrl: 'https://raw.githubusercontent.com/chrplr/openlexicon/master/datasets-info/Liste-de-mots-francais-Gutenberg/liste.de.mots.francais.frgut.txt',
   letterValues: {
     A: 1, B: 3, C: 3, D: 2, E: 1, F: 4, G: 2, H: 4, I: 1, J: 8,
     K: 10, L: 1, M: 2, N: 1, O: 1, P: 3, Q: 8, R: 1, S: 1, T: 1,
@@ -110,7 +109,7 @@ const IT_CONFIG: LanguageConfig = {
   code: 'it',
   name: 'Italiano',
   flag: '🇮🇹',
-  dictUrl: 'https://raw.githubusercontent.com/napolux/parern/master/parole.txt',
+  dictUrl: 'https://raw.githubusercontent.com/wooorm/dictionaries/main/dictionaries/it/index.dic',
   letterValues: {
     A: 1, B: 5, C: 2, D: 5, E: 1, F: 5, G: 8, H: 8, I: 1, J: 8,
     K: 8, L: 3, M: 3, N: 3, O: 1, P: 5, Q: 10, R: 2, S: 2, T: 2,
@@ -128,7 +127,7 @@ const PT_CONFIG: LanguageConfig = {
   code: 'pt',
   name: 'Português',
   flag: '🇵🇹',
-  dictUrl: 'https://raw.githubusercontent.com/fserb/pt-br/master/palavras',
+  dictUrl: 'https://raw.githubusercontent.com/wooorm/dictionaries/main/dictionaries/pt/index.dic',
   letterValues: {
     A: 1, B: 3, C: 2, D: 2, E: 1, F: 4, G: 4, H: 4, I: 1, J: 5,
     K: 8, L: 2, M: 1, N: 3, O: 1, P: 2, Q: 6, R: 1, S: 1, T: 1,
@@ -164,7 +163,7 @@ const NO_CONFIG: LanguageConfig = {
   code: 'no',
   name: 'Norsk',
   flag: '🇳🇴',
-  dictUrl: 'https://raw.githubusercontent.com/Wikipedia-TF/all_norwegian_words/main/norwegian.txt',
+  dictUrl: 'https://raw.githubusercontent.com/wooorm/dictionaries/main/dictionaries/nb/index.dic',
   letterValues: {
     A: 1, B: 4, C: 10, D: 1, E: 1, F: 2, G: 2, H: 3, I: 1, J: 4,
     K: 2, L: 1, M: 2, N: 1, O: 2, P: 4, R: 1, S: 1, T: 1,
@@ -182,7 +181,7 @@ const DA_CONFIG: LanguageConfig = {
   code: 'da',
   name: 'Dansk',
   flag: '🇩🇰',
-  dictUrl: 'https://raw.githubusercontent.com/Esjansen/Danish-Wordlist/master/Wordlist',
+  dictUrl: 'https://raw.githubusercontent.com/wooorm/dictionaries/main/dictionaries/da/index.dic',
   letterValues: {
     A: 1, B: 3, C: 8, D: 2, E: 1, F: 3, G: 3, H: 4, I: 3, J: 4,
     K: 3, L: 2, M: 3, N: 1, O: 2, P: 4, R: 1, S: 1, T: 2,

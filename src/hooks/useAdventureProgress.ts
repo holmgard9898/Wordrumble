@@ -6,18 +6,30 @@ const STORAGE_KEY = 'wr-adventure-progress';
 
 interface ProgressState {
   completed: string[];
+  stars: Record<string, number>;
 }
 
 function loadLocal(): ProgressState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return { completed: parsed.completed ?? [], stars: parsed.stars ?? {} };
+    }
   } catch {}
-  return { completed: [] };
+  return { completed: [], stars: {} };
 }
 
 function mergeCompleted(a: string[], b: string[]): string[] {
   return Array.from(new Set([...(a ?? []), ...(b ?? [])]));
+}
+
+function mergeStars(a: Record<string, number>, b: Record<string, number>): Record<string, number> {
+  const out = { ...(a ?? {}) };
+  for (const [id, n] of Object.entries(b ?? {})) {
+    out[id] = Math.max(out[id] ?? 0, n ?? 0);
+  }
+  return out;
 }
 
 export function useAdventureProgress() {
@@ -38,11 +50,15 @@ export function useAdventureProgress() {
         .eq('user_id', session.user.id)
         .single();
       const remote = (profile?.game_progress as any)?.adventureCompleted as string[] | undefined;
-      if (!remote || cancelled) {
+      const remoteStars = (profile?.game_progress as any)?.adventureStars as Record<string, number> | undefined;
+      if ((!remote && !remoteStars) || cancelled) {
         hydratedRef.current = true;
         return;
       }
-      setState(prev => ({ completed: mergeCompleted(prev.completed, remote) }));
+      setState(prev => ({
+        completed: mergeCompleted(prev.completed, remote ?? []),
+        stars: mergeStars(prev.stars, remoteStars ?? {}),
+      }));
       hydratedRef.current = true;
     };
 
@@ -67,7 +83,7 @@ export function useAdventureProgress() {
       if (!session?.user) return;
       // Server merges adventureCompleted (union only) — no direct column writes.
       await supabase.rpc('record_progress', {
-        p_patch: { adventureCompleted: state.completed } as any,
+        p_patch: { adventureCompleted: state.completed, adventureStars: state.stars } as any,
       });
     }, 800);
 
@@ -83,9 +99,16 @@ export function useAdventureProgress() {
     return state.completed.includes(prev.id);
   }, [state.completed]);
 
-  const markCompleted = useCallback((id: string) => {
-    setState(prev => prev.completed.includes(id) ? prev : { completed: [...prev.completed, id] });
+  const markCompleted = useCallback((id: string, stars = 0) => {
+    setState(prev => {
+      const completed = prev.completed.includes(id) ? prev.completed : [...prev.completed, id];
+      const best = Math.max(prev.stars[id] ?? 0, stars);
+      if (completed === prev.completed && best === (prev.stars[id] ?? 0)) return prev;
+      return { completed, stars: { ...prev.stars, [id]: best } };
+    });
   }, []);
 
-  return { isCompleted, isUnlocked, markCompleted, completedCount: state.completed.length };
+  const getStars = useCallback((id: string) => state.stars[id] ?? 0, [state.stars]);
+
+  return { isCompleted, isUnlocked, markCompleted, getStars, completedCount: state.completed.length };
 }

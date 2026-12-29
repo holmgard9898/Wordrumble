@@ -1,4 +1,8 @@
+import { useEffect, useRef, useState } from 'react';
+
 interface AdventureStarsProps {
+  /** Kallas med stjärnans index när den blir helt fylld */
+  onStarEarned?: (index: number) => void;
   /** Aktuell poäng (inkl. ev. inräknad dragbonus) */
   score: number;
   /** Tröskelvärden för [1★, 2★, 3★] */
@@ -24,6 +28,7 @@ export function AdventureStars({
   size = 18,
   className = '',
   dataTarget = false,
+  onStarEarned,
 }: AdventureStarsProps) {
   const [t1, t2, t3] = thresholds;
   const fills = [
@@ -32,18 +37,63 @@ export function AdventureStars({
     getStarFill(score, t2, t3),
   ];
 
+  // Blänk + ljud när en stjärna blir helt fylld (inte vid första renderingen,
+  // så återupptagna spel och vinstpopupen inte triggar)
+  const [sparkling, setSparkling] = useState<boolean[]>([false, false, false]);
+  const prevFillsRef = useRef<number[] | null>(null);
+  const onStarEarnedRef = useRef(onStarEarned);
+  onStarEarnedRef.current = onStarEarned;
+
+  useEffect(() => {
+    const prev = prevFillsRef.current;
+    prevFillsRef.current = fills;
+    if (!prev) return;
+    fills.forEach((fill, i) => {
+      if (fill >= 1 && prev[i] < 1) {
+        onStarEarnedRef.current?.(i);
+        setSparkling((cur) => cur.map((v, j) => (j === i ? true : v)));
+        window.setTimeout(() => {
+          setSparkling((cur) => cur.map((v, j) => (j === i ? false : v)));
+        }, 600);
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fills[0], fills[1], fills[2]]);
+
   return (
     <div
       className={`inline-flex items-center gap-0.5 ${className}`}
       {...(dataTarget ? { 'data-adventure-stars': '' } : {})}
       aria-label={`${fills.filter((f) => f >= 1).length} av 3 stjärnor`}
     >
+      <style>{`
+        @keyframes advStarSparkle {
+          0% { transform: scale(1) rotate(0deg); }
+          35% { transform: scale(1.5) rotate(-10deg); }
+          65% { transform: scale(1.25) rotate(6deg); }
+          100% { transform: scale(1) rotate(0deg); }
+        }
+      `}</style>
       {fills.map((fill, i) => (
         <span
           key={i}
           className="relative inline-block shrink-0"
-          style={{ width: size, height: size }}
+          style={{
+            width: size,
+            height: size,
+            animation: sparkling[i] ? 'advStarSparkle 550ms ease-out' : undefined,
+            filter: sparkling[i] ? 'drop-shadow(0 0 6px rgba(255,215,0,0.95))' : undefined,
+            zIndex: sparkling[i] ? 2 : undefined,
+          }}
         >
+          {sparkling[i] && (
+            <span
+              className="absolute -top-1.5 -right-1.5 text-yellow-300 animate-ping pointer-events-none"
+              style={{ fontSize: size * 0.7, lineHeight: 1 }}
+            >
+              ✦
+            </span>
+          )}
           {/* Tom konturstjärna — pergamentet syns igenom */}
           <svg
             viewBox="0 0 24 24"

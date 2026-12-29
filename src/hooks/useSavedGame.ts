@@ -8,6 +8,9 @@ export interface SavedGameState {
   usedWords: { word: string; score: number }[];
   movesUsed: number;
   freeMovesRemaining: number;
+  rocketsLeft?: number;
+  swapLettersLeft?: number;
+  swapColorsLeft?: number;
   savedAt: number;
 }
 

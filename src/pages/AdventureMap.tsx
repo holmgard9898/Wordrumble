@@ -23,13 +23,14 @@ const AdventureMap = ({ mapNumber = 1 }: Props) => {
   const { playClick } = useSfx();
   const { t } = useTranslation();
   const { settings } = useSettings();
-  const { isUnlocked, isCompleted } = useAdventureProgress();
+  const { isUnlocked, isCompleted, getStars } = useAdventureProgress();
   const lang = settings.language;
 
   useEffect(() => {
     try { localStorage.setItem('wr-adventure-last-map', String(mapNumber)); } catch { /* ignore */ }
   }, [mapNumber]);
   const [showWelcome, setShowWelcome] = useState(false);
+  const [welcomeStep, setWelcomeStep] = useState(0);
 
   useEffect(() => {
     if (mapNumber !== 1) return;
@@ -204,6 +205,7 @@ const AdventureMap = ({ mapNumber = 1 }: Props) => {
         {levels.map(lvl => {
           const unlocked = isUnlocked(lvl.id);
           const completed = isCompleted(lvl.id);
+          const lvlStars = getStars(lvl.id);
           const labelColor = isDarkMap ? '#fef3c7' : '#3a2510';
           const labelShadow = isDarkMap ? '1px 1px 2px rgba(0,0,0,0.8)' : '1px 1px 0 rgba(255,255,255,0.5)';
           return (
@@ -243,7 +245,14 @@ const AdventureMap = ({ mapNumber = 1 }: Props) => {
                   />
                 </div>
               )}
-              <div className="text-center mt-1 text-xs font-bold" style={{ color: labelColor, textShadow: labelShadow }}>
+              {completed && lvlStars > 0 && (
+                <div className="flex items-center justify-center gap-0.5 -mt-0.5 leading-none" aria-label={`${lvlStars} stjärnor`}>
+                  {Array.from({ length: lvlStars }).map((_, i) => (
+                    <span key={i} className="text-base text-amber-400" style={{ textShadow: '0 1px 2px rgba(0,0,0,0.6)' }}>★</span>
+                  ))}
+                </div>
+              )}
+              <div className="text-center mt-0.5 text-xs font-bold" style={{ color: labelColor, textShadow: labelShadow }}>
                 {lvl.name[lang]}
               </div>
               </button>
@@ -292,14 +301,17 @@ const AdventureMap = ({ mapNumber = 1 }: Props) => {
         )}
       </div>
 
-      <Button onClick={() => { playClick(); navigate('/'); }} variant="ghost" className="gap-2" style={{ color: '#5a3a1a' }}>
+      <Button onClick={() => { playClick(); navigate('/'); }} variant="ghost"
+        className={`gap-2 ${showWelcome && welcomeStep === 1 ? 'animate-pulse ring-4 ring-amber-400 bg-amber-200/70' : ''}`}
+        style={{ color: '#5a3a1a' }}>
         <ArrowLeft className="w-4 h-4" /> {t.mainMenu}
       </Button>
             {showWelcome && (
         <MascotBubble
-          message={t.tutAdventureMapWelcome}
-          nextLabel={t.tutGotIt}
-          onNext={dismissWelcome}
+          message={[t.tutAdventureMapWelcome, t.tutAdventureMapMenu, t.tutAdventureMapModes][welcomeStep]}
+          nextLabel={welcomeStep < 2 ? t.tutNext : t.tutGotIt}
+          onNext={() => (welcomeStep < 2 ? setWelcomeStep(welcomeStep + 1) : dismissWelcome())}
+          onSkip={dismissWelcome}
         />
       )}
     </div>

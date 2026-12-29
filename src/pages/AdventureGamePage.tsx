@@ -17,12 +17,15 @@ import { useUnlocks } from '@/hooks/useUnlocks';
 import { usePowerupInventory } from '@/hooks/usePowerupInventory';
 import { isForestSecretWord } from '@/data/secretUnlocks';
 import { useSfx } from '@/hooks/useSfx';
+import { useBombSounds } from '@/hooks/useBombSounds';
 import { useBackgroundMusic } from '@/hooks/useBackgroundMusic';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useGameBackground } from '@/hooks/useGameBackground';
 import { useTranslation } from '@/hooks/useTranslation';
 import { GameBoard, type GameBoardHandle } from '@/components/game/GameBoard';
 import { useAdventureHints } from '@/hooks/useAdventureHints';
+import { AnimatedHand } from '@/components/tutorial/AnimatedHand';
+import { solveFirstWord } from '@/utils/firstWordSolver';
 import { useGameEffects } from '@/hooks/useGameEffects';
 import { LightningOverlay } from '@/components/game/LightningOverlay';
 import { GameInfo } from '@/components/game/GameInfo';
@@ -31,11 +34,11 @@ import { InGameMenu } from '@/components/game/InGameMenu';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { ArrowLeft, Menu, Trophy, Map as MapIcon, RotateCcw, Play, Video, Home, Rocket, X, Zap, Volume2, VolumeX, Music } from 'lucide-react';
+import { ArrowLeft, Menu, Trophy, Map as MapIcon, RotateCcw, Play, Video, Home, X, Zap, Volume2, VolumeX, Music } from 'lucide-react';
 import { getLevelById, adventureLevels } from '@/data/adventureLevels';
 import { useAdventureProgress } from '@/hooks/useAdventureProgress';
 import { useAds } from '@/hooks/useAds';
-import { useSavedGame } from '@/hooks/useSavedGame';
+import { useSavedGame, clearSavedGame } from '@/hooks/useSavedGame';
 import { TutorialModal, type TutorialStep } from '@/components/TutorialModal';
 import { getLevelConcepts, getConceptSteps } from '@/data/adventureConcepts';
 import { useSeenAdventureConcepts } from '@/hooks/useSeenAdventureConcepts';
@@ -111,10 +114,10 @@ const AdventureGamePage = () => {
   const { addCoins } = useCoins();
   const { unlock } = useUnlocks();
   const { inventory: powerupInv, consume: consumePowerup } = usePowerupInventory();
-  const { markCompleted } = useAdventureProgress();
-  const { playWordFound } = useSfx();
+  const { markCompleted, getStars } = useAdventureProgress();
+  const { playWordFound, playStarChime, playCoin } = useSfx();
   const { showRewardedAd } = useAds();
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useState(false);
   const { isSeen, markSeen } = useSeenAdventureConcepts();
   const [showMenu, setShowMenu] = useState(false);
   const [showWords, setShowWords] = useState(false);
@@ -122,6 +125,16 @@ const AdventureGamePage = () => {
   const [watchingAd, setWatchingAd] = useState(false);
   const [ready, setReady] = useState(false);
     const [animatingMoveBonus, setAnimatingMoveBonus] = useState(false);
+  const [showFailDelayed, setShowFailDelayed] = useState(false);
+  useEffect(() => {
+    if (game.gameOver && !showSuccess && !watchingAd && !game.isProcessing && !animatingMoveBonus) {
+      const isBlast = level?.mode === 'bomb' &&
+        (((game as any).explodedAtList?.length ?? 0) > 0 || !!game.explodedAt);
+      const id = setTimeout(() => setShowFailDelayed(true), isBlast ? 1700 : 200);
+      return () => clearTimeout(id);
+    }
+    setShowFailDelayed(false);
+  }, [game.gameOver, showSuccess, watchingAd, game.isProcessing, animatingMoveBonus, level?.mode, game.explodedAt, (game as any).explodedAtList]);
   const [drainedMoves, setDrainedMoves] = useState(0);
   const [winSnapshot, setWinSnapshot] = useState<{ score: number; stars: number; coins: number } | null>(null);
 
@@ -182,6 +195,7 @@ const AdventureGamePage = () => {
   useEffect(() => { setSwapLettersLeft(initialSwapLetters); setSwapColorsLeft(initialSwapColors); setSwapArming(null); setSwapTarget(null); }, [level?.id, initialSwapLetters, initialSwapColors]);
 
   const restartLevel = () => {
+    clearSavedGame(`adv-${levelId}`);
     game.resetGame();
     setSwapLettersLeft(initialSwapLetters);
     setSwapColorsLeft(initialSwapColors);
@@ -205,17 +219,21 @@ const AdventureGamePage = () => {
     if (loading) return;
     setReady(false);
     setShowSuccess(false);
-    setShowIntro(true);
     const saved = savedGame.load();
-    if (saved && saved.movesLeft > 0 && saved.usedWords) {
+    const hasSaved = !!(saved && saved.usedWords && (saved.movesLeft == null || saved.movesLeft > 0));
+    setShowIntro(!hasSaved);
+    if (hasSaved && saved) {
       game.restoreSavedGame({
         grid: saved.grid,
-        movesLeft: saved.movesLeft,
+        movesLeft: saved.movesLeft ?? Infinity,
         score: saved.score,
         usedWords: saved.usedWords,
         movesUsed: saved.movesUsed,
         freeMovesRemaining: saved.freeMovesRemaining,
       });
+      if (saved.rocketsLeft != null) setRocketsLeft(saved.rocketsLeft);
+      if (saved.swapLettersLeft != null) setSwapLettersLeft(saved.swapLettersLeft);
+      if (saved.swapColorsLeft != null) setSwapColorsLeft(saved.swapColorsLeft);
     } else {
       game.resetGame();
     }
@@ -234,8 +252,11 @@ const AdventureGamePage = () => {
       usedWords: game.usedWords,
       movesUsed: game.movesUsed,
       freeMovesRemaining: game.freeMovesRemaining,
+      rocketsLeft,
+      swapLettersLeft,
+      swapColorsLeft,
     });
-  }, [loading, ready, game.gameOver, showSuccess, game.grid, game.movesLeft, game.score, game.usedWords, game.movesUsed, game.freeMovesRemaining, savedGame]);
+  }, [loading, ready, game.gameOver, showSuccess, game.grid, game.movesLeft, game.score, game.usedWords, game.movesUsed, game.freeMovesRemaining, rocketsLeft, swapLettersLeft, swapColorsLeft, savedGame]);
 
   useEffect(() => {
     if (showSuccess || game.gameOver) savedGame.clear();
@@ -278,6 +299,42 @@ const AdventureGamePage = () => {
     immediateFirst: level?.id === 'adv-1',
     delayMs: 30000,
   });
+
+  // ── Hand som visar första draget mot första målordet, bara första gången ──
+  const handWord = level?.id === 'adv-1' ? targetWords[0] : undefined;
+  const [handSeen] = useState(() => {
+    try { return localStorage.getItem('wr_adv1_hand_done') === '1'; } catch { return false; }
+  });
+  useEffect(() => {
+    if (handWord && foundTargets.includes(handWord)) {
+      try { localStorage.setItem('wr_adv1_hand_done', '1'); } catch { /* ignore */ }
+    }
+  }, [handWord, foundTargets]);
+
+  const handMove = useMemo(() => {
+    if (!handWord || handSeen || foundTargets.includes(handWord)) return null;
+    if (showIntro || !ready || game.isProcessing || game.gameOver) return null;
+    if (hintCells.length !== handWord.length) return null;
+    return solveFirstWord(game.grid, handWord, hintCells, isValidWord,
+      new Set(game.usedWords.map(w => w.word.toLowerCase())));
+  }, [handWord, handSeen, foundTargets, showIntro, ready, game.isProcessing,
+      game.gameOver, game.grid, game.usedWords, hintCells, isValidWord]);
+
+  const [handPx, setHandPx] = useState<{ from: { x: number; y: number }; to: { x: number; y: number } } | null>(null);
+  useEffect(() => {
+    if (!handMove) { setHandPx(null); return; }
+    const raf = requestAnimationFrame(() => {
+      const wrap = boardWrapperRef.current?.getBoundingClientRect();
+      const a = getCellRect(handMove.from.row, handMove.from.col);
+      const b = getCellRect(handMove.to.row, handMove.to.col);
+      if (!wrap || !a || !b) { setHandPx(null); return; }
+      setHandPx({
+        from: { x: a.left + a.width / 2 - wrap.left, y: a.top + a.height / 2 - wrap.top },
+        to: { x: b.left + b.width / 2 - wrap.left, y: b.top + b.height / 2 - wrap.top },
+      });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [handMove, game.grid, getCellRect]);
 
   const twoHidden = useMemo<{ w1: string; w2: string } | null>(() => {
     if (!level || level.goal.type !== 'two-hidden-words') return null;
@@ -362,7 +419,9 @@ const AdventureGamePage = () => {
       const bonus = getWinBonus(level, game.movesLeft, game.movesUsed, starThresholds);
       const finalScore = game.score + bonus;
       const stars = countStars(finalScore, starThresholds, true);
-      const coins = getCoinRewardForStars(stars);
+      const prevStars = getStars(level.id);
+      const prevReward = prevStars > 0 ? getCoinRewardForStars(prevStars) : 0;
+      const coins = Math.max(0, getCoinRewardForStars(stars) - prevReward);
 
       setWinSnapshot({ score: finalScore, stars, coins });
       setDrainedMoves(0);
@@ -378,21 +437,64 @@ const AdventureGamePage = () => {
       } else {
         setShowSuccess(true);
         addCoins(coins);
-        markCompleted(level.id);
+        markCompleted(level.id, stars);
         if (level.unlocksShopItem) unlock(level.unlocksShopItem);
       }
     }
-  }, [game.score, game.usedWords, game.movesUsed, game.asteroidsDestroyed, foundTargets, targetWords, hiddenFoundCount, hiddenWord, twoHidden, level, showSuccess, ready, settings.language, addCoins, markCompleted, unlock]);
+  }, [game.score, game.usedWords, game.movesUsed, game.asteroidsDestroyed, foundTargets, targetWords, hiddenFoundCount, hiddenWord, twoHidden, level, showSuccess, ready, settings.language, addCoins, markCompleted, getStars, unlock]);
 
   useEffect(() => { if (game.lastFoundWord) playWordFound(); }, [game.lastFoundWord, playWordFound]);
+
+  // Bombljud även i äventyr: stubin vid 5, hjärta under 5, explosion vid smäll
+  const adventureBombs = useMemo(() => {
+    if (level?.mode !== 'bomb') return [];
+    const found: { movesLeft: number }[] = [];
+    const grid: any = (game as any).grid;
+    if (!Array.isArray(grid)) return found;
+    for (const row of grid) {
+      if (!Array.isArray(row)) continue;
+      for (const cell of row) {
+        if (cell && typeof cell === 'object' && typeof cell.bomb === 'number') {
+          found.push({ movesLeft: cell.bomb });
+        }
+      }
+    }
+    return found;
+  }, [level?.mode, (game as any).grid]);
+
+  const explodedBombCells = useMemo(() => {
+    const list: { row: number; col: number }[] =
+      (game as any).explodedAtList?.length > 0
+        ? (game as any).explodedAtList
+        : game.explodedAt
+          ? [game.explodedAt]
+          : [];
+    return list.map((pos) => ({ row: pos.row, col: pos.col }));
+  }, [game.explodedAt, (game as any).explodedAtList]);
+
+  const adventureBlastActive =
+    game.gameOver &&
+    level?.mode === 'bomb' &&
+    (((game as any).explodedAtList?.length ?? 0) > 0 || !!game.explodedAt);
+
+  useBombSounds(
+    adventureBombs,
+    level?.mode === 'bomb' && !game.gameOver && !showSuccess && settings.sfxEnabled,
+    adventureBlastActive && settings.sfxEnabled,
+  );
   useEffect(() => { if (game.lastFoundWord && isForestSecretWord(game.lastFoundWord)) unlock('bg-forest'); }, [game.lastFoundWord, unlock]);
+
+  const handleMoveBonusTick = useCallback((drained: number) => {
+    setDrainedMoves(drained);
+    playCoin(drained);
+  }, [playCoin]);
 
   const handleMoveBonusComplete = useCallback(() => {
     if (!level || !winSnapshot) return;
     setAnimatingMoveBonus(false);
     setShowSuccess(true);
     addCoins(winSnapshot.coins);
-    markCompleted(level.id);
+    markCompleted(level.id, winSnapshot.stars);
     if (level.unlocksShopItem) unlock(level.unlocksShopItem);
   }, [level, winSnapshot, addCoins, markCompleted, unlock]);  
 
@@ -439,7 +541,7 @@ const AdventureGamePage = () => {
   const handleSatelliteClick = useCallback(() => {
     if (rocketArming) return;
     if (laserReady) {
-      setLaserArming(true);
+      setLaserArming(v => !v);
       setLaserDud(false);
     } else {
       setLaserDud(true);
@@ -501,7 +603,7 @@ const AdventureGamePage = () => {
     if (level.goal.type === 'find-long-word') return `${t.goalLongWord} ${level.goal.minLength} ${t.letters}`;
     if (level.goal.type === 'survive-moves') {
       const labels: Record<string, string> = { en: 'Survive moves:', sv: 'Överlev drag:', de: 'Überlebe Züge:', es: 'Sobrevive movimientos:', fr: 'Survivez aux coups :', it: 'Sopravvivi mosse:', pt: 'Sobreviva jogadas:', nl: 'Overleef zetten:', no: 'Overlev trekk:', da: 'Overlev træk:', fi: 'Selviä siirroista:' };
-      return `${labels[settings.language] ?? labels.en} ${level.goal.moves}`;
+      return `${labels[settings.language] ?? labels.en} ${Math.max(0, level.goal.moves - game.movesUsed)}`;
     }
     if (level.goal.type === 'hidden-word') return hiddenLabels[settings.language] ?? hiddenLabels.en;
     if (level.goal.type === 'two-hidden-words') {
@@ -587,6 +689,7 @@ const AdventureGamePage = () => {
               thresholds={starThresholds}
               size={16}
               dataTarget
+              onStarEarned={(i) => playStarChime(i)}
             />
           </div>
           <button
@@ -723,89 +826,6 @@ const AdventureGamePage = () => {
         </div>
       </div>
 
-      {((level.freeRockets ?? 0) > 0 || powerupInv.rocket > 0) && (() => {
-        const total = rocketsLeft + powerupInv.rocket;
-        return (
-          <div className="w-full max-w-md px-3 pb-2 flex items-center justify-center gap-2">
-            <Button
-              onClick={() => setRocketArming(v => !v)}
-              disabled={total <= 0}
-              className={`gap-2 ${rocketArming ? 'bg-orange-500 hover:bg-orange-400' : 'bg-indigo-600 hover:bg-indigo-500'} text-white disabled:opacity-40`}
-            >
-              <Rocket className="w-4 h-4" />
-              {rocketArming
-                ? (settings.language === 'sv' ? 'Välj kolumn…' : 'Pick a column…')
-                : `🚀 × ${total}`}
-            </Button>
-            {rocketArming && (
-              <Button onClick={() => setRocketArming(false)} variant="outline" size="sm" className="gap-1 border-white/20 bg-white/10 text-white hover:bg-white/20 hover:text-white">
-                <X className="w-3.5 h-3.5" />
-              </Button>
-            )}
-          </div>
-        );
-      })()}
-
-      {level.satellite && (
-        <div className="w-full max-w-md px-3 pb-2 flex items-center justify-center gap-2">
-          <Button
-            onClick={() => { if (laserReady) setLaserArming(v => !v); }}
-            disabled={!laserReady}
-            className={`gap-2 ${laserArming ? 'bg-orange-500 hover:bg-orange-400' : laserReady ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-slate-700'} text-white disabled:opacity-60`}
-          >
-            <Zap className="w-4 h-4" />
-            {laserArming
-              ? (settings.language === 'sv' ? 'Välj bubbla…' : 'Pick a bubble…')
-              : laserReady
-                ? (settings.language === 'sv' ? '🛰 Laser klar' : '🛰 Laser ready')
-                : `🛰 ${laserCharge}/${LASER_INTERVAL}`}
-          </Button>
-          {laserArming && (
-            <Button onClick={() => setLaserArming(false)} variant="outline" size="sm" className="gap-1 border-white/20 bg-white/10 text-white hover:bg-white/20 hover:text-white">
-              <X className="w-3.5 h-3.5" />
-            </Button>
-          )}
-        </div>
-      )}
-
-      {(() => {
-        const lettersTotal = swapLettersLeft + powerupInv.swapletter;
-        const colorsTotal = swapColorsLeft + powerupInv.swapcolor;
-        const showLetter = initialSwapLetters > 0 || powerupInv.swapletter > 0;
-        const showColor = initialSwapColors > 0 || powerupInv.swapcolor > 0;
-        if (!showLetter && !showColor) return null;
-        return (
-          <div className="w-full max-w-md px-3 pb-2 flex items-center justify-center gap-2">
-            {showLetter && (
-              <Button
-                onClick={() => setSwapArming(swapArming === 'letter' ? null : 'letter')}
-                disabled={lettersTotal <= 0}
-                className={`gap-2 ${swapArming === 'letter' ? 'bg-orange-500 hover:bg-orange-400' : 'bg-blue-600 hover:bg-blue-500'} text-white disabled:opacity-40`}
-              >
-                {swapArming === 'letter'
-                  ? (settings.language === 'sv' ? 'Välj bricka…' : 'Pick a tile…')
-                  : `🔤 × ${lettersTotal}`}
-              </Button>
-            )}
-            {showColor && (
-              <Button
-                onClick={() => setSwapArming(swapArming === 'color' ? null : 'color')}
-                disabled={colorsTotal <= 0}
-                className={`gap-2 ${swapArming === 'color' ? 'bg-orange-500 hover:bg-orange-400' : 'bg-purple-600 hover:bg-purple-500'} text-white disabled:opacity-40`}
-              >
-                {swapArming === 'color'
-                  ? (settings.language === 'sv' ? 'Välj bricka…' : 'Pick a tile…')
-                  : `🎨 × ${colorsTotal}`}
-              </Button>
-            )}
-            {swapArming && (
-              <Button onClick={() => setSwapArming(null)} variant="outline" size="sm" className="gap-1 border-white/20 bg-white/10 text-white hover:bg-white/20 hover:text-white">
-                <X className="w-3.5 h-3.5" />
-              </Button>
-            )}
-          </div>
-        );
-      })()}
 
         <div ref={boardWrapperRef} className={`relative flex items-center justify-center w-full max-w-md ${rocketArming ? 'ring-4 ring-orange-400/60 ring-offset-0 rounded-xl' : laserArming ? 'ring-4 ring-emerald-400/60 ring-offset-0 rounded-xl' : swapArming ? 'ring-4 ring-purple-400/60 ring-offset-0 rounded-xl' : ''}`}>
           <GameBoard
@@ -821,8 +841,11 @@ const AdventureGamePage = () => {
             laserCharge={level.satellite ? { ready: laserReady, current: laserCharge, max: LASER_INTERVAL, arming: laserArming || laserDud } : undefined}
             onSatelliteClick={level.satellite ? handleSatelliteClick : undefined}
             laserShot={laserShot}
+            blastOrigins={adventureBlastActive ? explodedBombCells : null}
+            blastActive={adventureBlastActive}
           />
           <LightningOverlay event={lightning} getCellRect={getCellRect} containerEl={boardWrapperRef.current} />
+          {handPx && <AnimatedHand from={handPx.from} to={handPx.to} duration={900} />}
             <ScoreStarsOverlay
             event={game.lastWordEvent}
             getCellRect={getCellRect}
@@ -831,7 +854,7 @@ const AdventureGamePage = () => {
           <MoveBonusStarsOverlay
             active={animatingMoveBonus}
             movesLeft={game.movesLeft}
-            onTick={setDrainedMoves}
+            onTick={handleMoveBonusTick}
             onComplete={handleMoveBonusComplete}
           />
         </div>
@@ -848,6 +871,17 @@ const AdventureGamePage = () => {
           bestWord={game.bestWord}
           freeMovesRemaining={game.freeMovesRemaining}
           hideBadge
+          adventurePowerups={[
+            ...(((level.freeRockets ?? 0) > 0 || powerupInv.rocket > 0)
+              ? [{ id: 'rocket', icon: '🚀', count: rocketsLeft + powerupInv.rocket, onUse: () => setRocketArming(v => !v) }]
+              : []),
+            ...((initialSwapLetters > 0 || powerupInv.swapletter > 0)
+              ? [{ id: 'swapletter', icon: '🔤', count: swapLettersLeft + powerupInv.swapletter, onUse: () => setSwapArming(swapArming === 'letter' ? null : 'letter') }]
+              : []),
+            ...((initialSwapColors > 0 || powerupInv.swapcolor > 0)
+              ? [{ id: 'swapcolor', icon: '🎨', count: swapColorsLeft + powerupInv.swapcolor, onUse: () => setSwapArming(swapArming === 'color' ? null : 'color') }]
+              : []),
+          ]}
         />
       </div>
 
@@ -920,7 +954,8 @@ const AdventureGamePage = () => {
                 <Play className="w-4 h-4" /> {t.adventureNextLevel}
               </Button>
             )}
-            <Button onClick={() => navigate('/adventure')} variant="outline" className="w-full gap-2 border-white/20 bg-white/10 text-white hover:bg-white/20 hover:text-white">
+            <Button onClick={() => navigate('/adventure')} variant="outline"
+              className={`w-full gap-2 border-white/20 bg-white/10 text-white hover:bg-white/20 hover:text-white ${level.id === 'adv-1' && !localStorage.getItem('wr_adventure_welcome_shown') ? 'animate-pulse ring-4 ring-amber-300' : ''}`}>
               <MapIcon className="w-4 h-4" /> {t.adventureBackToMap}
             </Button>
             <Button onClick={() => { setShowSuccess(false); restartLevel(); }} variant="ghost" className="w-full gap-2 text-white/80 hover:text-white hover:bg-white/10">
@@ -933,7 +968,7 @@ const AdventureGamePage = () => {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={game.gameOver && !showSuccess && !watchingAd} onOpenChange={() => {}}>
+      <Dialog open={showFailDelayed} onOpenChange={() => {}}>
         <DialogContent className="parchment-popup max-w-xs">
           <DialogHeader>
             <DialogTitle className="text-white text-center text-2xl">💥 {t.adventureGameOver}</DialogTitle>
@@ -945,7 +980,10 @@ const AdventureGamePage = () => {
                 setWatchingAd(true);
                 const res = await showRewardedAd();
                 setWatchingAd(false);
-                if (res.success) game.addMoves(5);
+                if (res.success) {
+                  if (level?.mode === 'bomb') game.reviveBombBoard();
+                  else game.addMoves(5);
+                }
               }}
               className="w-full bg-yellow-500 hover:bg-yellow-400 text-black gap-2"
             >

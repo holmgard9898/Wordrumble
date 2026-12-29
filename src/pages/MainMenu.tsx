@@ -19,6 +19,10 @@ const DAILY_POPUP_ENABLED = false;
 
 const MENU_TOUR_KEY = 'wr_menu_tour_completed';
 
+// Första starten går direkt till första Adventure-nivån istället för
+// Classic-tutorialen. Sätt till false för att återaktivera tutorialen.
+const FIRST_LAUNCH_TO_ADVENTURE = true;
+
 const MainMenu = () => {
   useMenuMusic();
   const navigate = useNavigate();
@@ -36,12 +40,18 @@ const MainMenu = () => {
     }
   }, [shouldShowPopup, markPopupShown]);
 
-  // Vid allra första starten: gå direkt till Classic-matchen för tutorial.
-  // Efter tutorialn (oavsett klar eller hoppad över): visa 2-stegs-rundturen en gång.
+  // Vid allra första starten: gå direkt till första Adventure-nivån
+  // (eller Classic-tutorialen om FIRST_LAUNCH_TO_ADVENTURE är false).
+  // Efteråt: visa 2-stegs-rundturen en gång.
   useEffect(() => {
     const tutorialDone = localStorage.getItem('wr_tutorial_completed');
     if (!tutorialDone) {
-      navigate('/game/classic', { replace: true });
+      if (FIRST_LAUNCH_TO_ADVENTURE) {
+        try { localStorage.setItem('wr_tutorial_completed', 'true'); } catch { /* ignore */ }
+        navigate('/adventure/adv-1', { replace: true });
+      } else {
+        navigate('/game/classic', { replace: true });
+      }
       return;
     }
     const tourDone = localStorage.getItem(MENU_TOUR_KEY);

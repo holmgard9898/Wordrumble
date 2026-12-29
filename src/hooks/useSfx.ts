@@ -149,5 +149,49 @@ export function useSfx() {
     });
   }, [settings.sfxEnabled, settings.sfxVolume, getCtx]);
 
-  return { playPop, playSwap, playWordFound, playClick, playGameOver };
+// Mjukt kling när en äventyrsstjärna uppnås — tonhöjden stiger per stjärna
+  const playStarChime = useCallback((starIndex = 0) => {
+    if (!settings.sfxEnabled) return;
+    const ctx = getCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const base = [1046, 1318, 1568][Math.min(2, Math.max(0, starIndex))]; // C6, E6, G6
+    // Grundton + svag överton = klockliknande, inte för högt
+    [[base, 0.16], [base * 2, 0.05], [base * 3, 0.02]].forEach(([freq, vol]) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(settings.sfxVolume * vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+      osc.start(now);
+      osc.stop(now + 0.55);
+    });
+  }, [settings.sfxEnabled, settings.sfxVolume, getCtx]);
+
+  // Coin-ping under dragbonus-nedräkningen — tonhöjden klättrar lite per tick
+  const playCoin = useCallback((step = 0) => {
+    if (!settings.sfxEnabled) return;
+    const ctx = getCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const ladder = Math.pow(2, Math.min(step, 24) / 24); // upp till en oktav
+    // Två snabba toner, den andra högre — klassiskt coin-ljud
+    [[1568, 0], [2093, 0.045]].forEach(([freq, offset]) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq * ladder, now + offset);
+      gain.gain.setValueAtTime(settings.sfxVolume * 0.1, now + offset);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.14);
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.14);
+    });
+  }, [settings.sfxEnabled, settings.sfxVolume, getCtx]);
+
+  return { playPop, playSwap, playWordFound, playClick, playGameOver, playStarChime, playCoin };
 }
