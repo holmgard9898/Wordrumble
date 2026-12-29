@@ -244,10 +244,10 @@ export function GameInfo({
                 {bestWord && <div className="text-xs" style={{ color: 'rgba(59,36,16,0.6)' }}>{bestWord}</div>}
               </div>
             </PanelBox>
-            <PanelBox className={statsBoxClass}>
+                       <PanelBox className={statsBoxClass} tutorialTarget="moves">
               <div className={statsInnerClass}>
                 <div className="text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.movesLeft}</div>
-                <div className="text-3xl md:text-3xl font-bold" style={{ color: movesLeft <= 10 ? '#8a1a1a' : PARCHMENT_TEXT }}>{movesLeft}</div>
+                <div data-moves-value="" className="text-3xl md:text-3xl font-bold" style={{ color: movesLeft <= 10 ? '#8a1a1a' : PARCHMENT_TEXT }}>{movesLeft}</div>
               </div>
             </PanelBox>
           </>
@@ -281,9 +281,10 @@ export function GameInfo({
               <PanelBox className={statsBoxClass} tutorialTarget="moves">
                 <div className={statsInnerClass}>
                   <div className="text-xs uppercase tracking-wider opacity-70" style={{ color: PARCHMENT_TEXT }}>{t.movesLeft}</div>
-                  <div className="text-3xl md:text-3xl font-bold" style={{ color: movesLeft <= 10 ? '#8a1a1a' : PARCHMENT_TEXT }}>{movesLeft}</div>
+                  <div data-moves-value="" className="text-3xl md:text-3xl font-bold" style={{ color: movesLeft <= 10 ? '#8a1a1a' : PARCHMENT_TEXT }}>{movesLeft}</div>
                 </div>
               </PanelBox>
+
             )}
           </>
         )}
