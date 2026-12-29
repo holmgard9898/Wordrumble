@@ -489,7 +489,7 @@ const AdventureGamePage = () => {
 
   return (
     <div className={`h- flex flex-col items-center ${bg.className}`} style={bg.style}>
-            <div className="relative z-50 w-full flex items-center justify-between px-3 pt-2 pb-0 md:py-3 md:px-4 max-w-4xl shrink-0">
+                  <div className="relative z-50 w-full hidden md:flex items-center justify-between px-3 pt-2 pb-0 md:py-3 md:px-4 max-w-4xl shrink-0">
         <div className="flex items-center gap-2">
           <button
             onClick={() => updateSettings({ musicEnabled: !settings.musicEnabled })}
@@ -524,7 +524,7 @@ const AdventureGamePage = () => {
         </button>
       </div>
 
-      <div className="w-full flex items-center justify-center pt-1 pb-1 text-white font-bold text-lg gap-2">
+        <div className="w-full hidden md:flex items-center justify-center pt-1 pb-1 text-white font-bold text-lg gap-2">
         <span>{level.icon}</span>
         <span>{level.name[settings.language]}</span>
       </div>
@@ -532,9 +532,17 @@ const AdventureGamePage = () => {
 
       <div className="w-full max-w-md pb-1.5">
         <div className="text-center relative z-10" style={PANEL_GOAL}>
+          <button
+            onClick={() => setShowMenu(true)}
+            aria-label="Meny"
+            className="md:hidden absolute top-0 right-0 w-9 h-9 flex items-center justify-center text-[#3b2410] hover:opacity-70 active:scale-95 transition-transform"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
           <div className="px-2 py-1 md:px-4 md:py-1">
-          <div className="text-[#6b4c2a] text- font-bold uppercase tracking-wider">{t.adventureGoal}</div>
-          <div className="text-[#3b2410] text-sm font-bold">{goalText}</div>
+          <div className="px-8 md:px-0 text-[#6b4c2a] text- font-bold uppercase tracking-wider">{t.adventureGoal}</div>
+          <div className="px-8 md:px-0 text-[#3b2410] text-sm font-bold">{goalText}</div>
+
           {level.goal.type === 'find-words' && (
             <>
               <div className="flex flex-wrap gap-1.5 justify-center mt-1.5">
@@ -776,7 +784,12 @@ const AdventureGamePage = () => {
       </div>
 
       <WordHistory open={showWords} onOpenChange={setShowWords} words={game.usedWords} />
-      <InGameMenu open={showMenu} onClose={() => setShowMenu(false)} onBackToMap={() => { setShowMenu(false); navigate('/adventure'); }} />
+           <InGameMenu
+        open={showMenu}
+        onClose={() => setShowMenu(false)}
+        onBackToMap={() => { setShowMenu(false); navigate('/adventure'); }}
+        subtitle={level.name[settings.language]}
+      />
 
       {(() => {
         const conceptIds = level.hideModeTutorial
