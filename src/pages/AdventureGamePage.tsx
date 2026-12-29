@@ -1,3 +1,13 @@
+import { ScoreStarsOverlay } from '@/components/ScoreStarsOverlay';
+import { AdventureStars } from '@/components/adventure/AdventureStars';
+import { MoveBonusStarsOverlay } from '@/components/adventure/MoveBonusStarsOverlay';
+import {
+  getStarThresholds,
+  getWinBonus,
+  countStars,
+  getCoinRewardForStars,
+  MOVE_BONUS_POINTS,
+} from '@/utils/adventureStars';
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useDictionary } from '@/hooks/useDictionary';
@@ -111,6 +121,14 @@ const AdventureGamePage = () => {
   const [showSuccess, setShowSuccess] = useState(false);
   const [watchingAd, setWatchingAd] = useState(false);
   const [ready, setReady] = useState(false);
+    const [animatingMoveBonus, setAnimatingMoveBonus] = useState(false);
+  const [drainedMoves, setDrainedMoves] = useState(0);
+  const [winSnapshot, setWinSnapshot] = useState<{ score: number; stars: number; coins: number } | null>(null);
+
+  const starThresholds = useMemo<[number, number, number]>(
+    () => (level ? getStarThresholds(level, settings.language) : [40, 80, 120]),
+    [level, settings.language]
+  );
   const boardRef = useRef<GameBoardHandle | null>(null);
   const boardWrapperRef = useRef<HTMLDivElement | null>(null);
   const getCellRect = useCallback((row: number, col: number) => boardRef.current?.getCellRect(row, col) ?? null, []);
@@ -309,7 +327,7 @@ const AdventureGamePage = () => {
   }, [game.usedWords, hiddenThematic, hiddenWord]);
 
   useEffect(() => {
-    if (!level || showSuccess || !ready) return;
+    if (!level || showSuccess || animatingMoveBonus || !ready) return;
     let done = false;
     if (level.goal.type === 'find-words') {
       const wordsDone = foundTargets.length >= targetWords.length && targetWords.length > 0;
@@ -340,16 +358,43 @@ const AdventureGamePage = () => {
       const used = new Set(game.usedWords.map(w => w.word.toLowerCase()));
       done = used.has(twoHidden.w1.toLowerCase()) && used.has(twoHidden.w2.toLowerCase());
     }
-    if (done) {
-      setShowSuccess(true);
-      addCoins(20);
-      markCompleted(level.id);
-      if (level.unlocksShopItem) unlock(level.unlocksShopItem);
+       if (done) {
+      const bonus = getWinBonus(level, game.movesLeft, game.movesUsed, starThresholds);
+      const finalScore = game.score + bonus;
+      const stars = countStars(finalScore, starThresholds, true);
+      const coins = getCoinRewardForStars(stars);
+
+      setWinSnapshot({ score: finalScore, stars, coins });
+      setDrainedMoves(0);
+
+      const shouldAnimateMoves =
+        level.mode !== 'bomb' &&
+        level.goal.type !== 'survive-moves' &&
+        level.goal.type !== 'single-word' &&
+        game.movesLeft > 0;
+
+      if (shouldAnimateMoves) {
+        setAnimatingMoveBonus(true);
+      } else {
+        setShowSuccess(true);
+        addCoins(coins);
+        markCompleted(level.id);
+        if (level.unlocksShopItem) unlock(level.unlocksShopItem);
+      }
     }
   }, [game.score, game.usedWords, game.movesUsed, game.asteroidsDestroyed, foundTargets, targetWords, hiddenFoundCount, hiddenWord, twoHidden, level, showSuccess, ready, settings.language, addCoins, markCompleted, unlock]);
 
   useEffect(() => { if (game.lastFoundWord) playWordFound(); }, [game.lastFoundWord, playWordFound]);
   useEffect(() => { if (game.lastFoundWord && isForestSecretWord(game.lastFoundWord)) unlock('bg-forest'); }, [game.lastFoundWord, unlock]);
+
+  const handleMoveBonusComplete = useCallback(() => {
+    if (!level || !winSnapshot) return;
+    setAnimatingMoveBonus(false);
+    setShowSuccess(true);
+    addCoins(winSnapshot.coins);
+    markCompleted(level.id);
+    if (level.unlocksShopItem) unlock(level.unlocksShopItem);
+  }, [level, winSnapshot, addCoins, markCompleted, unlock]);  
 
   const handleBubbleClick = useCallback((row: number, col: number) => {
     if (rocketArming) {
@@ -532,6 +577,18 @@ const AdventureGamePage = () => {
 
       <div className="w-full max-w-md pb-1.5">
         <div className="text-center relative z-10" style={PANEL_GOAL}>
+           <div className="absolute top-1 left-1 flex items-center">
+            <AdventureStars
+              score={
+                showSuccess && winSnapshot
+                  ? winSnapshot.score
+                  : game.score + drainedMoves * MOVE_BONUS_POINTS
+              }
+              thresholds={starThresholds}
+              size={16}
+              dataTarget
+            />
+          </div>
           <button
             onClick={() => setShowMenu(true)}
             aria-label="Meny"
@@ -766,11 +823,22 @@ const AdventureGamePage = () => {
             laserShot={laserShot}
           />
           <LightningOverlay event={lightning} getCellRect={getCellRect} containerEl={boardWrapperRef.current} />
+            <ScoreStarsOverlay
+            event={game.lastWordEvent}
+            getCellRect={getCellRect}
+            targetSelector="[data-adventure-stars]"
+          />
+          <MoveBonusStarsOverlay
+            active={animatingMoveBonus}
+            movesLeft={game.movesLeft}
+            onTick={setDrainedMoves}
+            onComplete={handleMoveBonusComplete}
+          />
         </div>
 
       <div className="w-full max-w-md pt-1.5 pb-4">
         <GameInfo
-          movesLeft={game.movesLeft}
+          movesLeft={animatingMoveBonus ? Math.max(0, game.movesLeft - drainedMoves) : game.movesLeft}
           score={game.score}
           onResetGame={restartLevel}
           onShowWords={() => setShowWords(true)}
@@ -831,11 +899,20 @@ const AdventureGamePage = () => {
                 ? <span>🎈 {settings.language === 'sv' ? 'Vi tog luftballong hem!' : 'We took a hot-air balloon home!'}</span>
                 : <><Trophy className="w-7 h-7 text-yellow-400" /> {t.adventureCongrats}</>}
             </DialogTitle>
-            <DialogDescription className="text-white/80 text-center pt-2">
-              {level.finalCelebration
-                ? (settings.language === 'sv' ? 'Nya äventyr väntar senare. +20 mynt' : 'New adventures await later. +20 coins')
-                : `${t.adventureLevelComplete} +20 coins`}
-            </DialogDescription>
+                        <div className="flex flex-col items-center gap-2 pt-2">
+              <AdventureStars
+                score={winSnapshot?.score ?? game.score}
+                thresholds={starThresholds}
+                size={38}
+              />
+              <DialogDescription className="text-white/80 text-center">
+                {level.finalCelebration
+                  ? (settings.language === 'sv'
+                      ? `Nya äventyr väntar senare. +${winSnapshot?.coins ?? 20} coins`
+                      : `New adventures await later. +${winSnapshot?.coins ?? 20} coins`)
+                  : `+${winSnapshot?.coins ?? 20} coins`}
+              </DialogDescription>
+            </div>
           </DialogHeader>
           <div className="flex flex-col gap-2 mt-2">
             {nextLevel && (
