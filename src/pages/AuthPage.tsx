@@ -49,33 +49,84 @@ const AuthPage = () => {
     }
   };
 
+   const isLovableHost = () => {
+    const h = window.location.hostname;
+    return (
+      h === 'localhost' ||
+      h === '127.0.0.1' ||
+      h.endsWith('.lovable.app') ||
+      h.endsWith('.lovableproject.com')
+    );
+  };
+
+  const isExternalPortal = () => {
+    const h = window.location.hostname;
+    return (
+      h.includes('itch') ||
+      h.includes('gamejolt') ||
+      h.includes('gjcdn') ||
+      h.includes('hwcdn')
+    );
+  };
+
   const handleGoogleAuth = async () => {
-  playClick();
-  localStorage.setItem("wr_return_url", window.location.href);
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: {
-      redirectTo: window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'auth-callback.html',
-      skipBrowserRedirect: true,
-    },
-  });
-  if (error) toast.error(error.message || 'Google-inloggning misslyckades');
-  if (data?.url) window.open(data.url, '_blank', 'noopener,noreferrer');
-};
+    playClick();
+    if (isExternalPortal()) {
+      localStorage.setItem('wr_return_url', window.location.href);
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'auth-callback.html',
+          skipBrowserRedirect: true,
+        },
+      });
+      if (error) toast.error(error.message || t.googleLoginFailed);
+      if (data?.url) window.open(data.url, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
+    if (isLovableHost()) {
+      const result = await lovable.auth.signInWithOAuth('google', {
+        redirect_uri: window.location.origin,
+      });
+      if (result.error) {
+        toast.error(t.googleLoginFailed);
+        return;
+      }
+      if (result.redirected) return;
+      navigate('/challenge');
+      return;
+    }
+
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.origin },
+    });
+    if (error) toast.error(error.message || t.googleLoginFailed);
+  };
 
   const handleFacebookAuth = async () => {
-  playClick();
-  localStorage.setItem("wr_return_url", window.location.href);
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: 'facebook',
-    options: {
-      redirectTo: window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'auth-callback.html',
-      skipBrowserRedirect: true,
-    },
-  });
-  if (error) toast.error(error.message || 'Facebook-inloggning misslyckades');
-  if (data?.url) window.open(data.url, '_blank', 'noopener,noreferrer');
-};
+    playClick();
+    if (isExternalPortal()) {
+      localStorage.setItem('wr_return_url', window.location.href);
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'facebook',
+        options: {
+          redirectTo: window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'auth-callback.html',
+          skipBrowserRedirect: true,
+        },
+      });
+      if (error) toast.error(error.message || 'Facebook-inloggning misslyckades');
+      if (data?.url) window.open(data.url, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'facebook',
+      options: { redirectTo: window.location.origin },
+    });
+    if (error) toast.error(error.message || 'Facebook-inloggning misslyckades');
+  };
 
   return (
     <div className={`min-h-screen flex flex-col items-center justify-center p-4 ${bg.className}`} style={bg.style}>
